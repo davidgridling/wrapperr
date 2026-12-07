@@ -17,64 +17,59 @@ var storyCards = [
     {
         id: "intro",
         enabled: function() { return true; },
-        build: function() { return load_introduction(); }
+        build: function() { return cardIntro(); }
     },
     {
         id: "time",
         enabled: function() { return hasActivity(); },
-        build: function() { return loadTime(); }
+        build: function() { return cardTime(); }
     },
     {
         id: "movies",
-        enabled: function() { return !results.user.user_movies.error && functions.get_user_movie_stats; },
-        build: function() { return load_movies(); }
+        enabled: function() { return !results.user.user_movies.error && functions.get_user_movie_stats && results.user.user_movies.data.movie_plays > 0; },
+        build: function() { return cardMovies(); }
     },
     {
         id: "shows",
-        enabled: function() { return !results.user.user_shows.error && functions.get_user_show_stats; },
-        build: function() { return load_shows(); }
-    },
-    {
-        id: "binge",
-        enabled: function() { return hasActivity() && bingeSentences(results.user.user_activity.data).length > 0; },
-        build: function() { return loadBinge(); }
+        enabled: function() { return !results.user.user_shows.error && functions.get_user_show_stats && results.user.user_shows.data.show_plays > 0; },
+        build: function() { return cardShows(); }
     },
     {
         id: "music",
-        enabled: function() { return !results.user.user_music.error && functions.get_user_music_stats; },
-        build: function() { return load_music(); }
+        enabled: function() { return !results.user.user_music.error && functions.get_user_music_stats && results.user.user_music.data.track_plays > 0; },
+        build: function() { return cardMusic(); }
     },
     {
         id: "clock",
         enabled: function() { return hasActivity(); },
-        build: function() { return loadClock(); }
+        build: function() { return cardClock(); }
     },
     {
         id: "habits",
         enabled: function() { return hasActivity(); },
-        build: function() { return loadActivity(); }
+        build: function() { return cardHabits(); }
     },
     {
         id: "ego",
-        enabled: function() { return hasActivity() && egoSentences(results.user.user_activity.data).length > 0; },
-        build: function() { return loadEgo(); }
+        enabled: function() { return hasActivity() && (results.user.user_activity.data.genres || []).length > 0; },
+        build: function() { return cardEgo(); }
     },
     {
         id: "requests",
         enabled: function() { return results.seerr && results.seerr.available && results.seerr.total > 0; },
-        build: function() { return loadSeerr(); }
+        build: function() { return cardRequests(); }
     },
     {
         id: "server",
         enabled: function() {
             return !results.year_stats.error && (functions.get_year_stats_movies || functions.get_year_stats_shows || functions.get_year_stats_music);
         },
-        build: function() { return load_users(); }
+        build: function() { return cardServer(); }
     },
     {
         id: "outro",
         enabled: function() { return true; },
-        build: function() { return load_outro(); }
+        build: function() { return cardOutro(); }
     }
 ];
 
@@ -128,8 +123,10 @@ function renderStory() {
         slide.setAttribute("role", "group");
         slide.setAttribute("aria-roledescription", "slide");
         slide.setAttribute("tabindex", "-1");
-        var heading = slide.querySelector("h1");
-        slide.setAttribute("data-kicker", heading ? heading.textContent : "");
+        if(!slide.hasAttribute("data-kicker")) {
+            var heading = slide.querySelector("h1");
+            slide.setAttribute("data-kicker", heading ? heading.textContent : "");
+        }
     });
 
     storyBuildChrome();
@@ -189,6 +186,8 @@ function storyGoTo(index, moveFocus) {
         }
     });
     document.body.classList.add("color-" + slide.getAttribute("data-color"));
+    // Themes that give every card its own colours key off this.
+    document.body.setAttribute("data-card", slide.getAttribute("data-card") || "");
 
     document.getElementById("story_kicker").textContent = slide.getAttribute("data-kicker");
     document.getElementById("story_counter").textContent = storyPad(index + 1) + " / " + storyPad(storySlides.length);

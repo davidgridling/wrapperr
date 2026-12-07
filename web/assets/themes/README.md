@@ -67,3 +67,18 @@ For anything the variables can't do, add rules to `theme.css`. Every selector
 must start with `body.style-<id>`; a test fails otherwise, since a theme must
 not change other looks. Keep body text readable (STYLE_GUIDE.md §2.4) and the
 page usable at 390px wide.
+
+## Per-card colours
+
+Every wrapped card is one `.boks.section.card` with `data-card="<id>"` (intro,
+time, movies, shows, music, clock, habits, ego, requests, server, outro), and
+`<body>` carries the same `data-card` while that card is shown. `cards.css`
+styles the structure and reads these variables, each with a fallback to light
+text on the section colour:
+
+`--card-fg`, `--card-muted`, `--card-accent`, `--card-tile`, `--card-rule`
+(plus the cell, split-bar and intro-stripe variables).
+
+A theme that wants one colour per card sets them under
+`body.style-<id>[data-card="movies"] { ... }`. See
+`docs/themes-examples/wrapped-2026/theme.css`.

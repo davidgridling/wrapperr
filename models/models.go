@@ -162,39 +162,130 @@ type WrapperrCustomize struct {
 
 	// Wording of the front page, the share-link box and the wrapped page's
 	// buttons and errors (STYLE_GUIDE.md §6). Listed in pageTextFields.
-	WrapperrPlexSignIn             string `json:"wrapperr_plex_sign_in"`
-	WrapperrLoading                string `json:"wrapperr_loading"`
-	WrapperrUnwrap                 string `json:"wrapperr_unwrap"`
-	WrapperrSignOut                string `json:"wrapperr_sign_out"`
-	WrapperrSearchEmpty            string `json:"wrapperr_search_empty"`
-	WrapperrNotConfigured          string `json:"wrapperr_not_configured"`
-	WrapperrComingSoon             string `json:"wrapperr_coming_soon"`
-	WrapperrPopupBlocked           string `json:"wrapperr_popup_blocked"`
-	WrapperrPlexError              string `json:"wrapperr_plex_error"`
-	WrapperrApiError               string `json:"wrapperr_api_error"`
-	WrapperrShareButton            string `json:"wrapperr_share_button"`
-	WrapperrReturn                 string `json:"wrapperr_return"`
-	WrapperrStoryNext              string `json:"wrapperr_story_next"`
-	WrapperrStoryPrevious          string `json:"wrapperr_story_previous"`
-	WrapperrShareLinkTitle         string `json:"wrapperr_share_link_title"`
-	WrapperrShareLinkCopy          string `json:"wrapperr_share_link_copy"`
-	WrapperrShareLinkOpen          string `json:"wrapperr_share_link_open"`
-	WrapperrShareLinkDelete        string `json:"wrapperr_share_link_delete"`
-	WrapperrShareLinkDeleteConfirm string `json:"wrapperr_share_link_delete_confirm"`
-	WrapperrShareLinkCopied        string `json:"wrapperr_share_link_copied"`
-	WrapperrShareLinkCopyFailed    string `json:"wrapperr_share_link_copy_failed"`
-	WrapperrShareCard              string `json:"wrapperr_share_card"`
-	WrapperrShareCardFailed        string `json:"wrapperr_share_card_failed"`
-	WrapperrShareCardTitle         string `json:"wrapperr_share_card_title"`
-	WrapperrShareCardTime          string `json:"wrapperr_share_card_time"`
-	WrapperrShareCardMovie         string `json:"wrapperr_share_card_movie"`
-	WrapperrShareCardShow          string `json:"wrapperr_share_card_show"`
-	WrapperrShareCardMovies        string `json:"wrapperr_share_card_movies"`
-	WrapperrShareCardShows         string `json:"wrapperr_share_card_shows"`
-	WrapperrShareCardArtist        string `json:"wrapperr_share_card_artist"`
-	WrapperrShareCardHabit         string `json:"wrapperr_share_card_habit"`
-	WrapperrShareCardStreak        string `json:"wrapperr_share_card_streak"`
-	WrapperrShareCardStreakValue   string `json:"wrapperr_share_card_streak_value"`
+	WrapperrPlexSignIn               string `json:"wrapperr_plex_sign_in"`
+	WrapperrLoading                  string `json:"wrapperr_loading"`
+	WrapperrUnwrap                   string `json:"wrapperr_unwrap"`
+	WrapperrSignOut                  string `json:"wrapperr_sign_out"`
+	WrapperrSearchEmpty              string `json:"wrapperr_search_empty"`
+	WrapperrNotConfigured            string `json:"wrapperr_not_configured"`
+	WrapperrComingSoon               string `json:"wrapperr_coming_soon"`
+	WrapperrPopupBlocked             string `json:"wrapperr_popup_blocked"`
+	WrapperrPlexError                string `json:"wrapperr_plex_error"`
+	WrapperrApiError                 string `json:"wrapperr_api_error"`
+	WrapperrShareButton              string `json:"wrapperr_share_button"`
+	WrapperrReturn                   string `json:"wrapperr_return"`
+	WrapperrStoryNext                string `json:"wrapperr_story_next"`
+	WrapperrStoryPrevious            string `json:"wrapperr_story_previous"`
+	WrapperrCardShareBrand           string `json:"wrapperr_card_share_brand"`
+	WrapperrCardShareTopDay          string `json:"wrapperr_card_share_top_day"`
+	WrapperrCardShareBingeValue      string `json:"wrapperr_card_share_binge_value"`
+	WrapperrCardKickerIntro          string `json:"wrapperr_card_kicker_intro"`
+	WrapperrCardKickerTime           string `json:"wrapperr_card_kicker_time"`
+	WrapperrCardKickerMovies         string `json:"wrapperr_card_kicker_movies"`
+	WrapperrCardKickerShows          string `json:"wrapperr_card_kicker_shows"`
+	WrapperrCardKickerMusic          string `json:"wrapperr_card_kicker_music"`
+	WrapperrCardKickerClock          string `json:"wrapperr_card_kicker_clock"`
+	WrapperrCardKickerHabits         string `json:"wrapperr_card_kicker_habits"`
+	WrapperrCardKickerEgo            string `json:"wrapperr_card_kicker_ego"`
+	WrapperrCardKickerRequests       string `json:"wrapperr_card_kicker_requests"`
+	WrapperrCardKickerServer         string `json:"wrapperr_card_kicker_server"`
+	WrapperrCardKickerOutro          string `json:"wrapperr_card_kicker_outro"`
+	WrapperrCardTimeLead             string `json:"wrapperr_card_time_lead"`
+	WrapperrCardTimeCaption          string `json:"wrapperr_card_time_caption"`
+	WrapperrCardTimeQuip             string `json:"wrapperr_card_time_quip"`
+	WrapperrCardTimeMovies           string `json:"wrapperr_card_time_movies"`
+	WrapperrCardTimeShows            string `json:"wrapperr_card_time_shows"`
+	WrapperrCardTimeActive           string `json:"wrapperr_card_time_active"`
+	WrapperrCardTimeActiveValue      string `json:"wrapperr_card_time_active_value"`
+	WrapperrCardTimeMarathon         string `json:"wrapperr_card_time_marathon"`
+	WrapperrCardTimeMarathonValue    string `json:"wrapperr_card_time_marathon_value"`
+	WrapperrCardMoviesCaption        string `json:"wrapperr_card_movies_caption"`
+	WrapperrCardMoviesFeature        string `json:"wrapperr_card_movies_feature"`
+	WrapperrCardMoviesFeatureText    string `json:"wrapperr_card_movies_feature_text"`
+	WrapperrCardMoviesFinish         string `json:"wrapperr_card_movies_finish"`
+	WrapperrCardMoviesAge            string `json:"wrapperr_card_movies_age"`
+	WrapperrCardMoviesAgeValue       string `json:"wrapperr_card_movies_age_value"`
+	WrapperrCardMoviesOldest         string `json:"wrapperr_card_movies_oldest"`
+	WrapperrCardMoviesPaused         string `json:"wrapperr_card_movies_paused"`
+	WrapperrCardShowsCaption         string `json:"wrapperr_card_shows_caption"`
+	WrapperrCardShowsFeature         string `json:"wrapperr_card_shows_feature"`
+	WrapperrCardShowsFeatureText     string `json:"wrapperr_card_shows_feature_text"`
+	WrapperrCardShowsUnit            string `json:"wrapperr_card_shows_unit"`
+	WrapperrCardShowsFinished        string `json:"wrapperr_card_shows_finished"`
+	WrapperrCardShowsFinishedValue   string `json:"wrapperr_card_shows_finished_value"`
+	WrapperrCardShowsBinge           string `json:"wrapperr_card_shows_binge"`
+	WrapperrCardShowsBingeValue      string `json:"wrapperr_card_shows_binge_value"`
+	WrapperrCardShowsComfort         string `json:"wrapperr_card_shows_comfort"`
+	WrapperrCardShowsPause           string `json:"wrapperr_card_shows_pause"`
+	WrapperrCardShowsPauseValue      string `json:"wrapperr_card_shows_pause_value"`
+	WrapperrCardMusicCaption         string `json:"wrapperr_card_music_caption"`
+	WrapperrCardMusicFeature         string `json:"wrapperr_card_music_feature"`
+	WrapperrCardMusicFeatureText     string `json:"wrapperr_card_music_feature_text"`
+	WrapperrCardMusicTrack           string `json:"wrapperr_card_music_track"`
+	WrapperrCardMusicAlbum           string `json:"wrapperr_card_music_album"`
+	WrapperrCardMusicTime            string `json:"wrapperr_card_music_time"`
+	WrapperrCardClockLead            string `json:"wrapperr_card_clock_lead"`
+	WrapperrCardClockCaption         string `json:"wrapperr_card_clock_caption"`
+	WrapperrCardClockWindow          string `json:"wrapperr_card_clock_window"`
+	WrapperrCardClockBlock           string `json:"wrapperr_card_clock_block"`
+	WrapperrCardClockLegendWindow    string `json:"wrapperr_card_clock_legend_window"`
+	WrapperrCardClockLegendPeak      string `json:"wrapperr_card_clock_legend_peak"`
+	WrapperrCardHabitsBig            string `json:"wrapperr_card_habits_big"`
+	WrapperrCardHabitsCaption        string `json:"wrapperr_card_habits_caption"`
+	WrapperrCardHabitsSplit          string `json:"wrapperr_card_habits_split"`
+	WrapperrCardHabitsWeekdays       string `json:"wrapperr_card_habits_weekdays"`
+	WrapperrCardHabitsWeekend        string `json:"wrapperr_card_habits_weekend"`
+	WrapperrCardHabitsMonths         string `json:"wrapperr_card_habits_months"`
+	WrapperrCardHabitsTopday         string `json:"wrapperr_card_habits_topday"`
+	WrapperrCardHabitsTopdayValue    string `json:"wrapperr_card_habits_topday_value"`
+	WrapperrCardHabitsStreak         string `json:"wrapperr_card_habits_streak"`
+	WrapperrCardHabitsStreakValue    string `json:"wrapperr_card_habits_streak_value"`
+	WrapperrCardHabitsQuiet          string `json:"wrapperr_card_habits_quiet"`
+	WrapperrCardEgoLead              string `json:"wrapperr_card_ego_lead"`
+	WrapperrCardEgoName              string `json:"wrapperr_card_ego_name"`
+	WrapperrCardEgoCaption           string `json:"wrapperr_card_ego_caption"`
+	WrapperrCardEgoQuip              string `json:"wrapperr_card_ego_quip"`
+	WrapperrCardEgoRewatcher         string `json:"wrapperr_card_ego_rewatcher"`
+	WrapperrCardEgoRewatcherValue    string `json:"wrapperr_card_ego_rewatcher_value"`
+	WrapperrCardEgoFinished          string `json:"wrapperr_card_ego_finished"`
+	WrapperrCardEgoFinishedValue     string `json:"wrapperr_card_ego_finished_value"`
+	WrapperrCardRequestsCaption      string `json:"wrapperr_card_requests_caption"`
+	WrapperrCardRequestsMovies       string `json:"wrapperr_card_requests_movies"`
+	WrapperrCardRequestsShows        string `json:"wrapperr_card_requests_shows"`
+	WrapperrCardRequestsPending      string `json:"wrapperr_card_requests_pending"`
+	WrapperrCardRequestsReality      string `json:"wrapperr_card_requests_reality"`
+	WrapperrCardRequestsRealityValue string `json:"wrapperr_card_requests_reality_value"`
+	WrapperrCardRequestsFastest      string `json:"wrapperr_card_requests_fastest"`
+	WrapperrCardRequestsSlowest      string `json:"wrapperr_card_requests_slowest"`
+	WrapperrCardRequestsCrowd        string `json:"wrapperr_card_requests_crowd"`
+	WrapperrCardRequestsCrowdValue   string `json:"wrapperr_card_requests_crowd_value"`
+	WrapperrCardServerCaption        string `json:"wrapperr_card_server_caption"`
+	WrapperrCardServerDetail         string `json:"wrapperr_card_server_detail"`
+	WrapperrCardServerMovies         string `json:"wrapperr_card_server_movies"`
+	WrapperrCardServerShows          string `json:"wrapperr_card_server_shows"`
+	WrapperrCardServerGem            string `json:"wrapperr_card_server_gem"`
+	WrapperrCardServerGemValue       string `json:"wrapperr_card_server_gem_value"`
+	WrapperrCardServerRank           string `json:"wrapperr_card_server_rank"`
+	WrapperrCardServerRankValue      string `json:"wrapperr_card_server_rank_value"`
+	WrapperrShareLinkTitle           string `json:"wrapperr_share_link_title"`
+	WrapperrShareLinkCopy            string `json:"wrapperr_share_link_copy"`
+	WrapperrShareLinkOpen            string `json:"wrapperr_share_link_open"`
+	WrapperrShareLinkDelete          string `json:"wrapperr_share_link_delete"`
+	WrapperrShareLinkDeleteConfirm   string `json:"wrapperr_share_link_delete_confirm"`
+	WrapperrShareLinkCopied          string `json:"wrapperr_share_link_copied"`
+	WrapperrShareLinkCopyFailed      string `json:"wrapperr_share_link_copy_failed"`
+	WrapperrShareCard                string `json:"wrapperr_share_card"`
+	WrapperrShareCardFailed          string `json:"wrapperr_share_card_failed"`
+	WrapperrShareCardTitle           string `json:"wrapperr_share_card_title"`
+	WrapperrShareCardTime            string `json:"wrapperr_share_card_time"`
+	WrapperrShareCardMovie           string `json:"wrapperr_share_card_movie"`
+	WrapperrShareCardShow            string `json:"wrapperr_share_card_show"`
+	WrapperrShareCardMovies          string `json:"wrapperr_share_card_movies"`
+	WrapperrShareCardShows           string `json:"wrapperr_share_card_shows"`
+	WrapperrShareCardArtist          string `json:"wrapperr_share_card_artist"`
+	WrapperrShareCardHabit           string `json:"wrapperr_share_card_habit"`
+	WrapperrShareCardStreak          string `json:"wrapperr_share_card_streak"`
+	WrapperrShareCardStreakValue     string `json:"wrapperr_share_card_streak_value"`
 
 	WrapperrCustomizeActivity
 	WrapperrCustomizeSeerr
@@ -203,39 +294,130 @@ type WrapperrCustomize struct {
 // pageTextFields maps the JSON name of each page-text field to the field.
 func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 	return map[string]*string{
-		"wrapperr_plex_sign_in":              &c.WrapperrPlexSignIn,
-		"wrapperr_loading":                   &c.WrapperrLoading,
-		"wrapperr_unwrap":                    &c.WrapperrUnwrap,
-		"wrapperr_sign_out":                  &c.WrapperrSignOut,
-		"wrapperr_search_empty":              &c.WrapperrSearchEmpty,
-		"wrapperr_not_configured":            &c.WrapperrNotConfigured,
-		"wrapperr_coming_soon":               &c.WrapperrComingSoon,
-		"wrapperr_popup_blocked":             &c.WrapperrPopupBlocked,
-		"wrapperr_plex_error":                &c.WrapperrPlexError,
-		"wrapperr_api_error":                 &c.WrapperrApiError,
-		"wrapperr_share_button":              &c.WrapperrShareButton,
-		"wrapperr_return":                    &c.WrapperrReturn,
-		"wrapperr_story_next":                &c.WrapperrStoryNext,
-		"wrapperr_story_previous":            &c.WrapperrStoryPrevious,
-		"wrapperr_share_link_title":          &c.WrapperrShareLinkTitle,
-		"wrapperr_share_link_copy":           &c.WrapperrShareLinkCopy,
-		"wrapperr_share_link_open":           &c.WrapperrShareLinkOpen,
-		"wrapperr_share_link_delete":         &c.WrapperrShareLinkDelete,
-		"wrapperr_share_link_delete_confirm": &c.WrapperrShareLinkDeleteConfirm,
-		"wrapperr_share_link_copied":         &c.WrapperrShareLinkCopied,
-		"wrapperr_share_link_copy_failed":    &c.WrapperrShareLinkCopyFailed,
-		"wrapperr_share_card":                &c.WrapperrShareCard,
-		"wrapperr_share_card_failed":         &c.WrapperrShareCardFailed,
-		"wrapperr_share_card_title":          &c.WrapperrShareCardTitle,
-		"wrapperr_share_card_time":           &c.WrapperrShareCardTime,
-		"wrapperr_share_card_movie":          &c.WrapperrShareCardMovie,
-		"wrapperr_share_card_show":           &c.WrapperrShareCardShow,
-		"wrapperr_share_card_movies":         &c.WrapperrShareCardMovies,
-		"wrapperr_share_card_shows":          &c.WrapperrShareCardShows,
-		"wrapperr_share_card_artist":         &c.WrapperrShareCardArtist,
-		"wrapperr_share_card_habit":          &c.WrapperrShareCardHabit,
-		"wrapperr_share_card_streak":         &c.WrapperrShareCardStreak,
-		"wrapperr_share_card_streak_value":   &c.WrapperrShareCardStreakValue,
+		"wrapperr_plex_sign_in":                &c.WrapperrPlexSignIn,
+		"wrapperr_loading":                     &c.WrapperrLoading,
+		"wrapperr_unwrap":                      &c.WrapperrUnwrap,
+		"wrapperr_sign_out":                    &c.WrapperrSignOut,
+		"wrapperr_search_empty":                &c.WrapperrSearchEmpty,
+		"wrapperr_not_configured":              &c.WrapperrNotConfigured,
+		"wrapperr_coming_soon":                 &c.WrapperrComingSoon,
+		"wrapperr_popup_blocked":               &c.WrapperrPopupBlocked,
+		"wrapperr_plex_error":                  &c.WrapperrPlexError,
+		"wrapperr_api_error":                   &c.WrapperrApiError,
+		"wrapperr_share_button":                &c.WrapperrShareButton,
+		"wrapperr_return":                      &c.WrapperrReturn,
+		"wrapperr_story_next":                  &c.WrapperrStoryNext,
+		"wrapperr_story_previous":              &c.WrapperrStoryPrevious,
+		"wrapperr_card_share_brand":            &c.WrapperrCardShareBrand,
+		"wrapperr_card_share_top_day":          &c.WrapperrCardShareTopDay,
+		"wrapperr_card_share_binge_value":      &c.WrapperrCardShareBingeValue,
+		"wrapperr_card_kicker_intro":           &c.WrapperrCardKickerIntro,
+		"wrapperr_card_kicker_time":            &c.WrapperrCardKickerTime,
+		"wrapperr_card_kicker_movies":          &c.WrapperrCardKickerMovies,
+		"wrapperr_card_kicker_shows":           &c.WrapperrCardKickerShows,
+		"wrapperr_card_kicker_music":           &c.WrapperrCardKickerMusic,
+		"wrapperr_card_kicker_clock":           &c.WrapperrCardKickerClock,
+		"wrapperr_card_kicker_habits":          &c.WrapperrCardKickerHabits,
+		"wrapperr_card_kicker_ego":             &c.WrapperrCardKickerEgo,
+		"wrapperr_card_kicker_requests":        &c.WrapperrCardKickerRequests,
+		"wrapperr_card_kicker_server":          &c.WrapperrCardKickerServer,
+		"wrapperr_card_kicker_outro":           &c.WrapperrCardKickerOutro,
+		"wrapperr_card_time_lead":              &c.WrapperrCardTimeLead,
+		"wrapperr_card_time_caption":           &c.WrapperrCardTimeCaption,
+		"wrapperr_card_time_quip":              &c.WrapperrCardTimeQuip,
+		"wrapperr_card_time_movies":            &c.WrapperrCardTimeMovies,
+		"wrapperr_card_time_shows":             &c.WrapperrCardTimeShows,
+		"wrapperr_card_time_active":            &c.WrapperrCardTimeActive,
+		"wrapperr_card_time_active_value":      &c.WrapperrCardTimeActiveValue,
+		"wrapperr_card_time_marathon":          &c.WrapperrCardTimeMarathon,
+		"wrapperr_card_time_marathon_value":    &c.WrapperrCardTimeMarathonValue,
+		"wrapperr_card_movies_caption":         &c.WrapperrCardMoviesCaption,
+		"wrapperr_card_movies_feature":         &c.WrapperrCardMoviesFeature,
+		"wrapperr_card_movies_feature_text":    &c.WrapperrCardMoviesFeatureText,
+		"wrapperr_card_movies_finish":          &c.WrapperrCardMoviesFinish,
+		"wrapperr_card_movies_age":             &c.WrapperrCardMoviesAge,
+		"wrapperr_card_movies_age_value":       &c.WrapperrCardMoviesAgeValue,
+		"wrapperr_card_movies_oldest":          &c.WrapperrCardMoviesOldest,
+		"wrapperr_card_movies_paused":          &c.WrapperrCardMoviesPaused,
+		"wrapperr_card_shows_caption":          &c.WrapperrCardShowsCaption,
+		"wrapperr_card_shows_feature":          &c.WrapperrCardShowsFeature,
+		"wrapperr_card_shows_feature_text":     &c.WrapperrCardShowsFeatureText,
+		"wrapperr_card_shows_unit":             &c.WrapperrCardShowsUnit,
+		"wrapperr_card_shows_finished":         &c.WrapperrCardShowsFinished,
+		"wrapperr_card_shows_finished_value":   &c.WrapperrCardShowsFinishedValue,
+		"wrapperr_card_shows_binge":            &c.WrapperrCardShowsBinge,
+		"wrapperr_card_shows_binge_value":      &c.WrapperrCardShowsBingeValue,
+		"wrapperr_card_shows_comfort":          &c.WrapperrCardShowsComfort,
+		"wrapperr_card_shows_pause":            &c.WrapperrCardShowsPause,
+		"wrapperr_card_shows_pause_value":      &c.WrapperrCardShowsPauseValue,
+		"wrapperr_card_music_caption":          &c.WrapperrCardMusicCaption,
+		"wrapperr_card_music_feature":          &c.WrapperrCardMusicFeature,
+		"wrapperr_card_music_feature_text":     &c.WrapperrCardMusicFeatureText,
+		"wrapperr_card_music_track":            &c.WrapperrCardMusicTrack,
+		"wrapperr_card_music_album":            &c.WrapperrCardMusicAlbum,
+		"wrapperr_card_music_time":             &c.WrapperrCardMusicTime,
+		"wrapperr_card_clock_lead":             &c.WrapperrCardClockLead,
+		"wrapperr_card_clock_caption":          &c.WrapperrCardClockCaption,
+		"wrapperr_card_clock_window":           &c.WrapperrCardClockWindow,
+		"wrapperr_card_clock_block":            &c.WrapperrCardClockBlock,
+		"wrapperr_card_clock_legend_window":    &c.WrapperrCardClockLegendWindow,
+		"wrapperr_card_clock_legend_peak":      &c.WrapperrCardClockLegendPeak,
+		"wrapperr_card_habits_big":             &c.WrapperrCardHabitsBig,
+		"wrapperr_card_habits_caption":         &c.WrapperrCardHabitsCaption,
+		"wrapperr_card_habits_split":           &c.WrapperrCardHabitsSplit,
+		"wrapperr_card_habits_weekdays":        &c.WrapperrCardHabitsWeekdays,
+		"wrapperr_card_habits_weekend":         &c.WrapperrCardHabitsWeekend,
+		"wrapperr_card_habits_months":          &c.WrapperrCardHabitsMonths,
+		"wrapperr_card_habits_topday":          &c.WrapperrCardHabitsTopday,
+		"wrapperr_card_habits_topday_value":    &c.WrapperrCardHabitsTopdayValue,
+		"wrapperr_card_habits_streak":          &c.WrapperrCardHabitsStreak,
+		"wrapperr_card_habits_streak_value":    &c.WrapperrCardHabitsStreakValue,
+		"wrapperr_card_habits_quiet":           &c.WrapperrCardHabitsQuiet,
+		"wrapperr_card_ego_lead":               &c.WrapperrCardEgoLead,
+		"wrapperr_card_ego_name":               &c.WrapperrCardEgoName,
+		"wrapperr_card_ego_caption":            &c.WrapperrCardEgoCaption,
+		"wrapperr_card_ego_quip":               &c.WrapperrCardEgoQuip,
+		"wrapperr_card_ego_rewatcher":          &c.WrapperrCardEgoRewatcher,
+		"wrapperr_card_ego_rewatcher_value":    &c.WrapperrCardEgoRewatcherValue,
+		"wrapperr_card_ego_finished":           &c.WrapperrCardEgoFinished,
+		"wrapperr_card_ego_finished_value":     &c.WrapperrCardEgoFinishedValue,
+		"wrapperr_card_requests_caption":       &c.WrapperrCardRequestsCaption,
+		"wrapperr_card_requests_movies":        &c.WrapperrCardRequestsMovies,
+		"wrapperr_card_requests_shows":         &c.WrapperrCardRequestsShows,
+		"wrapperr_card_requests_pending":       &c.WrapperrCardRequestsPending,
+		"wrapperr_card_requests_reality":       &c.WrapperrCardRequestsReality,
+		"wrapperr_card_requests_reality_value": &c.WrapperrCardRequestsRealityValue,
+		"wrapperr_card_requests_fastest":       &c.WrapperrCardRequestsFastest,
+		"wrapperr_card_requests_slowest":       &c.WrapperrCardRequestsSlowest,
+		"wrapperr_card_requests_crowd":         &c.WrapperrCardRequestsCrowd,
+		"wrapperr_card_requests_crowd_value":   &c.WrapperrCardRequestsCrowdValue,
+		"wrapperr_card_server_caption":         &c.WrapperrCardServerCaption,
+		"wrapperr_card_server_detail":          &c.WrapperrCardServerDetail,
+		"wrapperr_card_server_movies":          &c.WrapperrCardServerMovies,
+		"wrapperr_card_server_shows":           &c.WrapperrCardServerShows,
+		"wrapperr_card_server_gem":             &c.WrapperrCardServerGem,
+		"wrapperr_card_server_gem_value":       &c.WrapperrCardServerGemValue,
+		"wrapperr_card_server_rank":            &c.WrapperrCardServerRank,
+		"wrapperr_card_server_rank_value":      &c.WrapperrCardServerRankValue,
+		"wrapperr_share_link_title":            &c.WrapperrShareLinkTitle,
+		"wrapperr_share_link_copy":             &c.WrapperrShareLinkCopy,
+		"wrapperr_share_link_open":             &c.WrapperrShareLinkOpen,
+		"wrapperr_share_link_delete":           &c.WrapperrShareLinkDelete,
+		"wrapperr_share_link_delete_confirm":   &c.WrapperrShareLinkDeleteConfirm,
+		"wrapperr_share_link_copied":           &c.WrapperrShareLinkCopied,
+		"wrapperr_share_link_copy_failed":      &c.WrapperrShareLinkCopyFailed,
+		"wrapperr_share_card":                  &c.WrapperrShareCard,
+		"wrapperr_share_card_failed":           &c.WrapperrShareCardFailed,
+		"wrapperr_share_card_title":            &c.WrapperrShareCardTitle,
+		"wrapperr_share_card_time":             &c.WrapperrShareCardTime,
+		"wrapperr_share_card_movie":            &c.WrapperrShareCardMovie,
+		"wrapperr_share_card_show":             &c.WrapperrShareCardShow,
+		"wrapperr_share_card_movies":           &c.WrapperrShareCardMovies,
+		"wrapperr_share_card_shows":            &c.WrapperrShareCardShows,
+		"wrapperr_share_card_artist":           &c.WrapperrShareCardArtist,
+		"wrapperr_share_card_habit":            &c.WrapperrShareCardHabit,
+		"wrapperr_share_card_streak":           &c.WrapperrShareCardStreak,
+		"wrapperr_share_card_streak_value":     &c.WrapperrShareCardStreakValue,
 	}
 }
 
@@ -349,11 +531,6 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsClockSubtitle                string `json:"get_user_activity_stats_clock_subtitle"`
 	GetUserActivityStatsClockMovie                   string `json:"get_user_activity_stats_clock_movie"`
 	GetUserActivityStatsClockShow                    string `json:"get_user_activity_stats_clock_show"`
-	GetUserActivityStatsBingeTitle                   string `json:"get_user_activity_stats_binge_title"`
-	GetUserActivityStatsBingeSubtitle                string `json:"get_user_activity_stats_binge_subtitle"`
-	GetUserActivityStatsBingeTop                     string `json:"get_user_activity_stats_binge_top"`
-	GetUserActivityStatsBingeComfort                 string `json:"get_user_activity_stats_binge_comfort"`
-	GetUserActivityStatsBingePause                   string `json:"get_user_activity_stats_binge_pause"`
 	GetUserActivityStatsRank                         string `json:"get_user_activity_stats_rank"`
 	GetUserActivityStatsEgoTitle                     string `json:"get_user_activity_stats_ego_title"`
 	GetUserActivityStatsEgoSubtitle                  string `json:"get_user_activity_stats_ego_subtitle"`

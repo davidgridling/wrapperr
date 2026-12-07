@@ -274,8 +274,53 @@ page itself does not scroll.
   `deckCardLabels` (`customization.js`) and an entry in `storyCards`. A builder that finds nothing returns `""`
   and the card is skipped. A new card is a new entry and builder, in the
   position it should have in the deck.
-- **Stat tiles.** A big value over a short label (`activityTile()`, `.stat-tiles` > `.boks2` > `.stat-tile`), side by side and wrapping.
-  The Time card shows hours per medium and the Clock card the peak hour of movies and of episodes; a tile with no data is left out.
+- **Card anatomy** (`web/js/designCards.js`, `web/assets/css/cards.css`). Every
+  card is built from the same parts, in this order: a *hero* (lead-in, one big
+  number or word, caption, quip), a *feature* (the title of the year with its
+  poster), a ranked *list*, labelled *blocks* (hour grid, month grid, weekday
+  split bar), a *spacer* that pushes the rest down, and a grid of *tiles* (a
+  small mono label over a value). A part with no data is left out. Builders
+  return one `.boks.section.card` with `data-card="<id>"` (themes key off it),
+  `data-color` (the colour slot) and `data-kicker` (the name in the top bar).
+  Text is page text (`wrapperr_card_*`, §6).
+- **Card colours.** `cards.css` colours a card with the `--card-*` variables
+  (`--card-fg`, `-muted`, `-accent`, `-tile`, `-rule`, ...) and falls back to
+  light text on the section colour. A theme gives every card its own colours
+  by setting them under `body[data-card="movies"]` (the `wrapped-2026` example
+  does, and also colours the progress bar, kicker and buttons).
+- **Where the cards differ from the Plex Wrapped 2026 design.** The design is
+  the target; these are the differences, and why.
+  - *Colours:* the shipped Colorful theme uses its six gradient slots; only the
+    `wrapped-2026` theme has one flat colour per card. The design has no Music card, so
+    Music takes the blue of the design's accent options (`#5B78FF`) there.
+  - *Navigation:* Back and Next sit in the bottom bar and the progress bar
+    jumps; the design has only a full-width Next that changes its label
+    ("Let's go", "See your card"). The label does not change per card.
+  - *Intro:* the headline is the editable intro title ("Hey there, ...") and
+    not the fixed "Plex Wrapped"; the stripes are the design's.
+  - *Counts:* "movies" is the number of plays (the design counts movies; the top list
+    is cut at the top-list limit, so a distinct count would be wrong), and "shows"
+    is the number of shows in the capped top list.
+  - *Time:* the flights joke keeps the design's wording (Vienna to Sydney, 20 h).
+    The "marathon" tile says how long the longest sitting was, with no title (the data
+    has none).
+  - *Movies:* the fourth tile is "Most paused" (the design's "Longest sit" is
+    not per movie). *TV:* "Finished" needs the Tautulli metadata cache and shows
+    nothing until it is filled.
+  - *Clock:* the percentage is of watching time, not of plays, and the weekend
+    warrior has no hour window. The "vampire" persona does not exist.
+  - *Habits:* the weekday caption gives the hours on those days (the design: plays).
+  - *Alter ego:* the name is the template "The {genre} Gremlin" for every genre.
+    "The abandoner" and "Prediction for 2027" are not built (the data does not
+    exist yet); "The rewatcher" and "Finished" are there.
+  - *Requests:* "Average wait" and "Top genre asked for" are left out (no data),
+    "Slowest delivery" replaces the first, and "Crowd pleaser" counts plays.
+  - *Server:* "Busiest night" and "Library growth" are left out (no data).
+  - *Summary:* the HTML preview follows the design; the saved PNG
+    (`shareCard.js`) is a simpler layout of the same facts.
+  - *Posters:* the Music feature has no poster (the server does not offer
+    artist pictures).
+  - *Binge* is not a card of its own any more: its tiles are on the TV card.
 - **Chrome** (`#story_chrome`): a segmented progress bar (each segment is a
   button that jumps to its card), the card's `h1` as a small uppercase kicker,
   a `NN / MM` counter, and Back / Next buttons at the bottom (`.btn`, so they

@@ -1,0 +1,487 @@
+/*
+ * The cards of the wrapped page (STYLE_GUIDE.md §4.1, web/js/designCards.js).
+ * This is the structure every theme shares: hero, feature, list, blocks and
+ * tiles, left aligned, tiles pinned to the bottom. Colours come from the
+ * --card-* variables, which a theme sets per card (body[data-card="movies"]
+ * or .card-movies) and which fall back to a light-on-dark default.
+ */
+
+.card {
+    --card-fg: #fff;
+    --card-muted: rgba(255, 255, 255, 0.8);
+    --card-accent: var(--theme-emphasis, #ffe14d);
+    --card-tile: rgba(0, 0, 0, 0.28);
+    --card-tile-fg: #fff;
+    --card-rule: rgba(255, 255, 255, 0.3);
+    --card-cell: rgba(0, 0, 0, 0.25);
+    --card-cell-fg: rgba(255, 255, 255, 0.8);
+    --card-cell-on: rgba(255, 255, 255, 0.6);
+    --card-cell-on-fg: #14082e;
+    --card-cell-peak: var(--theme-emphasis, #ffe14d);
+    --card-cell-peak-fg: #14082e;
+    --card-split-a: rgba(255, 255, 255, 0.7);
+    --card-split-b: var(--theme-emphasis, #ffe14d);
+    --card-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    color: var(--card-fg);
+    text-align: left;
+}
+
+/* The slide is the full screen; the card is a phone-width column inside it. */
+body.story #search_results > .story-slide.card > .card-inner {
+    flex: 1 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 30em;
+    margin: 0 auto;
+    padding: 0 1.5em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.card-inner h1,
+.card-inner h2,
+.card-inner p {
+    margin: 0;
+    text-align: left;
+    text-shadow: none;
+    color: var(--card-fg);
+}
+
+.card-spacer {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+/* --- Hero ------------------------------------------------------------------------ */
+
+.card-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    margin-top: 0.5em;
+}
+
+.card-lead {
+    font-size: 1.5em;
+    font-weight: 600;
+}
+
+.card-big {
+    font-size: 4.5em;
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.card-big-name {
+    font-size: 3.6em;
+    overflow-wrap: anywhere;
+}
+
+.card-title {
+    font-size: 3.4em;
+    line-height: 0.92;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    overflow-wrap: break-word;
+}
+
+.card-caption {
+    font-size: 1.4em;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+.card-inner .card-quip,
+.card-inner .card-feature-text {
+    color: var(--card-muted);
+}
+
+.card-quip {
+    font-size: 1.05em;
+    line-height: 1.4;
+}
+
+.card-hero b {
+    color: inherit;
+}
+
+/* --- Labels ---------------------------------------------------------------------- */
+
+.card-label {
+    font-family: var(--card-mono);
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+}
+
+/* --- Feature: the title of the year ---------------------------------------------- */
+
+.card-feature {
+    display: flex;
+    gap: 1em;
+    align-items: flex-end;
+}
+
+.card-poster {
+    width: 6em;
+    height: 9em;
+    flex-shrink: 0;
+    border-radius: 0.75em;
+    overflow: hidden;
+    background: var(--card-tile);
+}
+
+.card-poster-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-feature-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    min-width: 0;
+}
+
+.card-feature-title {
+    font-size: 1.75em;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+}
+
+.card-feature-text {
+    font-size: 0.95em;
+    line-height: 1.35;
+    color: var(--card-muted);
+}
+
+/* --- Lists ----------------------------------------------------------------------- */
+
+.card-list,
+.card-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-list li,
+.card-rows li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75em;
+    padding: 0.55em 0;
+    border-bottom: 1px solid var(--card-rule);
+}
+
+.card-list li:last-child,
+.card-rows li:last-child {
+    border-bottom: none;
+}
+
+.card-rank {
+    font-family: var(--card-mono);
+    font-size: 0.8em;
+    font-weight: 700;
+    color: var(--card-accent);
+    width: 1.75em;
+    flex-shrink: 0;
+}
+
+.card-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.card-meta {
+    font-size: 0.9em;
+    text-align: right;
+    color: var(--card-muted);
+}
+
+/* --- Blocks, grids, the split bar ------------------------------------------------ */
+
+.card-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--card-columns, 6), minmax(0, 1fr));
+    gap: 0.4em;
+}
+
+.card-cell {
+    height: 2.5em;
+    border-radius: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--card-mono);
+    font-size: 0.75em;
+    font-weight: 700;
+    background: var(--card-cell);
+    color: var(--card-cell-fg);
+}
+
+.card-cell-on {
+    background: var(--card-cell-on);
+    color: var(--card-cell-on-fg);
+}
+
+.card-cell-peak {
+    background: var(--card-cell-peak);
+    color: var(--card-cell-peak-fg);
+}
+
+.card-legends {
+    display: flex;
+    gap: 1em;
+    font-size: 0.8em;
+    color: var(--card-muted);
+}
+
+.card-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.card-legend-key {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 0.2em;
+}
+
+.card-split {
+    display: flex;
+    gap: 3px;
+    height: 1.75em;
+    border-radius: 0.9em;
+    overflow: hidden;
+}
+
+.card-split-weekdays {
+    background: var(--card-split-a);
+}
+
+.card-split-weekend {
+    flex-grow: 1;
+    background: var(--card-split-b);
+}
+
+.card-split-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    color: var(--card-muted);
+}
+
+.card-split-labels b {
+    color: var(--card-fg);
+}
+
+/* --- Tiles ----------------------------------------------------------------------- */
+
+.card-tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--card-columns, 2), minmax(0, 1fr));
+    gap: 0.6em;
+}
+
+.card-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    min-width: 0;
+    padding: 0.75em 0.9em;
+    border-radius: 1em;
+    background: var(--card-tile);
+    color: var(--card-tile-fg);
+}
+
+.card-value {
+    font-size: 1.05em;
+    line-height: 1.25;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.card-value b {
+    color: inherit;
+}
+
+.card-tile-row {
+    display: flex;
+    gap: 0.6em;
+    align-items: baseline;
+}
+
+.card-tile-row .card-rank {
+    width: 1.4em;
+}
+
+.card-tile-row .card-name {
+    font-size: 0.95em;
+}
+
+/* --- Intro stripes ---------------------------------------------------------------- */
+
+.card-stripes {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 8em;
+}
+
+.card-stripes span {
+    display: block;
+    height: 1.6em;
+    border-radius: 0.8em;
+    background: var(--card-stripe, #ffe14d);
+    box-shadow: inset 0 0 0 2px var(--card-stripe-line, transparent);
+}
+
+.card-stripes span:nth-child(1) { width: 78%; margin-left: 0; --card-stripe-line: var(--card-stripe-line-1, transparent); --card-stripe: var(--card-stripe-1, #ffe14d); }
+.card-stripes span:nth-child(2) { width: 52%; margin-left: 22%; --card-stripe-line: var(--card-stripe-line-2, transparent); --card-stripe: var(--card-stripe-2, #ff5e3a); }
+.card-stripes span:nth-child(3) { width: 60%; margin-left: 10%; --card-stripe-line: var(--card-stripe-line-3, transparent); --card-stripe: var(--card-stripe-3, #9d1fe0); }
+.card-stripes span:nth-child(4) { width: 66%; margin-left: 4%; --card-stripe-line: var(--card-stripe-line-4, transparent); --card-stripe: var(--card-stripe-4, #1673ff); }
+.card-stripes span:nth-child(5) { width: 54%; margin-left: 26%; --card-stripe-line: var(--card-stripe-line-5, transparent); --card-stripe: var(--card-stripe-5, #10c4c4); }
+.card-stripes span:nth-child(6) { width: 48%; margin-left: 34%; --card-stripe-line: var(--card-stripe-line-6, transparent); --card-stripe: var(--card-stripe-6, #ff2e63); }
+.card-stripes span:nth-child(7) { width: 58%; margin-left: 14%; --card-stripe-line: var(--card-stripe-line-7, transparent); --card-stripe: var(--card-stripe-7, #ff4fb3); }
+.card-stripes span:nth-child(8) { width: 70%; margin-left: 6%; --card-stripe-line: var(--card-stripe-line-8, transparent); --card-stripe: var(--card-stripe-8, #3fbf3f); }
+
+/* --- Last card: the summary and the buttons --------------------------------------- */
+
+.card-summary {
+    border-radius: 1.5em;
+    overflow: hidden;
+    background: #F4EFE6;
+    color: #121016;
+}
+
+.card-summary-stripes {
+    display: flex;
+    height: 6px;
+}
+
+.card-summary-stripes span {
+    flex: 1;
+}
+
+.card-summary-stripes span:nth-child(1) { background: #FFB22E; }
+.card-summary-stripes span:nth-child(2) { background: #6E1A2A; }
+.card-summary-stripes span:nth-child(3) { background: #2A1740; }
+.card-summary-stripes span:nth-child(4) { background: #0F1A3A; }
+.card-summary-stripes span:nth-child(5) { background: #0F5257; }
+.card-summary-stripes span:nth-child(6) { background: #FF6B4A; }
+.card-summary-stripes span:nth-child(7) { background: #FF8FD0; }
+.card-summary-stripes span:nth-child(8) { background: #9FE8B8; }
+
+.card-summary-body {
+    padding: 1em 1.1em 1.1em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+}
+
+.card-summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5em;
+}
+
+.card-summary-title {
+    font-size: 1.35em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.card-summary-brand {
+    font-family: var(--card-mono);
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #5E5850;
+    white-space: nowrap;
+}
+
+.card-inner .card-summary-big,
+.card-inner .card-summary-title {
+    color: #121016;
+}
+
+.card-summary-big {
+    font-size: 3.25em;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.card-summary-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5em;
+}
+
+.card-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+    min-width: 0;
+    padding: 0.75em 0.9em;
+    border-radius: 1em;
+    color: #F4EFE6;
+}
+
+.card-summary-list-0 { background: #6E1A2A; --card-accent: #FFB22E; }
+.card-summary-list-1 { background: #2A1740; --card-accent: #FF8A6B; }
+
+.card-summary-tiles {
+    gap: 0.5em;
+}
+
+.card-summary-tiles .card-tile {
+    color: #121016;
+    --card-accent: #121016;
+}
+
+.card-summary-tiles .card-tile:nth-child(1) { background: #9DB2FF; }
+.card-summary-tiles .card-tile:nth-child(2) { background: #FF6B4A; }
+.card-summary-tiles .card-tile:nth-child(3) { background: #0F5257; color: #F4EFE6; --card-accent: #7FE0D0; }
+.card-summary-tiles .card-tile:nth-child(4) { background: #FF8FD0; }
+.card-summary-tiles .card-tile:nth-child(5) { background: #FFB22E; }
+.card-summary-tiles .card-tile:nth-child(6) { background: #9FE8B8; }
+
+.card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}
+
+.card-actions .form-group {
+    margin: 0;
+}
+
+.card-actions .btn {
+    width: 100%;
+    margin: 0;
+}
