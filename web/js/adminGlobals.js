@@ -110,6 +110,12 @@ var get_user_show_stats_birth_decade_subtitle_error = '';
 var get_user_show_stats_birth_decade_chart_title = '';
 var get_user_show_stats_birth_decade_chart_legend = '';
 
+// The activity section: its on/off switch has a checkbox on the customization
+// page, its texts have no fields there (yet). They are kept here as loaded and
+// sent back unchanged, because saving replaces the whole customize block.
+var activity_settings = {};
+var get_user_activity_stats = true;
+
 var get_user_music_stats = '';
 var get_user_music_stats_title = '';
 var get_user_music_stats_subtitle = '';

@@ -705,6 +705,19 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group">';
+    html += '<label for="get_user_activity_stats" title="Includes the habits section in your wrapped period: watching personality, busiest day, favourite weekday, longest streak and monthly activity.">Get users watching habits:<br>';
+    html += '<input type="checkbox" class="form-control" id="get_user_activity_stats" ';
+    if(get_user_activity_stats) {
+        html += 'checked="' + get_user_activity_stats + '" ';
+    }
+    html += '/><br>';
+    html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += '<hr>';
+    html += '</div>';
+
+    html += '<div class="form-group">';
     html += '<label for="get_year_stats_movies" title="Includes server-wide movie statistics in your wrapped period.">Get server-wide movie statistics:<br>';
     html += '<input type="checkbox" class="form-control" id="get_year_stats_movies" ';
     if(get_year_stats_movies) {
@@ -1162,6 +1175,7 @@ function set_wrapperr_customization_call() {
     get_user_show_stats_birth_decade_chart_title = document.getElementById('get_user_show_stats_birth_decade_chart_title').value;
     get_user_show_stats_birth_decade_chart_legend = document.getElementById('get_user_show_stats_birth_decade_chart_legend').value;
 
+    get_user_activity_stats = document.getElementById('get_user_activity_stats').checked;
     get_user_music_stats = document.getElementById('get_user_music_stats').checked;
     get_user_music_stats_title = document.getElementById('get_user_music_stats_title').value;
     get_user_music_stats_subtitle = document.getElementById('get_user_music_stats_subtitle').value;
@@ -1349,6 +1363,9 @@ function set_wrapperr_customization_call() {
     };
     // Empty fields are sent empty; the server puts the default back.
     Object.assign(wrapperr_customization_form.wrapperr_customize, page_text);
+
+    // Texts of the activity section that this page has no fields for.
+    Object.assign(wrapperr_customization_form.wrapperr_customize, activity_settings, { "get_user_activity_stats" : get_user_activity_stats });
 
     var wrapperr_customization_data = JSON.stringify(wrapperr_customization_form);
 

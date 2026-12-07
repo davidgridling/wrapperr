@@ -593,6 +593,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	var wrapperr_year_movie []models.TautulliEntry
 	var wrapperr_year_show []models.TautulliEntry
 	var wrapperr_year_artist []models.TautulliEntry
+	var activityPlays []activityPlay
 
 	for i := 0; i < len(wrapperr_data); i++ {
 
@@ -604,6 +605,12 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			// Stop if time has reached current time or end loop date
 			if current_loop_date.After(end_loop_date) || current_loop_date.Before(start_loop_date) {
 				break
+			}
+
+			// Every play of the user counts for the activity section, for the
+			// kinds of media that have a section of their own.
+			if config.WrapperrCustomize.GetUserActivityStats && wrapperr_data[i].Data[j].UserID == user_id && activityMediaEnabled(config.WrapperrCustomize, wrapperr_data[i].Data[j].MediaType) {
+				activityPlays = append(activityPlays, activityPlay{Date: wrapperr_data[i].Data[j].Date, Duration: wrapperr_data[i].Data[j].Duration})
 			}
 
 			// If the entry is a movie watched by the current user
@@ -1525,6 +1532,27 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	} else {
 		wrapperr_reply.User.UserShows.Data.ShowBuddy.Message = "Show buddy is disabled in the settings."
 		wrapperr_reply.User.UserShows.Data.ShowBuddy.Error = true
+	}
+
+	// Format reply for personal activity (when and how often the user watched).
+	// The months stop at the current month when the period is not over yet.
+	if config.WrapperrCustomize.GetUserActivityStats {
+		activityEnd := end_loop_date
+		if now := time.Now().In(location); now.Before(activityEnd) {
+			activityEnd = now
+		}
+
+		activity := calculateActivityStats(activityPlays, start_loop_date.In(location), activityEnd, location)
+		if activity.TotalPlays > 0 {
+			wrapperr_reply.User.UserActivity.Data = activity
+			wrapperr_reply.User.UserActivity.Message = "Activity processed."
+		} else {
+			wrapperr_reply.User.UserActivity.Error = true
+			wrapperr_reply.User.UserActivity.Message = "No activity to analyze."
+		}
+	} else {
+		wrapperr_reply.User.UserActivity.Error = true
+		wrapperr_reply.User.UserActivity.Message = "Activity is disabled in the settings."
 	}
 
 	// Note: poster preloading (both user-specific and server-wide year stats) is

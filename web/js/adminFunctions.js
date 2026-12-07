@@ -279,6 +279,14 @@ function get_config() {
                 get_user_show_stats_birth_decade_chart_title = result.data.wrapperr_customize.get_user_show_stats_birth_decade_chart_title;
                 get_user_show_stats_birth_decade_chart_legend = result.data.wrapperr_customize.get_user_show_stats_birth_decade_chart_legend;
 
+                activity_settings = {};
+                Object.keys(result.data.wrapperr_customize).forEach(function(key) {
+                    if(key.indexOf('get_user_activity_stats') === 0) {
+                        activity_settings[key] = result.data.wrapperr_customize[key];
+                    }
+                });
+                get_user_activity_stats = result.data.wrapperr_customize.get_user_activity_stats;
+
                 get_user_music_stats = result.data.wrapperr_customize.get_user_music_stats;
                 get_user_music_stats_title = result.data.wrapperr_customize.get_user_music_stats_title;
                 get_user_music_stats_subtitle = result.data.wrapperr_customize.get_user_music_stats_subtitle;

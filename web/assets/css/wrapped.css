@@ -864,6 +864,45 @@ hr {
     color: rgba(255, 200, 50, 1);
 }
 
+/* --- Habit chart (§5.15) ---------------------------------------------------
+   Reuses the decade chart's frame. Bar heights are set per bar from the data. */
+
+.habit-chart {
+    margin: 1em auto 0 auto;
+    max-width: 600px;
+}
+
+.habit-chart .decade-chart-bars {
+    gap: 2px;
+}
+
+.habit-bar {
+    flex: 1;
+    min-height: 2px;
+    background: var(--queenblue);
+    border-radius: 2px 2px 0 0;
+}
+
+.habit-bar-peak {
+    background: var(--lightblue);
+}
+
+.habit-chart-axis {
+    display: flex;
+    margin-top: 0.25em;
+    padding: 0 1em;
+    font-size: 0.7em;
+    opacity: 0.6;
+}
+
+.habit-chart-axis span {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+}
+
 /* --- Reduced motion (§8) -------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

@@ -186,6 +186,10 @@ function load_page(data){
         load_music();
     }
 
+    if(functions.get_user_activity_stats && results.user.user_activity && !results.user.user_activity.error && results.user.user_activity.data.total_plays > 0) {
+        loadActivity();
+    }
+
     if(!results.year_stats.error && (functions.get_year_stats_movies || functions.get_year_stats_shows || functions.get_year_stats_music)) {
         load_users();
     }
@@ -1214,6 +1218,199 @@ function top_list_names_sort_by(array, title, div_id, button_id, functions_data)
         button_text.textContent = functions_data.wrapperr_sort_plays;
     }
 
+}
+
+//ACTIVITY (when and how often the user watched)
+var activityPersonalities = {
+    night_owl: { name: "get_user_activity_stats_personality_night_owl", subtitle: "get_user_activity_stats_personality_night_owl_subtitle" },
+    early_bird: { name: "get_user_activity_stats_personality_early_bird", subtitle: "get_user_activity_stats_personality_early_bird_subtitle" },
+    daytime: { name: "get_user_activity_stats_personality_daytime", subtitle: "get_user_activity_stats_personality_daytime_subtitle" },
+    prime_time: { name: "get_user_activity_stats_personality_prime_time", subtitle: "get_user_activity_stats_personality_prime_time_subtitle" },
+    weekend_warrior: { name: "get_user_activity_stats_personality_weekend", subtitle: "get_user_activity_stats_personality_weekend_subtitle" }
+};
+
+// Fills the {placeholders} of a page text. The text itself is escaped by
+// ReplaceStandardStrings, the values are escaped here and set in bold.
+function activityText(template, values) {
+    var html = ReplaceStandardStrings(template);
+    Object.keys(values).forEach(function(key) {
+        html = html.replaceAll('{' + key + '}', '<b>' + escapeHtml(values[key]) + '</b>');
+    });
+    return html;
+}
+
+// Day, month and hour names come from the browser, so they follow the
+// visitor's language. Dates are "YYYY-MM-DD" or "YYYY-MM" calendar dates and
+// are formatted in UTC so that no time zone shifts them to another day.
+function activityDate(date, options) {
+    var parts = date.split('-');
+    var utc = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parts.length > 2 ? parseInt(parts[2], 10) : 1));
+    options.timeZone = 'UTC';
+    return utc.toLocaleDateString(undefined, options);
+}
+
+function activityWeekday(index, style) {
+    // 2024-01-01 was a Monday, and the weekday data starts on Monday.
+    return new Date(Date.UTC(2024, 0, 1 + index)).toLocaleDateString(undefined, { weekday: style, timeZone: 'UTC' });
+}
+
+function activityHour(hour) {
+    return new Date(Date.UTC(2000, 0, 1, hour)).toLocaleTimeString(undefined, { hour: 'numeric', timeZone: 'UTC' });
+}
+
+// A small bar chart (STYLE_GUIDE.md §5.15): items are {label, value, title,
+// highlight}, scaled to the largest value. An empty label leaves that bar
+// unlabelled.
+function activityBarChart(items) {
+    var max = 0;
+    items.forEach(function(item) { max = Math.max(max, item.value); });
+
+    var bars = "";
+    var labels = "";
+    items.forEach(function(item) {
+        var height = 0;
+        if(max > 0 && item.value > 0) {
+            height = Math.max(Math.round(item.value / max * 100), 4);
+        }
+
+        bars += "<div class='habit-bar" + (item.highlight ? " habit-bar-peak" : "") + "' style='height: " + height + "%;' title='" + escapeHtml(item.title) + "'></div>";
+        labels += "<span>" + escapeHtml(item.label) + "</span>";
+    });
+
+    var html = "<div class='habit-chart'>";
+        html += "<div class='decade-chart-frame'><div class='decade-chart-bars'>" + bars + "</div></div>";
+        html += "<div class='habit-chart-axis'>" + labels + "</div>";
+    html += "</div>";
+
+    return html;
+}
+
+function activityPersonalityCard(activity) {
+    var personality = activityPersonalities[activity.personality] || activityPersonalities.prime_time;
+    var name = functions[personality.name];
+    var peakHour = activityHour(activity.peak_hour);
+
+    var items = [];
+    for(var hour = 0; hour < 24; hour++) {
+        items.push({
+            label: hour % 6 === 0 ? activityHour(hour) : "",
+            value: activity.hour_duration[hour],
+            title: activityHour(hour) + ": " + seconds_to_time(activity.hour_duration[hour], false),
+            highlight: hour === activity.peak_hour
+        });
+    }
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_personality_title, { personality: name }) + "</h3>";
+        html += "<p>" + activityText(functions[personality.subtitle], { peak_hour: peakHour, weekend_share: Math.round(activity.weekend_share * 100) }) + "</p>";
+        html += activityBarChart(items);
+    html += "</div>";
+
+    return html;
+}
+
+function activityBusiestDayCard(activity, spansYears) {
+    var dateOptions = spansYears ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' };
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_busiest_day_title, { busiest_date: activityDate(activity.busiest_day.date, dateOptions) }) + "</h3>";
+        html += "<p>" + activityText(functions.get_user_activity_stats_busiest_day_subtitle, { busiest_duration: seconds_to_time(activity.busiest_day.duration, false) }) + "</p>";
+    html += "</div>";
+
+    return html;
+}
+
+function activityWeekdayCard(activity) {
+    var items = [];
+    for(var day = 0; day < 7; day++) {
+        items.push({
+            label: activityWeekday(day, 'short'),
+            value: activity.weekday_duration[day],
+            title: activityWeekday(day, 'long') + ": " + seconds_to_time(activity.weekday_duration[day], false),
+            highlight: day === activity.favourite_weekday
+        });
+    }
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_weekday_title, { weekday: activityWeekday(activity.favourite_weekday, 'long') }) + "</h3>";
+        html += "<p>" + ReplaceStandardStrings(functions.get_user_activity_stats_weekday_subtitle) + "</p>";
+        html += activityBarChart(items);
+    html += "</div>";
+
+    return html;
+}
+
+function activityStreakCard(activity, spansYears) {
+    var streak = activity.longest_streak;
+    var dateOptions = spansYears ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' };
+
+    var html = "<div class='status fact-panel'>";
+        if(streak.days > 1) {
+            html += "<h3>" + activityText(functions.get_user_activity_stats_streak_title, { streak_days: streak.days }) + "</h3>";
+            html += "<p>" + activityText(functions.get_user_activity_stats_streak_subtitle, {
+                streak_start: activityDate(streak.start, dateOptions),
+                streak_end: activityDate(streak.end, dateOptions)
+            }) + "</p>";
+        } else {
+            html += "<h3>" + ReplaceStandardStrings(functions.get_user_activity_stats_streak_title_one) + "</h3>";
+            html += "<p>" + ReplaceStandardStrings(functions.get_user_activity_stats_streak_subtitle_one) + "</p>";
+        }
+    html += "</div>";
+
+    return html;
+}
+
+function activityMonthsCard(activity, spansYears) {
+    // With more than a year of months, label every third one and add the year.
+    var labelOptions = spansYears ? { month: 'short', year: '2-digit' } : { month: 'short' };
+    var titleOptions = spansYears ? { month: 'long', year: 'numeric' } : { month: 'long' };
+
+    var items = activity.months.map(function(month, index) {
+        return {
+            label: !spansYears || index % 3 === 0 ? activityDate(month.month, labelOptions) : "",
+            value: month.duration,
+            title: activityDate(month.month, titleOptions) + ": " + seconds_to_time(month.duration, false),
+            highlight: month.month === activity.busiest_month
+        };
+    });
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_months_title, { busiest_month: activityDate(activity.busiest_month, titleOptions) }) + "</h3>";
+        html += activityBarChart(items);
+    html += "</div>";
+
+    return html;
+}
+
+function loadActivity() {
+    var activity = results.user.user_activity.data;
+    var spansYears = activity.months.length > 12;
+
+    var text = "<div class='boks section' data-color='orangered'>";
+
+        text += "<div class='boks3'>";
+            text += "<h1>" + ReplaceStandardStrings(functions.get_user_activity_stats_title) + "</h1>";
+        text += "</div>";
+
+        text += "<div class='boks3'>";
+            text += "<h2>" + activityText(functions.get_user_activity_stats_subtitle, { active_days: number_with_spaces(activity.active_days) }) + "</h2>";
+        text += "</div>";
+
+        text += "<div class='boks3'>";
+            text += "<p>" + ReplaceStandardStrings(functions.get_user_activity_stats_subsubtitle) + "</p>";
+        text += "</div>";
+
+        text += "<div class='boks3'>";
+            text += "<div class='boks2'>" + activityPersonalityCard(activity) + "</div>";
+            text += "<div class='boks2'>" + activityBusiestDayCard(activity, spansYears) + "</div>";
+            text += "<div class='boks2'>" + activityWeekdayCard(activity) + "</div>";
+            text += "<div class='boks2'>" + activityStreakCard(activity, spansYears) + "</div>";
+            text += "<div class='boks2'>" + activityMonthsCard(activity, spansYears) + "</div>";
+        text += "</div>";
+
+    text += "</div>";
+
+    document.getElementById("search_results").innerHTML += text;
 }
 
 //TOP USERS

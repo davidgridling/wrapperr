@@ -68,6 +68,7 @@ specific thing:
 
 - **Medals** for the top three rows of a leaderboard: gold `#d4af37`, silver
   `#C0C0C0`, bronze `#cd7f32` (`.gold`, `.silver`, `.bronze`).
+- **Habit chart** bars: `--queenblue`, with the peak bar in `--lightblue`.
 - **Decade chart** bars: `rgba(100,150,200,0.7)` normal,
   `rgba(255,200,50,0.8)` peak year, `rgba(80,80,80,0.3)` no data.
 
@@ -97,6 +98,7 @@ transition). Each `.boks` section declares `data-color`. The order is fixed:
 | Movies | `orangered` |
 | Shows | `orangeyellow` |
 | Music | `mango` |
+| Habits (when you watch) | `orangered` |
 | Server-wide stats | `pistach` |
 | Outro | `charcoal` |
 
@@ -457,6 +459,15 @@ shows in the box's form message.
 `winter_theme` adds two layers of falling snowflakes (❅ ❆ ❄) and the blurred
 `winter.webp` photo behind the front page. It's the only decorative motion
 in the app, and it's off on the wrapped page.
+
+### 5.15 Habit chart (wrapped)
+
+A small bar chart inside a `.status.fact-panel`, built by `activityBarChart()`
+in `get_stats.js`: the decade chart's frame (`.decade-chart-frame`) with one
+`.habit-bar` per hour, weekday or month, scaled to the largest value, the peak
+bar `.habit-bar-peak`, and a label row (`.habit-chart-axis`) under it. Each bar's
+`title` gives the exact value. Bar heights are the one inline style, as they
+come from the data. It has no legend: the sentence above it names the peak.
 
 ---
 

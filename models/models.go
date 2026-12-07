@@ -145,6 +145,8 @@ type WrapperrCustomize struct {
 	WrapperrShareLinkDeleteConfirm string `json:"wrapperr_share_link_delete_confirm"`
 	WrapperrShareLinkCopied        string `json:"wrapperr_share_link_copied"`
 	WrapperrShareLinkCopyFailed    string `json:"wrapperr_share_link_copy_failed"`
+
+	WrapperrCustomizeActivity
 }
 
 // pageTextFields maps the JSON name of each page-text field to the field.
@@ -233,6 +235,36 @@ type WrapperrVersion struct {
 	UserSession                  bool              `json:"user_session"`
 	Message                      string            `json:"message"`
 	Error                        bool              `json:"error"`
+}
+
+// WrapperrCustomizeActivity holds the settings and page text of the activity
+// section (when and how often the user watched). It is embedded in
+// WrapperrCustomize, so its fields sit flat in the JSON like all the others.
+type WrapperrCustomizeActivity struct {
+	GetUserActivityStats                             bool   `json:"get_user_activity_stats"`
+	GetUserActivityStatsTitle                        string `json:"get_user_activity_stats_title"`
+	GetUserActivityStatsSubtitle                     string `json:"get_user_activity_stats_subtitle"`
+	GetUserActivityStatsSubsubtitle                  string `json:"get_user_activity_stats_subsubtitle"`
+	GetUserActivityStatsPersonalityTitle             string `json:"get_user_activity_stats_personality_title"`
+	GetUserActivityStatsPersonalityNightOwl          string `json:"get_user_activity_stats_personality_night_owl"`
+	GetUserActivityStatsPersonalityNightOwlSubtitle  string `json:"get_user_activity_stats_personality_night_owl_subtitle"`
+	GetUserActivityStatsPersonalityEarlyBird         string `json:"get_user_activity_stats_personality_early_bird"`
+	GetUserActivityStatsPersonalityEarlyBirdSubtitle string `json:"get_user_activity_stats_personality_early_bird_subtitle"`
+	GetUserActivityStatsPersonalityDaytime           string `json:"get_user_activity_stats_personality_daytime"`
+	GetUserActivityStatsPersonalityDaytimeSubtitle   string `json:"get_user_activity_stats_personality_daytime_subtitle"`
+	GetUserActivityStatsPersonalityPrimeTime         string `json:"get_user_activity_stats_personality_prime_time"`
+	GetUserActivityStatsPersonalityPrimeTimeSubtitle string `json:"get_user_activity_stats_personality_prime_time_subtitle"`
+	GetUserActivityStatsPersonalityWeekend           string `json:"get_user_activity_stats_personality_weekend"`
+	GetUserActivityStatsPersonalityWeekendSubtitle   string `json:"get_user_activity_stats_personality_weekend_subtitle"`
+	GetUserActivityStatsBusiestDayTitle              string `json:"get_user_activity_stats_busiest_day_title"`
+	GetUserActivityStatsBusiestDaySubtitle           string `json:"get_user_activity_stats_busiest_day_subtitle"`
+	GetUserActivityStatsWeekdayTitle                 string `json:"get_user_activity_stats_weekday_title"`
+	GetUserActivityStatsWeekdaySubtitle              string `json:"get_user_activity_stats_weekday_subtitle"`
+	GetUserActivityStatsStreakTitle                  string `json:"get_user_activity_stats_streak_title"`
+	GetUserActivityStatsStreakSubtitle               string `json:"get_user_activity_stats_streak_subtitle"`
+	GetUserActivityStatsStreakTitleOne               string `json:"get_user_activity_stats_streak_title_one"`
+	GetUserActivityStatsStreakSubtitleOne            string `json:"get_user_activity_stats_streak_subtitle_one"`
+	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 }
 
 type WrapperrFunctions struct {
@@ -427,6 +459,7 @@ type WrapperrStatisticsUser struct {
 		Message string `json:"message"`
 		Error   bool   `json:"error"`
 	} `json:"user_music"`
+	UserActivity WrapperrActivityReply `json:"user_activity"`
 }
 
 type WrapperrShowBuddy struct {
@@ -453,4 +486,56 @@ type WrapperrLogLineReply struct {
 
 type Timezones struct {
 	Timezones []string `json:"timezones"`
+}
+
+// WrapperrActivityReply holds when and how often a user watched, built from the
+// start time of every play in the wrapped period (see modules/activity.go).
+type WrapperrActivityReply struct {
+	Data    WrapperrActivityStats `json:"data"`
+	Message string                `json:"message"`
+	Error   bool                  `json:"error"`
+}
+
+type WrapperrActivityStats struct {
+	TotalPlays    int `json:"total_plays"`
+	TotalDuration int `json:"total_duration"`
+	ActiveDays    int `json:"active_days"`
+
+	// Personality is one of night_owl, early_bird, daytime, prime_time or
+	// weekend_warrior. PeakHour (0-23) is the hour with the most watching.
+	Personality  string  `json:"personality"`
+	PeakHour     int     `json:"peak_hour"`
+	WeekendShare float64 `json:"weekend_share"`
+
+	// Seconds watched per hour of the day (24 values) and per weekday
+	// (7 values, Monday first), in the configured time zone.
+	HourDuration     []int `json:"hour_duration"`
+	WeekdayDuration  []int `json:"weekday_duration"`
+	FavouriteWeekday int   `json:"favourite_weekday"`
+
+	BusiestDay    WrapperrActivityDay    `json:"busiest_day"`
+	LongestStreak WrapperrActivityStreak `json:"longest_streak"`
+
+	// One entry per calendar month of the period, oldest first. Month is
+	// "YYYY-MM".
+	Months       []WrapperrActivityMonth `json:"months"`
+	BusiestMonth string                  `json:"busiest_month"`
+}
+
+type WrapperrActivityDay struct {
+	Date     string `json:"date"`
+	Duration int    `json:"duration"`
+	Plays    int    `json:"plays"`
+}
+
+type WrapperrActivityStreak struct {
+	Days  int    `json:"days"`
+	Start string `json:"start"`
+	End   string `json:"end"`
+}
+
+type WrapperrActivityMonth struct {
+	Month    string `json:"month"`
+	Duration int    `json:"duration"`
+	Plays    int    `json:"plays"`
 }

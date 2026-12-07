@@ -59,6 +59,7 @@ var migrations = []struct {
 	{"", migrateV0toV3_1_0},
 	{"v3.0.4", migrateV0toV3_1_0},
 	{"v3.3.0", migrateV3_2_0toV3_3_0},
+	{"v3.4.0", migrateV3_3_0toV3_4_0},
 }
 
 // migrateConfig walks the migration chain, applying each applicable step in order
@@ -170,6 +171,39 @@ func migrateV0toV3_1_0(data []byte) ([]byte, error) {
 	raw["wrapperr_version"], _ = json.Marshal(newVersion)
 
 	log.Printf("Migrated tautulli_config from single object to array (%s).", newVersion)
+	return json.Marshal(raw)
+}
+
+// migrateV3_3_0toV3_4_0 turns the activity section (when and how often the user
+// watched) on for existing installs. A missing bool would read as false, and
+// the new section would never show up.
+func migrateV3_3_0toV3_4_0(data []byte) ([]byte, error) {
+	newVersion := "v3.4.0"
+
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, err
+	}
+
+	if customizeRaw, exists := raw["wrapperr_customize"]; exists {
+		var customize map[string]json.RawMessage
+		if err := json.Unmarshal(customizeRaw, &customize); err != nil {
+			return nil, err
+		}
+
+		if _, exists := customize["get_user_activity_stats"]; !exists {
+			customize["get_user_activity_stats"], _ = json.Marshal(true)
+			log.Printf("Migrated get_user_activity_stats to true (%s).", newVersion)
+		}
+
+		newCustomize, err := json.Marshal(customize)
+		if err != nil {
+			return nil, err
+		}
+		raw["wrapperr_customize"] = newCustomize
+	}
+
+	raw["wrapperr_version"], _ = json.Marshal(newVersion)
 	return json.Marshal(raw)
 }
 
@@ -961,6 +995,8 @@ func VerifyNonEmptyCustomValues(config models.WrapperrConfig, config_default mod
 		config.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle = config_default.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle
 	}
 
+	fillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &config_default.WrapperrCustomize.WrapperrCustomizeActivity)
+
 	if config.WrapperrCustomize.GetYearStatsTitle == "" {
 		config.WrapperrCustomize.GetYearStatsTitle = config_default.WrapperrCustomize.GetYearStatsTitle
 	}
@@ -1094,4 +1130,40 @@ func GetTimezones() (timezones models.Timezones, err error) {
 	}
 
 	return
+}
+
+// fillActivityDefaults replaces every empty text of the activity section with
+// its default.
+func fillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) {
+	texts := []struct{ value, fallback *string }{
+		{&activity.GetUserActivityStatsTitle, &defaults.GetUserActivityStatsTitle},
+		{&activity.GetUserActivityStatsSubtitle, &defaults.GetUserActivityStatsSubtitle},
+		{&activity.GetUserActivityStatsSubsubtitle, &defaults.GetUserActivityStatsSubsubtitle},
+		{&activity.GetUserActivityStatsPersonalityTitle, &defaults.GetUserActivityStatsPersonalityTitle},
+		{&activity.GetUserActivityStatsPersonalityNightOwl, &defaults.GetUserActivityStatsPersonalityNightOwl},
+		{&activity.GetUserActivityStatsPersonalityNightOwlSubtitle, &defaults.GetUserActivityStatsPersonalityNightOwlSubtitle},
+		{&activity.GetUserActivityStatsPersonalityEarlyBird, &defaults.GetUserActivityStatsPersonalityEarlyBird},
+		{&activity.GetUserActivityStatsPersonalityEarlyBirdSubtitle, &defaults.GetUserActivityStatsPersonalityEarlyBirdSubtitle},
+		{&activity.GetUserActivityStatsPersonalityDaytime, &defaults.GetUserActivityStatsPersonalityDaytime},
+		{&activity.GetUserActivityStatsPersonalityDaytimeSubtitle, &defaults.GetUserActivityStatsPersonalityDaytimeSubtitle},
+		{&activity.GetUserActivityStatsPersonalityPrimeTime, &defaults.GetUserActivityStatsPersonalityPrimeTime},
+		{&activity.GetUserActivityStatsPersonalityPrimeTimeSubtitle, &defaults.GetUserActivityStatsPersonalityPrimeTimeSubtitle},
+		{&activity.GetUserActivityStatsPersonalityWeekend, &defaults.GetUserActivityStatsPersonalityWeekend},
+		{&activity.GetUserActivityStatsPersonalityWeekendSubtitle, &defaults.GetUserActivityStatsPersonalityWeekendSubtitle},
+		{&activity.GetUserActivityStatsBusiestDayTitle, &defaults.GetUserActivityStatsBusiestDayTitle},
+		{&activity.GetUserActivityStatsBusiestDaySubtitle, &defaults.GetUserActivityStatsBusiestDaySubtitle},
+		{&activity.GetUserActivityStatsWeekdayTitle, &defaults.GetUserActivityStatsWeekdayTitle},
+		{&activity.GetUserActivityStatsWeekdaySubtitle, &defaults.GetUserActivityStatsWeekdaySubtitle},
+		{&activity.GetUserActivityStatsStreakTitle, &defaults.GetUserActivityStatsStreakTitle},
+		{&activity.GetUserActivityStatsStreakSubtitle, &defaults.GetUserActivityStatsStreakSubtitle},
+		{&activity.GetUserActivityStatsStreakTitleOne, &defaults.GetUserActivityStatsStreakTitleOne},
+		{&activity.GetUserActivityStatsStreakSubtitleOne, &defaults.GetUserActivityStatsStreakSubtitleOne},
+		{&activity.GetUserActivityStatsMonthsTitle, &defaults.GetUserActivityStatsMonthsTitle},
+	}
+
+	for _, text := range texts {
+		if *text.value == "" {
+			*text.value = *text.fallback
+		}
+	}
 }
