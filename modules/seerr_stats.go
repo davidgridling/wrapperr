@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"context"
 	"log"
 	"strings"
 	"time"
@@ -12,6 +13,12 @@ import (
 
 // seerrTitleResolver returns the title and release year of a requested item.
 type seerrTitleResolver func(mediaType string, tmdbID int) (title string, year int, err error)
+
+// seerrStatsBudget is the most time the Seerr section may add to a statistics
+// request. What is not done by then is left out of the section, and the shared
+// fetches keep running so the next request finds the data cached. A variable so
+// tests can shorten it.
+var seerrStatsBudget = 15 * time.Second
 
 // seerrPlay is one watch of a title, from the downloaded Tautulli days.
 type seerrPlay struct {
@@ -30,7 +37,10 @@ func SeerrGetStats(config models.WrapperrConfig, userID int, userEmail string, d
 		return nil
 	}
 
-	requests, err := SeerrGetRequestsCached(seerr)
+	ctx, cancel := context.WithTimeout(context.Background(), seerrStatsBudget)
+	defer cancel()
+
+	requests, err := SeerrGetRequestsCached(ctx, seerr)
 	if err != nil {
 		log.Println("Failed to get Seerr requests: " + utilities.SanitizeLogValue(err.Error()))
 		return nil
@@ -43,8 +53,9 @@ func SeerrGetStats(config models.WrapperrConfig, userID int, userEmail string, d
 		return nil
 	}
 
+	seerrPrefetchTitles(ctx, seerr, mine)
 	resolver := func(mediaType string, tmdbID int) (string, int, error) {
-		return seerrGetTitle(seerr, mediaType, tmdbID)
+		return seerrGetTitle(ctx, seerr, mediaType, tmdbID)
 	}
 	return seerrComputeStats(mine, days, userID, resolver, location, time.Now())
 }
@@ -78,6 +89,18 @@ func seerrUserRequests(requests []models.SeerrRequest, userID int, userEmail str
 	return mine
 }
 
+// seerrRequestMediaType is "movie" or "tv".
+func seerrRequestMediaType(request models.SeerrRequest) string {
+	mediaType := request.Media.MediaType
+	if mediaType == "" {
+		mediaType = request.Type
+	}
+	if mediaType == "tv" {
+		return "tv"
+	}
+	return "movie"
+}
+
 // seerrNormalizeTitle makes titles from Seerr (TMDB) and Plex comparable.
 func seerrNormalizeTitle(title string) string {
 	var builder strings.Builder
@@ -105,6 +128,11 @@ func seerrIndexPlays(days []models.WrapperrDay) map[string][]seerrPlay {
 			case "episode":
 				key = "tv|" + seerrNormalizeTitle(entry.GrandparentTitle)
 			default:
+				continue
+			}
+			// A title of only punctuation normalizes to nothing and would
+			// match every other such title.
+			if strings.HasSuffix(key, "|") {
 				continue
 			}
 			index[key] = append(index[key], seerrPlay{date: int64(entry.Date), userID: entry.UserID, year: entry.Year})
@@ -135,10 +163,7 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 			stats.FourK++
 		}
 
-		mediaType := request.Media.MediaType
-		if mediaType == "" {
-			mediaType = request.Type
-		}
+		mediaType := seerrRequestMediaType(request)
 		if mediaType == "tv" {
 			stats.Shows++
 		} else {
@@ -173,11 +198,16 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 			continue
 		}
 
+		normalized := seerrNormalizeTitle(title)
+		if normalized == "" {
+			// Nothing to match plays on. Not "unwatched": unknown.
+			continue
+		}
+
 		var firstPlay int64 = -1
 		othersPlays := 0
-		for _, play := range plays[mediaType+"|"+seerrNormalizeTitle(title)] {
-			// A remake with the same title is a different movie.
-			if mediaType == "movie" && year != 0 && play.year != 0 && (play.year-year > 1 || year-play.year > 1) {
+		for _, play := range plays[mediaType+"|"+normalized] {
+			if !seerrYearFits(mediaType, year, play.year) {
 				continue
 			}
 			// Plays from before the request were not caused by it.
@@ -222,6 +252,22 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 	stats.BusiestWeekday = seerrArgMax(weekdays[:])
 
 	return stats
+}
+
+// seerrYearFits tells whether a play can belong to the requested title, going
+// by the year. A movie with the same title from another year is a different
+// movie. For a show only the lower bound is certain: an episode cannot be older
+// than the show, so plays from before it belong to an older show with the same
+// title (an episode's year may be the show's or its own, hence the year of slack).
+// A show that shares its title with a later one still cannot be told apart.
+func seerrYearFits(mediaType string, requestedYear int, playYear int) bool {
+	if requestedYear == 0 || playYear == 0 {
+		return true
+	}
+	if mediaType == "movie" {
+		return playYear-requestedYear <= 1 && requestedYear-playYear <= 1
+	}
+	return playYear >= requestedYear-1
 }
 
 // seerrArgMax returns the first index holding the largest value.

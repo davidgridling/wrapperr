@@ -19,7 +19,10 @@ import (
 )
 
 func GetWrapperStatistics(user_name string, user_friendlyname string, user_id int, user_email string, config models.WrapperrConfig, adminConfig models.AdminConfig, cachingMode bool, cacheLimit int) (wrapperrReply models.WrapperrStatisticsReply, cachingComplete *bool, err error) {
-	log.Println("Getting stats for: " + user_name + " " + user_friendlyname + " " + strconv.Itoa(user_id) + " " + user_email)
+	// Names come from Tautulli or Plex, so they are cleaned before they are
+	// logged. The email is not logged at all.
+	logName := utilities.SanitizeLogValue(user_name)
+	log.Println("Getting stats for: " + logName + " " + utilities.SanitizeLogValue(user_friendlyname) + " " + strconv.Itoa(user_id))
 
 	wrapperrReply = models.WrapperrStatisticsReply{
 		Message: "Statistics retrieved.",
@@ -40,7 +43,7 @@ func GetWrapperStatistics(user_name string, user_friendlyname string, user_id in
 		wrapperr_data = cacheSnapshot.Days
 	}
 
-	log.Println("Cache stage completed for " + user_name + ".")
+	log.Println("Cache stage completed for " + logName + ".")
 
 	// The time zone for the whole request. The admin page can change it at
 	// any time; taking it once keeps the days of one request consistent.
@@ -68,11 +71,11 @@ func GetWrapperStatistics(user_name string, user_friendlyname string, user_id in
 	if config.UseCache {
 		saved, err := files.SaveCacheSnapshot(cacheSnapshot, wrapperr_data)
 		if err != nil {
-			log.Println("Failed to save new cache file for " + user_name + " (" + strconv.Itoa(user_id) + "). Error: " + err.Error())
+			log.Println("Failed to save new cache file for " + logName + " (" + strconv.Itoa(user_id) + "). Error: " + utilities.SanitizeLogValue(err.Error()))
 			return wrapperrReply, cachingComplete, errors.New("Failed to save new cache file for " + user_name + " (" + strconv.Itoa(user_id) + ").")
 		}
 		if !saved {
-			log.Println("Cache was cleared during the request for " + user_name + " (" + strconv.Itoa(user_id) + "). Not saving its data.")
+			log.Println("Cache was cleared during the request for " + logName + " (" + strconv.Itoa(user_id) + "). Not saving its data.")
 		}
 	}
 

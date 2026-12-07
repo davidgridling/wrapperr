@@ -110,3 +110,76 @@ func TestSeerrComputeStats(t *testing.T) {
 		t.Fatalf("seasons: %+v", stats.SeasonBinger)
 	}
 }
+
+func TestSeerrYearFits(t *testing.T) {
+	cases := []struct {
+		mediaType string
+		requested int
+		play      int
+		want      bool
+	}{
+		{"movie", 2021, 2021, true},
+		{"movie", 2021, 2022, true},
+		{"movie", 2021, 1984, false},
+		{"movie", 2021, 2024, false},
+		{"movie", 0, 1984, true}, // unknown year: no information
+		{"movie", 2021, 0, true},
+		// Episodes cannot predate the show; later years are normal.
+		{"tv", 2005, 2012, true},
+		{"tv", 2005, 2004, true}, // slack for the year the show started
+		{"tv", 2005, 2001, false},
+		{"tv", 0, 2001, true},
+	}
+	for _, c := range cases {
+		if got := seerrYearFits(c.mediaType, c.requested, c.play); got != c.want {
+			t.Errorf("%s requested %d play %d: got %v, want %v", c.mediaType, c.requested, c.play, got, c.want)
+		}
+	}
+}
+
+func TestSeerrPlaysWithEmptyTitlesAreNotMatched(t *testing.T) {
+	days := []models.WrapperrDay{{Data: []models.TautulliEntry{
+		{MediaType: "movie", Title: "!!!", UserID: 9, Date: 100},
+		{MediaType: "episode", GrandparentTitle: "...", UserID: 9, Date: 100},
+		{MediaType: "movie", Title: "Amélie", UserID: 9, Date: 100},
+		{MediaType: "movie", Title: "千と千尋の神隠し", UserID: 9, Date: 100},
+	}}}
+	index := seerrIndexPlays(days)
+	if len(index) != 2 {
+		t.Fatalf("index: %v", index)
+	}
+	if len(index["movie|"]) != 0 || len(index["tv|"]) != 0 {
+		t.Fatal("empty keys were indexed")
+	}
+	// Titles in other scripts still match.
+	if len(index["movie|"+seerrNormalizeTitle("千と千尋の神隠し")]) != 1 {
+		t.Fatal("non-Latin title lost")
+	}
+}
+
+func TestSeerrComputeStatsDoesNotCallAPunctuationTitleUnwatched(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	req := seerrReq(2, "movie", 1, "2026-03-01T10:00:00Z", 7)
+	resolve := func(string, int) (string, int, error) { return "!!!", 2020, nil }
+
+	stats := seerrComputeStats([]models.SeerrRequest{req}, nil, 7, resolve, time.UTC, now)
+	if stats.Total != 1 || stats.Unwatched != 0 {
+		t.Fatalf("%+v", stats)
+	}
+}
+
+func TestSeerrComputeStatsSkipsPlaysFromAnOlderShowWithTheSameTitle(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	created := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
+	cu := int(created.Unix())
+	req := seerrReq(2, "tv", 1, created.Format(time.RFC3339), 7)
+	resolve := func(string, int) (string, int, error) { return "The Office", 2005, nil }
+
+	days := []models.WrapperrDay{{Data: []models.TautulliEntry{
+		{MediaType: "episode", GrandparentTitle: "The Office", Year: 2001, UserID: 9, Date: cu + 10},
+	}}}
+	stats := seerrComputeStats([]models.SeerrRequest{req}, days, 7, resolve, time.UTC, now)
+	if stats.OthersPlays != 0 || stats.Unwatched != 1 {
+		t.Fatalf("older show counted: %+v", stats)
+	}
+}
