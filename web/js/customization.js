@@ -84,6 +84,7 @@ var activityTextFields = [
     {key: "get_user_activity_stats_binge_top", label: "Top binge text", placeholders: "{episodes}, {title}, {date}"},
     {key: "get_user_activity_stats_binge_comfort", label: "Comfort show text", placeholders: "{title}, {days}"},
     {key: "get_user_activity_stats_binge_pause", label: "Longest pause text", placeholders: "{title}, {days}, {from}, {to}"},
+    {key: "get_user_activity_stats_rank", label: "Server rank text", placeholders: "{rank}, {users}"},
     {key: "get_user_activity_stats_sitting_title", label: "Longest sitting title", placeholders: "{sitting_duration}"},
     {key: "get_user_activity_stats_sitting_subtitle", label: "Longest sitting text", placeholders: "{sitting_plays}, {sitting_date}"},
     {key: "get_user_activity_stats_rewatched_title", label: "Most rewatched title", placeholders: "{rewatched_title}"},

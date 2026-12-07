@@ -1219,6 +1219,7 @@ func FillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) 
 		{&activity.GetUserActivityStatsBingeTop, &defaults.GetUserActivityStatsBingeTop},
 		{&activity.GetUserActivityStatsBingeComfort, &defaults.GetUserActivityStatsBingeComfort},
 		{&activity.GetUserActivityStatsBingePause, &defaults.GetUserActivityStatsBingePause},
+		{&activity.GetUserActivityStatsRank, &defaults.GetUserActivityStatsRank},
 		{&activity.GetUserActivityStatsMonthsTitle, &defaults.GetUserActivityStatsMonthsTitle},
 		{&activity.GetUserActivityStatsSittingTitle, &defaults.GetUserActivityStatsSittingTitle},
 		{&activity.GetUserActivityStatsSittingSubtitle, &defaults.GetUserActivityStatsSittingSubtitle},

@@ -350,6 +350,7 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsBingeTop                     string `json:"get_user_activity_stats_binge_top"`
 	GetUserActivityStatsBingeComfort                 string `json:"get_user_activity_stats_binge_comfort"`
 	GetUserActivityStatsBingePause                   string `json:"get_user_activity_stats_binge_pause"`
+	GetUserActivityStatsRank                         string `json:"get_user_activity_stats_rank"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
 	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
@@ -442,6 +443,12 @@ type WrapperrStatisticsReply struct {
 			Data struct {
 				UsersDuration []WrapperrYearUserEntry `json:"users_duration"`
 				UsersPlays    []WrapperrYearUserEntry `json:"users_plays"`
+
+				// The viewer's place by time watched among everyone on the
+				// server (1 is first), and how many people watched. Zero
+				// when the viewer is not in the list.
+				UserRank  int `json:"user_rank"`
+				UserCount int `json:"user_count"`
 			} `json:"data"`
 			Message string `json:"message"`
 			Error   bool   `json:"error"`

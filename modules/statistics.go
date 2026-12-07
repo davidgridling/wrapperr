@@ -1426,6 +1426,13 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			wrapperr_year_user_summed = append(wrapperr_year_user_summed, wrapperr_year_user[d])
 		}
 		sortutil.DescByField(wrapperr_year_user, "Duration")
+		for position, entry := range wrapperr_year_user {
+			if entry.UserID == user_id && user_id != 0 {
+				wrapperr_reply.YearStats.YearUsers.Data.UserRank = position + 1
+				break
+			}
+		}
+		wrapperr_reply.YearStats.YearUsers.Data.UserCount = len(wrapperr_year_user)
 		count := 0
 		for _, entry := range wrapperr_year_user {
 			if count >= top_list_limit && top_list_limit != 0 {

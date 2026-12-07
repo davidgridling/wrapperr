@@ -1702,6 +1702,11 @@ function load_users() {
 
                 text += "</div>";
 
+                var users = results.year_stats.year_users.data;
+                if(users.user_rank > 0 && users.user_count > 1 && functions.get_user_activity_stats_rank) {
+                    text += "<div class='boks2'><div class='status fact-panel'><p>" + activityText(functions.get_user_activity_stats_rank, { rank: "#" + users.user_rank, users: users.user_count }) + "</p></div></div>";
+                }
+
                 var time_movies = seconds_to_time(results.year_stats.year_movies.data.movie_duration, false);
                 var time_shows = seconds_to_time(results.year_stats.year_shows.data.show_duration, false);
                 var time_artists = seconds_to_time(results.year_stats.year_music.data.music_duration, false);
