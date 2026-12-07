@@ -319,6 +319,13 @@ form {
     width: 100%;
 }
 
+/* Ends a row of inline fields without adding space. */
+.row-break {
+    grid-column: 1 / -1;
+    flex-basis: 100%;
+    height: 0;
+}
+
 label {
     display: block;
     margin: 0 0 0.35rem;
@@ -721,6 +728,9 @@ a.admin-tile:hover {
 
 .data-table-centered th, .data-table-centered td {
     text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .data-table input[type="checkbox" i],
@@ -809,7 +819,7 @@ a.admin-tile:hover {
 /* --- Dialog (user history) ----------------------------------------------- */
 
 .modal {
-    display: none;
+    display: block; /* starts with the hidden attribute */
     position: fixed;
     z-index: 20;
     inset: 0;
@@ -871,6 +881,10 @@ a.admin-tile:hover {
 
 [hidden] {
     display: none !important;
+}
+
+.caching-desc {
+    max-width: 40em;
 }
 
 .spinner {

@@ -6,10 +6,8 @@ It describes the current look and makes it binding.
 **The rule:** a UI change either follows this guide or updates it in the same
 pull request. If a change needs something the guide does not cover, add it
 here. If it goes against the guide on purpose, change the guide and say why
-in the PR. Places where the code goes against the guide today are listed in
-[`STYLE_CONFLICTS.md`](STYLE_CONFLICTS.md). Fixing one means making the code
-(or the guide) right and marking the entry solved; entries stay in the file
-as a record. Whenever you find a new one, add it.
+in the PR. If you find code that goes against the guide, fix it (or the
+guide) in the same PR, or open an issue for it.
 
 When the guide and the code disagree, the guide wins for new code. Don't copy
 an old pattern from a nearby file if the guide says otherwise.
@@ -269,6 +267,9 @@ framing words, and don't use italics, colour or capitals for emphasis.
 - Each column holds one `.status` panel (`.status.fact-panel` for a single
   fact), optionally with its sort button above it. A column that stacks
   several panels is `.boks2.boks2-flush`.
+- A section with **nothing to show** (0 movies, shows or tracks) keeps the
+  same shape: heading block, then one fact panel with `bored.svg`
+  (`empty_section_html()` in `get_stats.js`).
 - **Intro and outro** are two columns: illustration on the left
   (`.illustration-full`), `h1` + `h2` on the right (`.bookend-text`). The
   outro's buttons sit below in `.section-actions`.
@@ -421,6 +422,9 @@ Icons are single-colour black SVGs in `web/assets/`. One meaning per icon:
 | `external-link.svg` | Opens something outside the page (Plex sign-in, open a share link) |
 | `gift_icon.svg` | View a user's wrapped page |
 
+Icons are drawn as glyphs (paths, a 24×24 viewBox), not converted from
+coloured artwork: they must read at 1em.
+
 A new meaning gets a new icon in the same style (flat, black, square
 viewBox) and a row in this table.
 
@@ -502,7 +506,8 @@ A `.status` panel with a `.status-title` and a `.stats-list` (scrolls past
 thumbnail (60×90, 48×72 on mobile), then the details right-aligned with
 the **title in bold**, then duration, then play count, one per line. The
 top three rows of a **leaderboard of people** get medal backgrounds. Media
-lists don't. Rows expand on hover to show clipped text.
+lists don't. Rows expand on hover to show clipped text; a normal row turns
+`--charcoal`, a medal row keeps its colour (its text is black).
 
 ### 5.10 Poster and illustration
 
