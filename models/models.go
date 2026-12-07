@@ -345,6 +345,11 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsClockSubtitle                string `json:"get_user_activity_stats_clock_subtitle"`
 	GetUserActivityStatsClockMovie                   string `json:"get_user_activity_stats_clock_movie"`
 	GetUserActivityStatsClockShow                    string `json:"get_user_activity_stats_clock_show"`
+	GetUserActivityStatsBingeTitle                   string `json:"get_user_activity_stats_binge_title"`
+	GetUserActivityStatsBingeSubtitle                string `json:"get_user_activity_stats_binge_subtitle"`
+	GetUserActivityStatsBingeTop                     string `json:"get_user_activity_stats_binge_top"`
+	GetUserActivityStatsBingeComfort                 string `json:"get_user_activity_stats_binge_comfort"`
+	GetUserActivityStatsBingePause                   string `json:"get_user_activity_stats_binge_pause"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
 	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
@@ -625,6 +630,33 @@ type WrapperrActivityStats struct {
 	FirstPlay      WrapperrActivityPlay    `json:"first_play"`
 	LastPlay       WrapperrActivityPlay    `json:"last_play"`
 	MostRewatched  WrapperrActivityRewatch `json:"most_rewatched"`
+
+	// Episode habits, empty (no title) when there is nothing to show.
+	TopBinge     WrapperrActivityBinge `json:"top_binge"`
+	ComfortShow  WrapperrActivityShow  `json:"comfort_show"`
+	LongestPause WrapperrActivityPause `json:"longest_pause"`
+}
+
+// WrapperrActivityBinge is the most episodes of one show in one calendar day.
+type WrapperrActivityBinge struct {
+	Title    string `json:"title"`
+	Date     string `json:"date"`
+	Episodes int    `json:"episodes"`
+}
+
+// WrapperrActivityShow is the show watched on the most different days.
+type WrapperrActivityShow struct {
+	Title string `json:"title"`
+	Days  int    `json:"days"`
+}
+
+// WrapperrActivityPause is the longest gap between two days of watching the
+// same show: Days between From and To (both "YYYY-MM-DD").
+type WrapperrActivityPause struct {
+	Title string `json:"title"`
+	Days  int    `json:"days"`
+	From  string `json:"from"`
+	To    string `json:"to"`
 }
 
 type WrapperrActivitySitting struct {

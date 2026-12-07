@@ -622,6 +622,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 					Title:     activityTitle(wrapperr_data[i].Data[j]),
 					MediaType: wrapperr_data[i].Data[j].MediaType,
 					RatingKey: wrapperr_data[i].Data[j].RatingKey,
+					Show:      wrapperr_data[i].Data[j].GrandparentTitle,
 				})
 			}
 

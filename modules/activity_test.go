@@ -292,3 +292,41 @@ func TestActivityStatsMediumSplit(t *testing.T) {
 		t.Errorf("hours leaked between media: %v %v", stats.MovieHourDuration, stats.ShowHourDuration)
 	}
 }
+
+func TestActivityStatsShowHabits(t *testing.T) {
+	location := testLocation(t, "Europe/Oslo")
+	episode := func(when, show string) activityPlay {
+		play := testPlay(t, location, when, 40)
+		play.MediaType = "episode"
+		play.Show = show
+		play.Title = show + " - episode"
+		return play
+	}
+	plays := []activityPlay{
+		episode("2026-02-01 20:00", "Alpha"),
+		episode("2026-02-01 21:00", "Alpha"),
+		episode("2026-02-01 22:00", "Alpha"),
+		episode("2026-02-05 20:00", "Beta"),
+		episode("2026-02-06 20:00", "Beta"),
+		episode("2026-02-07 20:00", "Beta"),
+		episode("2026-05-07 20:00", "Beta"),
+	}
+	start, end := yearOf(location, 2026)
+	stats := calculateActivityStats(plays, start, end, location)
+
+	if stats.TopBinge.Title != "Alpha" || stats.TopBinge.Episodes != 3 || stats.TopBinge.Date != "2026-02-01" {
+		t.Errorf("binge %+v, want Alpha 3 on 2026-02-01", stats.TopBinge)
+	}
+	if stats.ComfortShow.Title != "Beta" || stats.ComfortShow.Days != 4 {
+		t.Errorf("comfort %+v, want Beta on 4 days", stats.ComfortShow)
+	}
+	if stats.LongestPause.Title != "Beta" || stats.LongestPause.Days != 89 || stats.LongestPause.From != "2026-02-07" || stats.LongestPause.To != "2026-05-07" {
+		t.Errorf("pause %+v, want Beta 89 days 2026-02-07 to 2026-05-07", stats.LongestPause)
+	}
+
+	// A single episode shows nothing.
+	single := calculateActivityStats([]activityPlay{episode("2026-02-01 20:00", "Alpha")}, start, end, location)
+	if single.TopBinge.Title != "" || single.ComfortShow.Title != "" {
+		t.Errorf("single episode gave %+v %+v", single.TopBinge, single.ComfortShow)
+	}
+}

@@ -35,6 +35,11 @@ var storyCards = [
         build: function() { return load_shows(); }
     },
     {
+        id: "binge",
+        enabled: function() { return hasActivity() && bingeSentences(results.user.user_activity.data).length > 0; },
+        build: function() { return loadBinge(); }
+    },
+    {
         id: "music",
         enabled: function() { return !results.user.user_music.error && functions.get_user_music_stats; },
         build: function() { return load_music(); }

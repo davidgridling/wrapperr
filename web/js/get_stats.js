@@ -1475,6 +1475,42 @@ function loadTime() {
     return text;
 }
 
+// BINGE: what the user's episodes say about how they watch. Each sentence is
+// left out when the reply has no such habit (or is from before it existed).
+function bingeSentences(activity) {
+    var dateOptions = { day: 'numeric', month: 'long' };
+    var sentences = [];
+    var binge = activity.top_binge;
+    if(binge && binge.title) {
+        sentences.push(activityText(functions.get_user_activity_stats_binge_top, { episodes: binge.episodes, title: binge.title, date: activityDate(binge.date, dateOptions) }));
+    }
+    var comfort = activity.comfort_show;
+    if(comfort && comfort.title) {
+        sentences.push(activityText(functions.get_user_activity_stats_binge_comfort, { title: comfort.title, days: comfort.days }));
+    }
+    var pause = activity.longest_pause;
+    if(pause && pause.title && pause.days > 1) {
+        sentences.push(activityText(functions.get_user_activity_stats_binge_pause, { title: pause.title, days: pause.days, from: activityDate(pause.from, dateOptions), to: activityDate(pause.to, dateOptions) }));
+    }
+    return sentences;
+}
+
+function loadBinge() {
+    var sentences = bingeSentences(results.user.user_activity.data);
+
+    var text = "<div class='boks section' data-color='orangeyellow'>";
+        text += "<div class='boks3'><h1>" + ReplaceStandardStrings(functions.get_user_activity_stats_binge_title) + "</h1></div>";
+        text += "<div class='boks3'><h2>" + ReplaceStandardStrings(functions.get_user_activity_stats_binge_subtitle) + "</h2></div>";
+        text += "<div class='boks3'>";
+        sentences.forEach(function(sentence) {
+            text += "<div class='boks2'><div class='status fact-panel'><p>" + sentence + "</p></div></div>";
+        });
+        text += "</div>";
+    text += "</div>";
+
+    return text;
+}
+
 function loadClock() {
     var activity = results.user.user_activity.data;
 
