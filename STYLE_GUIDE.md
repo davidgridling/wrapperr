@@ -267,7 +267,11 @@ page itself does not scroll.
 
 - **Cards.** Each card is an entry of `storyCards` (`storyCards.js`): an `id`,
   an `enabled()` test and a `build()` that returns its slide as one
-  `.boks.section` with `data-color`. A builder that finds nothing returns `""`
+  `.boks.section` with `data-color`. The admin chooses which cards show and
+  in what order under Customization → Cards (`wrapperr_customize.deck`, a list
+  of `{id, enabled}`; `files.NormalizeDeck` keeps it valid and `storyDeck()`
+  applies it). A new card needs its id in `files.DeckCardIDs`, a row label in
+  `deckCardLabels` (`customization.js`) and an entry in `storyCards`. A builder that finds nothing returns `""`
   and the card is skipped. A new card is a new entry and builder, in the
   position it should have in the deck.
 - **Chrome** (`#story_chrome`): a segmented progress bar (each segment is a

@@ -779,7 +779,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a movie watched by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsMovies && wrapperr_data[i].Data[j].MediaType == "movie" {
+			if config.WrapperrCustomize.YearStatsMovies() && wrapperr_data[i].Data[j].MediaType == "movie" {
 
 				// Skip entry if year is invalid (0 or some value where no movies could have been made) or duration is less than 5 min
 				if wrapperr_data[i].Data[j].Year < 1750 || wrapperr_data[i].Data[j].Duration < 300 {
@@ -835,7 +835,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a show watched by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsShows && wrapperr_data[i].Data[j].MediaType == "episode" {
+			if config.WrapperrCustomize.YearStatsShows() && wrapperr_data[i].Data[j].MediaType == "episode" {
 
 				show_found := false
 				user_found := false
@@ -892,7 +892,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a track listened to by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsMusic && wrapperr_data[i].Data[j].MediaType == "track" {
+			if config.WrapperrCustomize.YearStatsMusic() && wrapperr_data[i].Data[j].MediaType == "track" {
 
 				artist_found := false
 				user_found := false
@@ -1214,7 +1214,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal movie details
-	if config.WrapperrCustomize.GetYearStatsMovies && len(wrapperr_year_movie) > 0 {
+	if config.WrapperrCustomize.YearStatsMovies() && len(wrapperr_year_movie) > 0 {
 
 		// Sort year movie array by duration
 		sortutil.DescByField(wrapperr_year_movie, "Duration")
@@ -1258,7 +1258,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal show details
-	if config.WrapperrCustomize.GetYearStatsShows && len(wrapperr_year_show) > 0 {
+	if config.WrapperrCustomize.YearStatsShows() && len(wrapperr_year_show) > 0 {
 
 		// Sort year show array by duration
 		sortutil.DescByField(wrapperr_year_show, "Duration")
@@ -1302,7 +1302,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal artist details
-	if config.WrapperrCustomize.GetYearStatsMusic && len(wrapperr_year_artist) > 0 {
+	if config.WrapperrCustomize.YearStatsMusic() && len(wrapperr_year_artist) > 0 {
 
 		// Sort year artist array by duration
 		sortutil.DescByField(wrapperr_year_artist, "Duration")
@@ -1358,7 +1358,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	nameGenerator := namegenerator.NewNameGenerator(seed)
 
 	// Format reply for universal user details
-	if (config.WrapperrCustomize.GetYearStatsMusic || config.WrapperrCustomize.GetYearStatsMovies || config.WrapperrCustomize.GetYearStatsShows) && config.WrapperrCustomize.GetYearStatsLeaderboard && len(wrapperr_year_user) > 0 {
+	if (config.WrapperrCustomize.YearStatsMusic() || config.WrapperrCustomize.YearStatsMovies() || config.WrapperrCustomize.YearStatsShows()) && config.WrapperrCustomize.GetYearStatsLeaderboard && len(wrapperr_year_user) > 0 {
 
 		// Create new array with duration sum, then sort year users array by duration
 		var wrapperr_year_user_summed []models.WrapperrYearUserEntry

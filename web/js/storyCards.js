@@ -55,6 +55,33 @@ var storyCards = [
     }
 ];
 
+// storyDeck is the cards in the order the admin chose (functions.deck, a list
+// of {id, enabled}), without the ones switched off. A card the deck does not
+// list yet (a share link made before it existed) comes after the listed ones.
+function storyDeck() {
+    var deck = Array.isArray(functions.deck) ? functions.deck : [];
+    var byId = {};
+    storyCards.forEach(function(card) { byId[card.id] = card; });
+
+    var shown = [];
+    var listed = {};
+    deck.forEach(function(entry) {
+        if(!entry || !byId[entry.id] || listed[entry.id]) {
+            return;
+        }
+        listed[entry.id] = true;
+        if(entry.enabled !== false) {
+            shown.push(byId[entry.id]);
+        }
+    });
+    storyCards.forEach(function(card) {
+        if(!listed[card.id]) {
+            shown.push(card);
+        }
+    });
+    return shown;
+}
+
 var storySlides = [];
 var storyIndex = 0;
 
@@ -62,7 +89,7 @@ var storyIndex = 0;
 // A builder may return "" when it finds nothing to show: the card is skipped.
 function renderStory() {
     var html = "";
-    storyCards.forEach(function(card) {
+    storyDeck().forEach(function(card) {
         if(card.enabled()) {
             html += card.build() || "";
         }

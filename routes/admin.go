@@ -137,6 +137,7 @@ func ApiSetConfig(context *gin.Context) {
 				log.Println("Cannot set new config. Failed to read the default config: " + err.Error())
 				return err
 			}
+			files.NormalizeDeck(&config.WrapperrCustomize)
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
 			files.FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &defaults.WrapperrCustomizeActivity)
 			files.FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &defaults.WrapperrCustomizeSeerr)

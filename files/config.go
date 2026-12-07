@@ -576,6 +576,10 @@ func loadConfigFromDisk() (config models.WrapperrConfig, err error) {
 		config.WrapperrCustomize.WrapperrCustomizeActivity.EnableAllCards()
 	}
 
+	// The deck lists the cards of the wrapped page in order. A config from
+	// before it existed gets one built from the old switches.
+	NormalizeDeck(&config.WrapperrCustomize)
+
 	// Create a new Client Key if there is none
 	if config.ClientKey == "" {
 		config.ClientKey = uuid.New().String()

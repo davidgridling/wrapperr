@@ -1,6 +1,41 @@
 package models
 
+// WrapperrDeckCard is one card of the wrapped page's deck: which card it is
+// (an id from files.DeckCardIDs) and whether it is shown. The list is in
+// the order the cards appear.
+type WrapperrDeckCard struct {
+	ID      string `json:"id"`
+	Enabled bool   `json:"enabled"`
+}
+
+// DeckEnabled tells whether the card is shown. A deck that does not list the
+// card (older configs, before the deck existed) shows it.
+func (c WrapperrCustomize) DeckEnabled(id string) bool {
+	for _, card := range c.Deck {
+		if card.ID == id {
+			return card.Enabled
+		}
+	}
+	return true
+}
+
+// The server-wide statistics are left out of the reply (and not even worked
+// out) when their card is off, so other people's data does not leave the
+// server for a card nobody sees.
+func (c WrapperrCustomize) YearStatsMovies() bool {
+	return c.GetYearStatsMovies && c.DeckEnabled("server")
+}
+func (c WrapperrCustomize) YearStatsShows() bool {
+	return c.GetYearStatsShows && c.DeckEnabled("server")
+}
+func (c WrapperrCustomize) YearStatsMusic() bool {
+	return c.GetYearStatsMusic && c.DeckEnabled("server")
+}
+
 type WrapperrCustomize struct {
+	// The cards of the wrapped page, in order (files.NormalizeDeck).
+	Deck []WrapperrDeckCard `json:"deck"`
+
 	WrapperrFrontPageTitle                      string `json:"wrapperr_front_page_title"`
 	WrapperrFrontPageSubtitle                   string `json:"wrapperr_front_page_subtitle"`
 	WrapperrFrontPageSearchTitle                string `json:"wrapperr_front_page_search_title"`

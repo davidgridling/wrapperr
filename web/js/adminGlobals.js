@@ -35,6 +35,8 @@ var poster_cache_max_age_days = 30;
 var client_id = '';
 var wrapperr_root = '';
 var wrapped_style = 'colorful';
+// The cards of the wrapped page in order: [{id, enabled}].
+var deck_cards = [];
 var application_name_str = '';
 var application_url_str = '';
 

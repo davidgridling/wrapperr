@@ -114,6 +114,73 @@ var pageTextFields = [
     {key: "wrapperr_share_card_streak_value", label: "Share card: streak length"}
 ];
 
+// The deck editor: one row per card with a switch and Move up / Move down
+// buttons (buttons, not dragging, so it works with a keyboard and on touch).
+var deckCardLabels = {
+    intro: "Introduction",
+    movies: "Movies",
+    shows: "TV shows",
+    music: "Music",
+    habits: "Habits (when you watch)",
+    requests: "Requests (Seerr)",
+    server: "Server-wide statistics",
+    outro: "Final card (share buttons)"
+};
+
+function deckEnabled(id) {
+    for(var i = 0; i < deck_cards.length; i++) {
+        if(deck_cards[i].id === id) {
+            return deck_cards[i].enabled;
+        }
+    }
+    return true;
+}
+
+function deckEditorHtml() {
+    var html = '<ol class="deck-list">';
+    deck_cards.forEach(function(card, index) {
+        var label = deckCardLabels[card.id] || card.id;
+        html += '<li class="deck-row">';
+        html += '<label for="deck_enabled_' + escapeHtml(card.id) + '">';
+        html += '<input type="checkbox" class="form-control" id="deck_enabled_' + escapeHtml(card.id) + '"' + (card.enabled ? ' checked' : '') + ' />';
+        html += '<span>' + escapeHtml(label) + '</span></label>';
+        html += '<span class="deck-move">';
+        html += iconButtonHtml({icon: "arrow-up.svg", title: "Move " + label + " up", action: "deck_move", data: {id: card.id, direction: "-1"}, className: index === 0 ? "icon-btn-off" : ""});
+        html += iconButtonHtml({icon: "arrow-down.svg", title: "Move " + label + " down", action: "deck_move", data: {id: card.id, direction: "1"}, className: index === deck_cards.length - 1 ? "icon-btn-off" : ""});
+        html += '</span>';
+        html += '</li>';
+    });
+    html += '</ol>';
+    return html;
+}
+
+// readDeckForm copies the switches into deck_cards, so moving a card (which
+// draws the list again) does not lose a change that is not saved yet.
+function readDeckForm() {
+    deck_cards.forEach(function(card) {
+        var box = document.getElementById('deck_enabled_' + card.id);
+        if(box) {
+            card.enabled = box.checked;
+        }
+    });
+}
+
+function deckMove(id, direction) {
+    readDeckForm();
+    var index = deck_cards.findIndex(function(card) { return card.id === id; });
+    var target = index + direction;
+    if(index < 0 || target < 0 || target >= deck_cards.length) {
+        return;
+    }
+    var moved = deck_cards.splice(index, 1)[0];
+    deck_cards.splice(target, 0, moved);
+    document.getElementById('deck_editor').innerHTML = deckEditorHtml();
+    var again = document.querySelector('#deck_editor [data-action="deck_move"][data-id="' + id + '"][data-direction="' + direction + '"]');
+    if(again) {
+        again.focus();
+    }
+}
+
 function loadAdminPage() {
     topFunction();
 
@@ -124,12 +191,18 @@ function loadAdminPage() {
     html += '<div class="form-group newline">';
     html += '<hr data-title="Look">';
     html += '</div>';
-    html += '<div class="form-note">How the front page, the wrapped page and share links look. Add your own in web/assets/themes.</div>';
+    html += '<div class="form-note">How the front page, the wrapped page and share links look. Add your own in config/themes.</div>';
     html += '<div class="table-scroll table-scroll-tall">';
     html += '<table class="data-table theme-table"><tbody id="theme_table_body">';
     html += '<tr><th>Look</th><th>Description</th><th>Use</th></tr>';
     html += '</tbody></table>';
     html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += '<hr data-title="Cards">';
+    html += '</div>';
+    html += '<div class="form-note">The cards of the wrapped page, in the order they appear. Switch a card off to leave it out. A card with nothing to show is skipped on its own.</div>';
+    html += '<div id="deck_editor">' + deckEditorHtml() + '</div>';
 
     html += '<div class="form-group newline">';
     html += '<hr data-title="Top lists">';
@@ -232,15 +305,6 @@ function loadAdminPage() {
 
     html += '<div class="form-group newline">';
     html += '<hr data-title="Movies">';
-    html += '</div>';
-
-    html += '<div class="form-group newline">';
-    html += '<label for="get_user_movie_stats" title="Includes movie statistics in your wrapped period.">Show movie statistics:<br>';
-    html += '<input type="checkbox" class="form-control" id="get_user_movie_stats" ';
-    if(get_user_movie_stats) {
-        html += 'checked="' + get_user_movie_stats + '" ';
-    }
-    html += '/></label>';
     html += '</div>';
 
     html += '<div class="form_hidden" id="get_user_movie_stats_custom">';
@@ -479,15 +543,6 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group">';
-    html += '<label for="get_user_show_stats" title="Includes show statistics in your wrapped period.">Show show statistics:<br>';
-    html += '<input type="checkbox" class="form-control" id="get_user_show_stats" ';
-    if(get_user_show_stats) {
-        html += 'checked="' + get_user_show_stats + '" ';
-    }
-    html += '/></label>';
-    html += '</div>';
-
-    html += '<div class="form-group">';
     html += '<label for="get_user_show_stats_buddy" title="Includes the users top show-buddy in your wrapped period. Requires show stats.">Show the show buddy:<br>';
     html += '<input type="checkbox" class="form-control" id="get_user_show_stats_buddy" ';
     if(get_user_show_stats_buddy) {
@@ -686,15 +741,6 @@ function loadAdminPage() {
     html += '<hr data-title="Music">';
     html += '</div>';
 
-    html += '<div class="form-group newline">';
-    html += '<label for="get_user_music_stats" title="Includes music statistics in your wrapped period.">Show music statistics:<br>';
-    html += '<input type="checkbox" class="form-control" id="get_user_music_stats" ';
-    if(get_user_music_stats) {
-        html += 'checked="' + get_user_music_stats + '" ';
-    }
-    html += '/></label>';
-    html += '</div>';
-
     html += '<div class="form_hidden" id="get_user_music_stats_custom">';
 
         html += '<div class="form_block">';
@@ -808,15 +854,6 @@ function loadAdminPage() {
 
     html += '<div class="form-group newline">';
     html += '<hr data-title="Habits">';
-    html += '</div>';
-
-    html += '<div class="form-group">';
-    html += '<label for="get_user_activity_stats" title="Includes the habits section in your wrapped period: watching personality, busiest day, favourite weekday, longest streak and monthly activity.">Get users watching habits:<br>';
-    html += '<input type="checkbox" class="form-control" id="get_user_activity_stats" ';
-    if(get_user_activity_stats) {
-        html += 'checked="' + get_user_activity_stats + '" ';
-    }
-    html += '/><br>';
     html += '</div>';
 
     activityCards.forEach(function(card) {
@@ -1311,12 +1348,13 @@ function set_wrapperr_customization_call() {
     enable_posters = document.getElementById('enable_posters').checked;
     poster_cache_max_age_days = parseInt(document.getElementById("poster_cache_max_age_days").value) || 30;
     obfuscate_other_users = document.getElementById('obfuscate_other_users').value;
+    readDeckForm();
     var chosenStyle = document.querySelector('input[name="wrapped_style"]:checked');
     if(chosenStyle) {
         wrapped_style = chosenStyle.value;
     }
 
-    get_user_movie_stats = document.getElementById('get_user_movie_stats').checked;
+    get_user_movie_stats = deckEnabled('movies');
     get_user_movie_stats_title = document.getElementById('get_user_movie_stats_title').value;
     get_user_movie_stats_subtitle = document.getElementById('get_user_movie_stats_subtitle').value;
     get_user_movie_stats_subsubtitle = document.getElementById('get_user_movie_stats_subsubtitle').value;
@@ -1353,7 +1391,7 @@ function set_wrapperr_customization_call() {
     get_user_movie_stats_birth_decade_chart_title = document.getElementById('get_user_movie_stats_birth_decade_chart_title').value;
     get_user_movie_stats_birth_decade_chart_legend = document.getElementById('get_user_movie_stats_birth_decade_chart_legend').value;
 
-    get_user_show_stats = document.getElementById('get_user_show_stats').checked;
+    get_user_show_stats = deckEnabled('shows');
     get_user_show_stats_buddy = document.getElementById('get_user_show_stats_buddy').checked;
     get_user_show_stats_birth_decade = document.getElementById('get_user_show_stats_birth_decade').checked;
     get_user_show_stats_title = document.getElementById('get_user_show_stats_title').value;
@@ -1383,8 +1421,8 @@ function set_wrapperr_customization_call() {
     get_user_show_stats_birth_decade_chart_title = document.getElementById('get_user_show_stats_birth_decade_chart_title').value;
     get_user_show_stats_birth_decade_chart_legend = document.getElementById('get_user_show_stats_birth_decade_chart_legend').value;
 
-    get_user_activity_stats = document.getElementById('get_user_activity_stats').checked;
-    get_user_music_stats = document.getElementById('get_user_music_stats').checked;
+    get_user_activity_stats = deckEnabled('habits');
+    get_user_music_stats = deckEnabled('music');
     get_user_music_stats_title = document.getElementById('get_user_music_stats_title').value;
     get_user_music_stats_subtitle = document.getElementById('get_user_music_stats_subtitle').value;
     get_user_music_stats_subsubtitle = document.getElementById('get_user_music_stats_subsubtitle').value;
@@ -1590,6 +1628,7 @@ function set_wrapperr_customization_call() {
     });
     Object.assign(wrapperr_customization_form.wrapperr_customize, seerr_settings);
 
+    wrapperr_customization_form.wrapperr_customize.deck = deck_cards;
     wrapperr_customization_form.wrapped_style = wrapped_style;
 
     var wrapperr_customization_data = JSON.stringify(wrapperr_customization_form);
@@ -1627,5 +1666,6 @@ function set_wrapperr_customization_call() {
 }
 
 registerActions({
+    deck_move: function(button) { deckMove(button.getAttribute('data-id'), parseInt(button.getAttribute('data-direction'), 10)); },
     set_wrapperr_customization_call: function() { set_wrapperr_customization_call(); }
 });

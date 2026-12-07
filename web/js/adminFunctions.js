@@ -384,6 +384,7 @@ function get_config() {
                 poster_cache_max_age_days = result.data.wrapperr_customize.poster_cache_max_age_days || 30;
                 obfuscate_other_users = result.data.wrapperr_customize.obfuscate_other_users;
 
+                deck_cards = (result.data.wrapperr_customize.deck || []).map(function(card) { return {id: card.id, enabled: card.enabled}; });
                 get_user_movie_stats = result.data.wrapperr_customize.get_user_movie_stats;
                 get_user_movie_stats_title = result.data.wrapperr_customize.get_user_movie_stats_title;
                 get_user_movie_stats_subtitle = result.data.wrapperr_customize.get_user_movie_stats_subtitle;
