@@ -150,6 +150,7 @@ func ApiSetConfig(context *gin.Context) {
 			config.BasicAuth = config_payload.WrapperrData.BasicAuth
 			config.WrapperrRoot = config_payload.WrapperrData.WrapperrRoot
 			config.CreateShareLinks = config_payload.WrapperrData.CreateShareLinks
+			config.ComingSoon = config_payload.WrapperrData.ComingSoon
 			config.Timezone = config_payload.WrapperrData.Timezone
 			config.ApplicationName = config_payload.WrapperrData.ApplicationName
 			config.ApplicationURL = config_payload.WrapperrData.ApplicationURL

@@ -68,6 +68,15 @@ function loadAdminPage() {
 
     html += '</div>';
 
+    html += '<div class="form-group">';
+    html += '<label for="coming_soon" title="Visitors see a still cooking message instead of the sign-in or search, and the statistics are not served. Admins can still preview a wrapped page from the Users page. The message can be changed under Customization.">Not ready yet (coming soon mode):<br>';
+    html += '<input type="checkbox" class="form-control" id="coming_soon" ';
+    if(coming_soon) {
+        html += 'checked="checked" ';
+    }
+    html += '/><br>';
+    html += '</div>';
+
     html += '<div class="form-group newline">';
     html += '<hr data-title="Server">';
     html += '</div>';
@@ -110,6 +119,7 @@ function loadAdminPage() {
     html += '/><br>';
     html += '</div>';
 	
+
 	html += '<div class="form-group">';
     html += '<label for="use_logs" title="Logs most actions into a log-file in the config folder. Requires a Wrapperr restart.">Log to file:<br>';
     html += '<input type="checkbox" class="form-control" id="use_logs" ';
@@ -202,6 +212,7 @@ function set_wrapperr_settings_call() {
     application_name_str = document.getElementById('application_name_str').value;
     application_url_str = document.getElementById('application_url_str').value;
     create_share_links = document.getElementById('create_share_links').checked;
+    coming_soon = document.getElementById('coming_soon').checked;
     timezone = document.getElementById('timezone').value;
     clear_cache = document.getElementById('clear_cache').checked;
     clear_poster_cache = document.getElementById('clear_poster_cache').checked;
@@ -268,6 +279,7 @@ function set_wrapperr_settings_call() {
             "basic_auth" : basic_auth,
             "wrapperr_root" : wrapperr_root,
             "create_share_links" : create_share_links,
+            "coming_soon" : coming_soon,
             "timezone" : timezone,
             "application_name" : application_name_str,
             "application_url" : application_url_str,

@@ -347,6 +347,7 @@ function get_config() {
 
                 timezone = result.data.timezone;
                 create_share_links = result.data.create_share_links;
+                coming_soon = !!result.data.coming_soon;
                 plex_auth = result.data.plex_auth;
                 basic_auth = result.data.basic_auth;
                 use_cache = result.data.use_cache;

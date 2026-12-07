@@ -41,6 +41,7 @@ var application_url_str = '';
 var wrapped_start = '';
 var wrapped_end = '';
 var create_share_links = '';
+var coming_soon = false;
 var obfuscate_other_users = 'obfuscate';
 var wrapped_dynamic = false;
 var wrapped_dynamic_days = 0;
