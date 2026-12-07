@@ -66,11 +66,11 @@ function shareCardStyle() {
     return style;
 }
 
-// Returns the lines of the card as {label, value}, leaving out what the page
-// does not show.
-function shareCardRows() {
+// What the card shows, leaving out what the page does not show: the hours
+// watched, up to two top-five lists (movies, shows) and a few tiles.
+function shareCardData() {
     var user = results.user;
-    var rows = [];
+    var data = { hours: null, lists: [], tiles: [] };
 
     var seconds = 0;
     var movies = functions.get_user_movie_stats && !user.user_movies.error ? user.user_movies.data : null;
@@ -80,29 +80,35 @@ function shareCardRows() {
     if(shows) { seconds += shows.show_duration || 0; }
     if(music) { seconds += music.track_duration || 0; }
     if(seconds > 0) {
-        rows.push({ label: pageText('wrapperr_share_card_time'), value: seconds_to_time(seconds, false) });
+        data.hours = { value: number_with_spaces(Math.round(seconds / 3600)) + ' h', label: pageText('wrapperr_share_card_time') };
     }
 
     if(movies && movies.movies_duration && movies.movies_duration.length > 0) {
-        rows.push({ label: pageText('wrapperr_share_card_movie'), value: movies.movies_duration[0].title });
+        data.lists.push({
+            label: pageText('wrapperr_share_card_movies'),
+            items: movies.movies_duration.slice(0, 5).map(function(movie) { return movie.title; })
+        });
     }
     if(shows && shows.shows_duration && shows.shows_duration.length > 0) {
-        rows.push({ label: pageText('wrapperr_share_card_show'), value: shows.shows_duration[0].grandparent_title });
-    }
-    if(music && music.artists_duration && music.artists_duration.length > 0) {
-        rows.push({ label: pageText('wrapperr_share_card_artist'), value: music.artists_duration[0].grandparent_title });
+        data.lists.push({
+            label: pageText('wrapperr_share_card_shows'),
+            items: shows.shows_duration.slice(0, 5).map(function(show) { return show.grandparent_title; })
+        });
     }
 
+    if(music && music.artists_duration && music.artists_duration.length > 0) {
+        data.tiles.push({ label: pageText('wrapperr_share_card_artist'), value: music.artists_duration[0].grandparent_title });
+    }
     var activity = functions.get_user_activity_stats && user.user_activity && !user.user_activity.error ? user.user_activity.data : null;
     if(activity && activity.total_plays > 0) {
         var personality = activityPersonalities[activity.personality] || activityPersonalities.prime_time;
-        rows.push({ label: pageText('wrapperr_share_card_habit'), value: functions[personality.name] });
+        data.tiles.push({ label: pageText('wrapperr_share_card_habit'), value: functions[personality.name] });
         if(activity.longest_streak && activity.longest_streak.days > 1) {
-            rows.push({ label: pageText('wrapperr_share_card_streak'), value: pageText('wrapperr_share_card_streak_value').replaceAll('{days}', activity.longest_streak.days) });
+            data.tiles.push({ label: pageText('wrapperr_share_card_streak'), value: pageText('wrapperr_share_card_streak_value').replaceAll('{days}', activity.longest_streak.days) });
         }
     }
 
-    return rows;
+    return data;
 }
 
 // Shortens text with "..." until it fits the width. Done by hand because the
@@ -117,7 +123,18 @@ function shareCardFit(context, text, maxWidth) {
     return text.trimEnd() + '...';
 }
 
-function drawShareCard(rows, style) {
+// Text that gets a smaller font first, and "..." only when even the smallest
+// size does not fit.
+function shareCardText(context, text, weight, size, minSize, maxWidth, font) {
+    context.font = weight + ' ' + size + 'px ' + font;
+    while(size > minSize && context.measureText(text).width > maxWidth) {
+        size -= 2;
+        context.font = weight + ' ' + size + 'px ' + font;
+    }
+    return shareCardFit(context, text, maxWidth);
+}
+
+function drawShareCard(data, style) {
     var canvas = document.createElement('canvas');
     canvas.width = SHARE_CARD_WIDTH;
     canvas.height = SHARE_CARD_HEIGHT;
@@ -145,34 +162,59 @@ function drawShareCard(rows, style) {
 
     context.textBaseline = 'alphabetic';
     context.fillStyle = style.text;
-    context.font = '700 84px ' + font;
     var title = pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name);
-    context.fillText(shareCardFit(context, title, textWidth), margin, 200);
+    context.fillText(shareCardText(context, title, 700, 72, 48, textWidth, font), margin, 170);
 
-    // The lines share the space under the title evenly.
-    var top = 290;
-    var bottom = SHARE_CARD_HEIGHT - 140;
-    var step = Math.min(170, (bottom - top) / Math.max(rows.length, 1));
-    rows.forEach(function(row, index) {
-        var y = top + index * step;
+    var y = 250;
+
+    // The hours watched, big.
+    if(data.hours) {
         context.fillStyle = style.accent;
-        context.fillRect(margin, y, 10, step - 40);
-
+        context.fillText(shareCardText(context, data.hours.value, 700, 220, 120, textWidth, font), margin, y + 190);
         context.fillStyle = style.muted;
-        context.font = '400 34px ' + font;
-        context.fillText(shareCardFit(context, row.label, textWidth - 40), margin + 40, y + 34);
+        context.font = '400 38px ' + font;
+        context.fillText(shareCardFit(context, data.hours.label, textWidth), margin, y + 250);
+        y += 330;
+    }
 
-        context.fillStyle = style.text;
-        // A long value gets a smaller font first, and "..." only when even
-        // the smallest does not fit.
-        var size = 62;
-        context.font = '700 ' + size + 'px ' + font;
-        while(size > 40 && context.measureText(row.value).width > textWidth - 40) {
-            size -= 2;
-            context.font = '700 ' + size + 'px ' + font;
-        }
-        context.fillText(shareCardFit(context, row.value, textWidth - 40), margin + 40, y + 34 + 70);
-    });
+    // Top five lists side by side.
+    if(data.lists.length > 0) {
+        var gap = 60;
+        var columnWidth = (textWidth - gap * (data.lists.length - 1)) / data.lists.length;
+        data.lists.forEach(function(list, column) {
+            var x = margin + column * (columnWidth + gap);
+            context.fillStyle = style.muted;
+            context.font = '400 32px ' + font;
+            context.fillText(shareCardFit(context, list.label, columnWidth), x, y);
+            list.items.forEach(function(item, row) {
+                var line = y + 62 + row * 62;
+                context.fillStyle = style.accent;
+                context.font = '700 36px ' + font;
+                context.fillText(String(row + 1), x, line);
+                context.fillStyle = style.text;
+                context.fillText(shareCardText(context, item, 700, 36, 28, columnWidth - 50, font), x + 50, line);
+            });
+        });
+        y += 62 * 5 + 110;
+    }
+
+    // Tiles, up to three across, in the space that is left above the footer.
+    var tiles = data.tiles.slice(0, 3);
+    if(tiles.length > 0) {
+        var tileGap = 30;
+        var tileWidth = (textWidth - tileGap * (tiles.length - 1)) / tiles.length;
+        var tileTop = Math.min(y, SHARE_CARD_HEIGHT - 340);
+        tiles.forEach(function(tile, index) {
+            var x = margin + index * (tileWidth + tileGap);
+            context.fillStyle = style.accent;
+            context.fillRect(x, tileTop, tileWidth, 8);
+            context.fillStyle = style.muted;
+            context.font = '400 28px ' + font;
+            context.fillText(shareCardFit(context, tile.label, tileWidth), x, tileTop + 54);
+            context.fillStyle = style.text;
+            context.fillText(shareCardText(context, tile.value, 700, 44, 28, tileWidth, font), x, tileTop + 114);
+        });
+    }
 
     context.fillStyle = style.muted;
     context.font = '400 32px ' + font;
@@ -198,7 +240,7 @@ function saveShareCard() {
     var style = shareCardStyle();
     var fonts = document.fonts ? Promise.all([document.fonts.load('700 62px ' + style.font), document.fonts.load('400 34px ' + style.font)]) : Promise.resolve();
     fonts.catch(function() {}).then(function() {
-        var canvas = drawShareCard(shareCardRows(), style);
+        var canvas = drawShareCard(shareCardData(), style);
         canvas.toBlob(function(blob) {
             if(!blob) {
                 fail('no image');

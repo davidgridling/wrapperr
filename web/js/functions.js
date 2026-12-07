@@ -293,6 +293,8 @@ var pageTextDefaults = {
     "wrapperr_share_card_time": "Time watched",
     "wrapperr_share_card_movie": "Top movie",
     "wrapperr_share_card_show": "Top show",
+    "wrapperr_share_card_movies": "Top movies",
+    "wrapperr_share_card_shows": "Top shows",
     "wrapperr_share_card_artist": "Top artist",
     "wrapperr_share_card_habit": "Watching style",
     "wrapperr_share_card_streak": "Longest streak",

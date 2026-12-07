@@ -599,8 +599,11 @@ the share sheet on touch devices that can share files, or downloads it. The card
 a picture, so a theme styles it with `--theme-share-*` variables
 (`themes/README.md`) that the script reads from the page. Without them it is the
 classic card: the flat palette of §2 (charcoal ground, the section colours as a
-stripe, yellow marks, white text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6). A
-line is left out when the page does not show that statistic.
+stripe, yellow marks, white text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6).
+The layout is a summary: the title, the hours watched in one big number, the
+top five movies and shows side by side, and up to three tiles (top artist,
+watching style, longest streak). A block is left out when the page does not
+show that statistic, and the blocks below move up.
 
 ---
 

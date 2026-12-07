@@ -189,6 +189,8 @@ type WrapperrCustomize struct {
 	WrapperrShareCardTime          string `json:"wrapperr_share_card_time"`
 	WrapperrShareCardMovie         string `json:"wrapperr_share_card_movie"`
 	WrapperrShareCardShow          string `json:"wrapperr_share_card_show"`
+	WrapperrShareCardMovies        string `json:"wrapperr_share_card_movies"`
+	WrapperrShareCardShows         string `json:"wrapperr_share_card_shows"`
 	WrapperrShareCardArtist        string `json:"wrapperr_share_card_artist"`
 	WrapperrShareCardHabit         string `json:"wrapperr_share_card_habit"`
 	WrapperrShareCardStreak        string `json:"wrapperr_share_card_streak"`
@@ -228,6 +230,8 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_share_card_time":           &c.WrapperrShareCardTime,
 		"wrapperr_share_card_movie":          &c.WrapperrShareCardMovie,
 		"wrapperr_share_card_show":           &c.WrapperrShareCardShow,
+		"wrapperr_share_card_movies":         &c.WrapperrShareCardMovies,
+		"wrapperr_share_card_shows":          &c.WrapperrShareCardShows,
 		"wrapperr_share_card_artist":         &c.WrapperrShareCardArtist,
 		"wrapperr_share_card_habit":          &c.WrapperrShareCardHabit,
 		"wrapperr_share_card_streak":         &c.WrapperrShareCardStreak,

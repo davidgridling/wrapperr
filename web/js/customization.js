@@ -133,6 +133,8 @@ var pageTextFields = [
     {key: "wrapperr_share_card_time", label: "Share card: time watched"},
     {key: "wrapperr_share_card_movie", label: "Share card: top movie"},
     {key: "wrapperr_share_card_show", label: "Share card: top show"},
+    {key: "wrapperr_share_card_movies", label: "Share card: Top movies"},
+    {key: "wrapperr_share_card_shows", label: "Share card: Top shows"},
     {key: "wrapperr_share_card_artist", label: "Share card: top artist"},
     {key: "wrapperr_share_card_habit", label: "Share card: watching style"},
     {key: "wrapperr_share_card_streak", label: "Share card: longest streak"},

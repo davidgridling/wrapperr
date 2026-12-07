@@ -182,6 +182,15 @@ async function capture(page, entry, opts) {
       entry.tiles.push(`data/screenshots/${entry.name}-tiles/${name}`);
     }
     await page.evaluate(() => storyGoTo(0, false));
+
+    // The share card is drawn on a canvas; save what it would download.
+    const card = await page.evaluate(() => {
+      try { return drawShareCard(shareCardData(), shareCardStyle()).toDataURL("image/png"); } catch (e) { return null; }
+    });
+    if (card) {
+      fs.writeFileSync(path.join(OUT, `${entry.name}-share-card.png`), Buffer.from(card.split(",")[1], "base64"));
+      entry.shareCard = `data/screenshots/${entry.name}-share-card.png`;
+    }
     return;
   }
   const { width, height } = page.viewportSize();
