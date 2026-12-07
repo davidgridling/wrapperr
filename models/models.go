@@ -351,6 +351,11 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsBingeComfort                 string `json:"get_user_activity_stats_binge_comfort"`
 	GetUserActivityStatsBingePause                   string `json:"get_user_activity_stats_binge_pause"`
 	GetUserActivityStatsRank                         string `json:"get_user_activity_stats_rank"`
+	GetUserActivityStatsEgoTitle                     string `json:"get_user_activity_stats_ego_title"`
+	GetUserActivityStatsEgoSubtitle                  string `json:"get_user_activity_stats_ego_subtitle"`
+	GetUserActivityStatsEgoGenres                    string `json:"get_user_activity_stats_ego_genres"`
+	GetUserActivityStatsEgoFinished                  string `json:"get_user_activity_stats_ego_finished"`
+	GetUserActivityStatsEgoPending                   string `json:"get_user_activity_stats_ego_pending"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
 	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
@@ -642,6 +647,24 @@ type WrapperrActivityStats struct {
 	TopBinge     WrapperrActivityBinge `json:"top_binge"`
 	ComfortShow  WrapperrActivityShow  `json:"comfort_show"`
 	LongestPause WrapperrActivityPause `json:"longest_pause"`
+
+	// The "alter ego" card: top genres by time watched, and the shows watched
+	// to the last episode. They come from Tautulli metadata that is fetched in
+	// the background, so GenresComplete is false until every title is known.
+	Genres         []WrapperrActivityGenre  `json:"genres"`
+	GenresComplete bool                     `json:"genres_complete"`
+	FinishedShows  WrapperrActivityFinished `json:"finished_shows"`
+}
+
+type WrapperrActivityGenre struct {
+	Genre   string  `json:"genre"`
+	Seconds int     `json:"seconds"`
+	Share   float64 `json:"share"`
+}
+
+type WrapperrActivityFinished struct {
+	Count  int      `json:"count"`
+	Titles []string `json:"titles"`
 }
 
 // WrapperrActivityBinge is the most episodes of one show in one calendar day.

@@ -44,6 +44,8 @@ type activityPlay struct {
 	MediaType string // movie, episode or track
 	RatingKey int    // identifies the title; 0 when unknown
 	Show      string // the show an episode belongs to; empty for other media
+	ShowKey   int    // rating key of that show
+	ServerKey string // hash of the Tautulli server the play came from
 }
 
 // calculateActivityStats works out when and how often a user watched: their

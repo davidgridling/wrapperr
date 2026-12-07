@@ -55,6 +55,11 @@ var storyCards = [
         build: function() { return loadActivity(); }
     },
     {
+        id: "ego",
+        enabled: function() { return hasActivity() && egoSentences(results.user.user_activity.data).length > 0; },
+        build: function() { return loadEgo(); }
+    },
+    {
         id: "requests",
         enabled: function() { return results.seerr && results.seerr.available && results.seerr.total > 0; },
         build: function() { return loadSeerr(); }

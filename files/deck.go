@@ -4,7 +4,7 @@ import "github.com/aunefyren/wrapperr/models"
 
 // DeckCardIDs are the cards of the wrapped page in their default order. The
 // ids match the cards in web/js/storyCards.js.
-var DeckCardIDs = []string{"intro", "time", "movies", "shows", "binge", "music", "clock", "habits", "requests", "server", "outro"}
+var DeckCardIDs = []string{"intro", "time", "movies", "shows", "binge", "music", "clock", "habits", "ego", "requests", "server", "outro"}
 
 // NormalizeDeck makes the deck list every known card exactly once, in the
 // order the admin chose: unknown and repeated ids are dropped, and cards that
@@ -27,6 +27,7 @@ func NormalizeDeck(customize *models.WrapperrCustomize) {
 			{ID: "music", Enabled: customize.GetUserMusicStats},
 			{ID: "clock", Enabled: customize.GetUserActivityStats},
 			{ID: "habits", Enabled: customize.GetUserActivityStats},
+			{ID: "ego", Enabled: customize.GetUserActivityStats},
 			{ID: "requests", Enabled: true},
 			{ID: "server", Enabled: customize.GetYearStatsMovies || customize.GetYearStatsShows || customize.GetYearStatsMusic},
 			{ID: "outro", Enabled: true},
@@ -69,7 +70,7 @@ func NormalizeDeck(customize *models.WrapperrCustomize) {
 	customize.GetUserShowStats = customize.DeckEnabled("shows")
 	customize.GetUserMusicStats = customize.DeckEnabled("music")
 	// The activity numbers feed the time, clock and habits cards.
-	customize.GetUserActivityStats = customize.DeckEnabled("time") || customize.DeckEnabled("binge") || customize.DeckEnabled("clock") || customize.DeckEnabled("habits")
+	customize.GetUserActivityStats = customize.DeckEnabled("time") || customize.DeckEnabled("binge") || customize.DeckEnabled("ego") || customize.DeckEnabled("clock") || customize.DeckEnabled("habits")
 }
 
 func deckIndex(deck []models.WrapperrDeckCard, id string) int {

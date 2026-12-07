@@ -623,6 +623,8 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 					MediaType: wrapperr_data[i].Data[j].MediaType,
 					RatingKey: wrapperr_data[i].Data[j].RatingKey,
 					Show:      wrapperr_data[i].Data[j].GrandparentTitle,
+					ShowKey:   wrapperr_data[i].Data[j].GrandparentRatingKey,
+					ServerKey: wrapperr_data[i].Data[j].TautulliServerHash,
 				})
 			}
 
@@ -1563,6 +1565,20 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		}
 
 		activity := calculateActivityStats(activityPlays, start_loop_date.In(location), activityEnd, location)
+		if activity.TotalPlays > 0 && config.WrapperrCustomize.DeckEnabled("ego") {
+			var wants []metadataWant
+			activity.Genres, activity.GenresComplete, activity.FinishedShows, wants = alterEgoStats(activityPlays, func(serverKey string, ratingKey int) (files.TitleMetadata, bool) {
+				return files.GetTitleMetadata(files.MetadataKey(serverKey, ratingKey))
+			})
+			for index := range wants {
+				for _, server := range config.TautulliConfig {
+					if files.GetTautulliServerHash(server) == wants[index].serverKey {
+						wants[index].config = server
+					}
+				}
+			}
+			EnqueueMetadata(wants)
+		}
 		if activity.TotalPlays > 0 {
 			wrapperr_reply.User.UserActivity.Data = activity
 			wrapperr_reply.User.UserActivity.Message = "Activity processed."

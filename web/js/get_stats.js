@@ -1511,6 +1511,42 @@ function loadBinge() {
     return text;
 }
 
+// ALTER EGO: the top genres and the shows watched to the last episode. The
+// genres come from metadata the server fetches in the background, so a first
+// visit may show only part of it (the pending sentence says so).
+function egoSentences(activity) {
+    var sentences = [];
+    var genres = activity.genres || [];
+    if(genres.length > 0) {
+        sentences.push(activityText(functions.get_user_activity_stats_ego_subtitle, { genre: genres[0].genre }));
+        sentences.push(activityText(functions.get_user_activity_stats_ego_genres, { genres: genres.map(function(genre) { return genre.genre; }).join(", ") }));
+    }
+    var finished = activity.finished_shows;
+    if(finished && finished.count > 0) {
+        sentences.push(activityText(functions.get_user_activity_stats_ego_finished, { count: finished.count, titles: finished.titles.join(", ") }));
+    }
+    return sentences;
+}
+
+function loadEgo() {
+    var activity = results.user.user_activity.data;
+    var sentences = egoSentences(activity);
+    if(!activity.genres_complete) {
+        sentences.push(ReplaceStandardStrings(functions.get_user_activity_stats_ego_pending));
+    }
+
+    var text = "<div class='boks section' data-color='orangered'>";
+        text += "<div class='boks3'><h1>" + ReplaceStandardStrings(functions.get_user_activity_stats_ego_title) + "</h1></div>";
+        text += "<div class='boks3'>";
+        sentences.forEach(function(sentence) {
+            text += "<div class='boks2'><div class='status fact-panel'><p>" + sentence + "</p></div></div>";
+        });
+        text += "</div>";
+    text += "</div>";
+
+    return text;
+}
+
 function loadClock() {
     var activity = results.user.user_activity.data;
 

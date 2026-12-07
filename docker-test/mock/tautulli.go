@@ -82,6 +82,16 @@ func (t *tautulliServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		t.getUsers(w, scenario)
 	case "get_history":
 		t.getHistory(w, r, scenario)
+	case "get_metadata":
+		// Genres and an episode count that depend only on the rating key, so
+		// the numbers are the same on every run.
+		key, _ := strconv.Atoi(q.Get("rating_key"))
+		genres := []string{"Drama", "Comedy", "Sci-Fi", "Crime", "Documentary", "Thriller"}
+		tautulliOK(w, map[string]any{
+			"media_type":          "show",
+			"genres":              []string{genres[key%len(genres)], genres[(key/7)%len(genres)]},
+			"grandchildren_count": 3 + key%30,
+		})
 	case "pms_image_proxy":
 		servePoster(w, q.Get("img")+"|"+q.Get("rating_key"))
 	default:
