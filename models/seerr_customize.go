@@ -9,6 +9,7 @@ type WrapperrCustomizeSeerr struct {
 	SeerrStatsShowOthers    bool `json:"seerr_stats_show_others"`
 	SeerrStatsShowSpeed     bool `json:"seerr_stats_show_speed"`
 	SeerrStatsShowUnwatched bool `json:"seerr_stats_show_unwatched"`
+	SeerrStatsShowReality   bool `json:"seerr_stats_show_reality"`
 	SeerrStatsShowHabit     bool `json:"seerr_stats_show_habit"`
 	SeerrStatsShowStatus    bool `json:"seerr_stats_show_status"`
 	SeerrStatsShowBinger    bool `json:"seerr_stats_show_binger"`
@@ -25,6 +26,8 @@ type WrapperrCustomizeSeerr struct {
 	SeerrStatsSpeedSlowest      string `json:"seerr_stats_speed_slowest"`
 	SeerrStatsUnwatchedTitle    string `json:"seerr_stats_unwatched_title"`
 	SeerrStatsUnwatchedSubtitle string `json:"seerr_stats_unwatched_subtitle"`
+	SeerrStatsRealityTitle      string `json:"seerr_stats_reality_title"`
+	SeerrStatsRealitySubtitle   string `json:"seerr_stats_reality_subtitle"`
 	SeerrStatsHabitTitle        string `json:"seerr_stats_habit_title"`
 	SeerrStatsHabitSubtitle     string `json:"seerr_stats_habit_subtitle"`
 	SeerrStatsStatusTitle       string `json:"seerr_stats_status_title"`

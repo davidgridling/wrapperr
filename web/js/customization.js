@@ -12,6 +12,8 @@ var seerrTextFields = [
     {key: "seerr_stats_speed_slowest", label: "Slowest text", placeholders: "{title} {time}"},
     {key: "seerr_stats_unwatched_title", label: "Unwatched title", placeholders: ""},
     {key: "seerr_stats_unwatched_subtitle", label: "Unwatched text", placeholders: "{unwatched} {title} {days}"},
+    {key: "seerr_stats_reality_title", label: "Request vs reality title", placeholders: ""},
+    {key: "seerr_stats_reality_subtitle", label: "Request vs reality text", placeholders: "{percent}"},
     {key: "seerr_stats_habit_title", label: "Request habit title", placeholders: ""},
     {key: "seerr_stats_habit_subtitle", label: "Request habit text", placeholders: "{weekday} {hour}"},
     {key: "seerr_stats_status_title", label: "Declined and pending title", placeholders: ""},
@@ -27,6 +29,7 @@ var seerrCards = [
     {key: "seerr_stats_show_others", label: "Others watched your requests"},
     {key: "seerr_stats_show_speed", label: "Request to first play"},
     {key: "seerr_stats_show_unwatched", label: "Request graveyard"},
+    {key: "seerr_stats_show_reality", label: "Request vs reality"},
     {key: "seerr_stats_show_habit", label: "Request habits"},
     {key: "seerr_stats_show_status", label: "Declined and pending"},
     {key: "seerr_stats_show_binger", label: "Season binger"}

@@ -1598,6 +1598,18 @@ function seerrUnwatchedCard(seerr) {
     "</div>";
 }
 
+// Share of the approved requests that someone played afterwards.
+function seerrRealityCard(seerr) {
+    if(functions.seerr_stats_show_reality === false || seerr.approved < 1) {
+        return "";
+    }
+    var played = Math.max(seerr.approved - seerr.unwatched, 0);
+    return "<div class='status fact-panel'>" +
+        "<h3>" + ReplaceStandardStrings(functions.seerr_stats_reality_title) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_reality_subtitle, { percent: Math.round(played / seerr.approved * 100) + "%" }) + "</p>" +
+    "</div>";
+}
+
 function seerrHabitCard(seerr) {
     if(functions.seerr_stats_show_habit === false || seerr.busiest_hour < 0 || seerr.busiest_weekday < 0) {
         return "";
@@ -1638,7 +1650,7 @@ function seerrBingerCard(seerr) {
 
 function loadSeerr() {
     var seerr = results.seerr;
-    var cards = [seerrOverviewCard(seerr), seerrOthersCard(seerr), seerrSpeedCard(seerr), seerrUnwatchedCard(seerr), seerrHabitCard(seerr), seerrStatusCard(seerr), seerrBingerCard(seerr)].filter(function(card) {
+    var cards = [seerrOverviewCard(seerr), seerrOthersCard(seerr), seerrSpeedCard(seerr), seerrUnwatchedCard(seerr), seerrRealityCard(seerr), seerrHabitCard(seerr), seerrStatusCard(seerr), seerrBingerCard(seerr)].filter(function(card) {
         return card !== "";
     });
 
