@@ -31,6 +31,13 @@ body.style-colorful {
     --theme-bar: rgba(255, 255, 255, 0.55);
     --theme-bar-peak: #ffe14d;
     --theme-bar-radius: 6px 6px 0 0;
+
+    /* Share card (list of colours, commas as in CSS) */
+    --theme-share-bg: #4a12c9, #9d1fe0, #ff4fb3;
+    --theme-share-stripes: #ff2e63, #ffb238, #ffe14d, #10c4c4, #1673ff;
+    --theme-share-accent: #ffe14d;
+    --theme-share-text: #ffffff;
+    --theme-share-muted: rgba(255, 255, 255, 0.78);
 }
 
 body.style-colorful .status-title,

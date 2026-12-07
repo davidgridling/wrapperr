@@ -5,9 +5,66 @@
 var SHARE_CARD_WIDTH = 1080;
 var SHARE_CARD_HEIGHT = 1350;
 
-// Colours of the wrapped palette (STYLE_GUIDE.md §2.1), flat and in the same
-// order as the sections of the page.
-var SHARE_CARD_STRIPES = ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B', '#577590'];
+// The look of the classic card: the flat palette of STYLE_GUIDE.md §2.1, with
+// a stripe in the colours of the page's sections. A theme changes any of it
+// with the --theme-share-* variables (see shareCardStyle).
+var SHARE_CARD_DEFAULTS = {
+    background: ['#414141'],
+    stripes: ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B', '#577590'],
+    accent: '#F9C74F',
+    text: '#f1f1f1',
+    muted: '#d3d3d3',
+    font: 'Roboto, sans-serif'
+};
+
+// Splits "a, rgba(1, 2, 3, 0.5), b" at the commas outside parentheses.
+function shareCardList(value) {
+    var items = [];
+    var depth = 0;
+    var current = '';
+    for(var i = 0; i < value.length; i++) {
+        var character = value[i];
+        if(character === '(') { depth++; }
+        if(character === ')') { depth--; }
+        if(character === ',' && depth === 0) {
+            items.push(current.trim());
+            current = '';
+        } else {
+            current += character;
+        }
+    }
+    items.push(current.trim());
+    return items.filter(function(item) { return item !== ''; });
+}
+
+// The look of the card: the --theme-share-* variables of the active theme
+// (themes/README.md), and the defaults above for what it does not set.
+//   --theme-share-bg       one colour, or several for a diagonal gradient
+//   --theme-share-stripes  the colours of the band on top; "none" for no band
+//   --theme-share-accent, --theme-share-text, --theme-share-muted
+//   --theme-share-font     falls back to --theme-font
+function shareCardStyle() {
+    var computed = window.getComputedStyle(document.body);
+    var read = function(name) { return computed.getPropertyValue(name).trim(); };
+
+    var style = {};
+    Object.keys(SHARE_CARD_DEFAULTS).forEach(function(key) { style[key] = SHARE_CARD_DEFAULTS[key]; });
+
+    var background = shareCardList(read('--theme-share-bg'));
+    if(background.length > 0) { style.background = background; }
+    var stripes = read('--theme-share-stripes');
+    if(stripes === 'none') {
+        style.stripes = [];
+    } else if(stripes !== '') {
+        style.stripes = shareCardList(stripes);
+    }
+    style.accent = read('--theme-share-accent') || style.accent;
+    style.text = read('--theme-share-text') || style.text;
+    style.muted = read('--theme-share-muted') || style.muted;
+    style.font = read('--theme-share-font') || read('--theme-font') || style.font;
+
+    return style;
+}
 
 // Returns the lines of the card as {label, value}, leaving out what the page
 // does not show.
@@ -60,26 +117,34 @@ function shareCardFit(context, text, maxWidth) {
     return text.trimEnd() + '...';
 }
 
-function drawShareCard(rows) {
+function drawShareCard(rows, style) {
     var canvas = document.createElement('canvas');
     canvas.width = SHARE_CARD_WIDTH;
     canvas.height = SHARE_CARD_HEIGHT;
     var context = canvas.getContext('2d');
     var margin = 90;
     var textWidth = SHARE_CARD_WIDTH - margin * 2;
-    var font = "Roboto, sans-serif";
+    var font = style.font;
 
-    context.fillStyle = '#414141';
+    if(style.background.length > 1) {
+        var gradient = context.createLinearGradient(0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
+        style.background.forEach(function(colour, index) {
+            gradient.addColorStop(index / (style.background.length - 1), colour);
+        });
+        context.fillStyle = gradient;
+    } else {
+        context.fillStyle = style.background[0];
+    }
     context.fillRect(0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
 
-    var stripe = SHARE_CARD_WIDTH / SHARE_CARD_STRIPES.length;
-    SHARE_CARD_STRIPES.forEach(function(colour, index) {
+    var stripe = SHARE_CARD_WIDTH / Math.max(style.stripes.length, 1);
+    style.stripes.forEach(function(colour, index) {
         context.fillStyle = colour;
         context.fillRect(Math.floor(index * stripe), 0, Math.ceil(stripe), 40);
     });
 
     context.textBaseline = 'alphabetic';
-    context.fillStyle = '#f1f1f1';
+    context.fillStyle = style.text;
     context.font = '700 84px ' + font;
     var title = pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name);
     context.fillText(shareCardFit(context, title, textWidth), margin, 200);
@@ -90,14 +155,14 @@ function drawShareCard(rows) {
     var step = Math.min(170, (bottom - top) / Math.max(rows.length, 1));
     rows.forEach(function(row, index) {
         var y = top + index * step;
-        context.fillStyle = '#F9C74F';
+        context.fillStyle = style.accent;
         context.fillRect(margin, y, 10, step - 40);
 
-        context.fillStyle = '#d3d3d3';
+        context.fillStyle = style.muted;
         context.font = '400 34px ' + font;
         context.fillText(shareCardFit(context, row.label, textWidth - 40), margin + 40, y + 34);
 
-        context.fillStyle = '#f1f1f1';
+        context.fillStyle = style.text;
         // A long value gets a smaller font first, and "..." only when even
         // the smallest does not fit.
         var size = 62;
@@ -109,7 +174,7 @@ function drawShareCard(rows) {
         context.fillText(shareCardFit(context, row.value, textWidth - 40), margin + 40, y + 34 + 70);
     });
 
-    context.fillStyle = '#d3d3d3';
+    context.fillStyle = style.muted;
     context.font = '400 32px ' + font;
     context.fillText(window.location.host, margin, SHARE_CARD_HEIGHT - 70);
 
@@ -130,9 +195,10 @@ function saveShareCard() {
     };
 
     // The font may not be loaded yet if the card is made right away.
-    var fonts = document.fonts ? Promise.all([document.fonts.load('700 62px Roboto'), document.fonts.load('400 34px Roboto')]) : Promise.resolve();
+    var style = shareCardStyle();
+    var fonts = document.fonts ? Promise.all([document.fonts.load('700 62px ' + style.font), document.fonts.load('400 34px ' + style.font)]) : Promise.resolve();
     fonts.catch(function() {}).then(function() {
-        var canvas = drawShareCard(shareCardRows());
+        var canvas = drawShareCard(shareCardRows(), style);
         canvas.toBlob(function(blob) {
             if(!blob) {
                 fail('no image');

@@ -46,7 +46,7 @@ lists them (`modules/themes.go`), sends the chosen one in the version reply
 | Theme | What it is |
 |---|---|
 | `classic` (built in, default) | Everything in this guide: `wrapped.css` alone. |
-| `winter` | Classic plus falling snow and a snowy photo behind the front page (§5.14). Replaces the old "Winter theme" checkbox. |
+| `winter` | Classic plus falling snow and a snowy photo behind the front page (§5.14), and a night-blue share card. Replaces the old "Winter theme" checkbox. |
 | `colorful` | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. |
 
 - **Classic is the reference.** The rest of this guide describes it. Layout,
@@ -506,9 +506,10 @@ come from the data. It has no legend: the sentence above it names the peak.
 The "Save share card" button on the last section draws a 1080x1350 PNG of the
 user's highlights on a canvas in the browser (`web/js/shareCard.js`), then opens
 the share sheet on touch devices that can share files, or downloads it. The card is
-a picture, so it does not follow the active theme: it uses the flat palette of
-§2 (charcoal ground, the section colours as a stripe, yellow marks, white
-text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6). A
+a picture, so a theme styles it with `--theme-share-*` variables
+(`themes/README.md`) that the script reads from the page. Without them it is the
+classic card: the flat palette of §2 (charcoal ground, the section colours as a
+stripe, yellow marks, white text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6). A
 line is left out when the page does not show that statistic.
 
 ---

@@ -1,0 +1,10 @@
+/* Winter: only the share card. The pages keep the classic colours; the snow
+   and the photo come from theme.json. */
+
+body.style-winter {
+    --theme-share-bg: #16283a, #2b4a66;
+    --theme-share-stripes: #ffffff, #d7ecfa, #9fd0ee, #71d2fc;
+    --theme-share-accent: #71d2fc;
+    --theme-share-text: #ffffff;
+    --theme-share-muted: #c5d9e8;
+}

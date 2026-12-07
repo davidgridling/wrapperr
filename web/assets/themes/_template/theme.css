@@ -44,6 +44,15 @@ body.style-my-theme {
     /* --theme-bar: #577590; */
     /* --theme-bar-peak: #71d2fc; */
     /* --theme-bar-radius: 6px 6px 0 0; */
+
+    /* The share card, a picture drawn in the browser. Lists of colours use
+       commas as in CSS. Anything left out keeps the classic card. */
+    /* --theme-share-bg: #4a12c9, #9d1fe0, #ff4fb3;   one colour, or several for a diagonal gradient */
+    /* --theme-share-stripes: #ff2e63, #ffb238, #ffe14d;   band along the top, or "none" */
+    /* --theme-share-accent: #ffe14d;            the marks beside each line */
+    /* --theme-share-text: #ffffff; */
+    /* --theme-share-muted: rgba(255, 255, 255, 0.78);   labels and the address at the bottom */
+    /* --theme-share-font: 'Outfit', sans-serif;   defaults to --theme-font */
 }
 
 /* Anything the variables can't do goes here, every selector under
