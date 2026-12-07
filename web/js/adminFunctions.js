@@ -236,6 +236,20 @@ function get_wrapper_version() {
     return;
 }
 
+// The login and first-time forms live on the /admin page only. Any other admin
+// page that finds no session sends the browser there instead of staying blank.
+function adminGoToLogin() {
+    window.location.replace((root || "") + "/admin");
+}
+
+function showAdminLogin(basic_auth) {
+    if(typeof login_menu === 'function') {
+        login_menu(basic_auth);
+    } else {
+        adminGoToLogin();
+    }
+}
+
 // Get admin configuration state
 function get_admin_state(basic_auth) {
     var xhttp = new XMLHttpRequest();
@@ -253,7 +267,11 @@ function get_admin_state(basic_auth) {
                 console.log(result.error);
             } else if(!result.data) {
                 first_time = true;
-                set_password_form();
+                if(typeof set_password_form === 'function') {
+                    set_password_form();
+                } else {
+                    adminGoToLogin();
+                }
             } else {
                 // Remember whether the admin account requires an MFA code so the
                 // login form can show the code field.
@@ -264,7 +282,7 @@ function get_admin_state(basic_auth) {
                 if(result.session) {
                     validate_cookie_admin(basic_auth);
                 } else {
-                    login_menu(basic_auth);
+                    showAdminLogin(basic_auth);
                 }
             }
 
@@ -286,13 +304,13 @@ function validate_cookie_admin(basic_auth) {
                 var result= JSON.parse(this.responseText);
             } catch(error) {
                 console.log('Failed to parse API response. Response: ' + this.responseText)
-                login_menu(basic_auth);
+                showAdminLogin(basic_auth);
                 return;
             }
 
             if(result.error) {
                 // No session, or an expired one.
-                login_menu(basic_auth);
+                showAdminLogin(basic_auth);
             } else {
                 get_config();
             }
