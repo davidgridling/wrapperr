@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<style>
+.reel { transform-origin: 50px 50px; animation: spin 1.4s cubic-bezier(.6,.1,.4,.9) infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
+</style>
+<g class="reel" stroke="#181818" stroke-width="4" stroke-linejoin="round">
+<circle cx="50" cy="50" r="40" fill="#F9C74F"/>
+<circle cx="50" cy="24" r="8" fill="#fff"/><circle cx="75" cy="42" r="8" fill="#fff"/><circle cx="65" cy="71" r="8" fill="#fff"/><circle cx="35" cy="71" r="8" fill="#fff"/><circle cx="25" cy="42" r="8" fill="#fff"/>
+<circle cx="50" cy="50" r="6" fill="#181818"/>
+</g>
+</svg>

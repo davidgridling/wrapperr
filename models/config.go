@@ -24,6 +24,7 @@ type WrapperrConfig struct {
 	WinterTheme        bool              `json:"winter_theme"`
 	WrappedStyle       string            `json:"wrapped_style"`
 	DisableAdminPage   bool              `json:"disable_admin_page"`
+	ComingSoon         bool              `json:"coming_soon"`
 	TrustedProxies     string            `json:"trusted_proxies"`
 }
 
@@ -43,6 +44,7 @@ type SetWrapperrConfig struct {
 		BasicAuth          bool   `json:"basic_auth"`
 		WrapperrRoot       string `json:"wrapperr_root"`
 		CreateShareLinks   bool   `json:"create_share_links"`
+		ComingSoon         bool   `json:"coming_soon"`
 		Timezone           string `json:"timezone"`
 		ApplicationName    string `json:"application_name"`
 		ApplicationURL     string `json:"application_url"`

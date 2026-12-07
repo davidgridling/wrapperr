@@ -96,6 +96,7 @@ var pageTextFields = [
     {key: "wrapperr_share_link_copy_failed", label: "Message when copying fails"},
     {key: "wrapperr_search_empty", label: "Error: empty search"},
     {key: "wrapperr_not_configured", label: "Error: Wrapperr not set up"},
+    {key: "wrapperr_coming_soon", label: "Coming soon message (shown while 'Not ready yet' mode is on)"},
     {key: "wrapperr_popup_blocked", label: "Error: Plex pop-up blocked"},
     {key: "wrapperr_plex_error", label: "Error: Plex sign-in failed"},
     {key: "wrapperr_api_error", label: "Error: unreadable server reply"},

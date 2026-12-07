@@ -218,6 +218,14 @@ func ApiWrapperGetStatistics(context *gin.Context) {
 		return
 	}
 
+	// "Coming soon" mode: the wrapped page is not open to visitors yet.
+	// Admins preview it from the users page, which does not call this route.
+	if config.ComingSoon {
+		context.JSON(http.StatusServiceUnavailable, gin.H{"error": config.WrapperrCustomize.PageText()["wrapperr_coming_soon"]})
+		context.Abort()
+		return
+	}
+
 	adminConfig, err := files.GetAdminConfig()
 	if err != nil {
 		log.Println("Failed to load Wrapperr admin configuration. Error: " + err.Error())

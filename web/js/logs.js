@@ -16,7 +16,7 @@ function loadAdminPage() {
             </div>
 
             <div id="cache">
-                <div id="log_results" class="table-scroll">
+                <div id="log_results" class="table-scroll log-scroll">
                     <table class='data-table log-table'>
                         <tbody id="log_results_body">
                             <tr>

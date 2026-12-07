@@ -50,7 +50,7 @@ document.onreadystatechange = function() {
                         // Load the wrapped page directly
                         document.getElementById('loading').style.display = "none";
                         document.getElementById('intro_text').innerHTML = '';
-                        document.getElementById('stats').innerHTML = '<img id="loading_icon" class="spinner spinner-block" src="./assets/loading.gif" alt="Loading...">';
+                        document.getElementById('stats').innerHTML = '<img id="loading_icon" class="spinner spinner-block" src="./assets/loading.svg" alt="Loading...">';
                         // Get functions first, then load the page
                         get_wrapper_version_for_admin(parsedData);
                         return;
@@ -68,7 +68,7 @@ document.onreadystatechange = function() {
                 document.getElementById('loading').style.display = "none";
                 link_mode = true;
                 document.getElementById('intro_text').innerHTML = '';
-                document.getElementById('stats').innerHTML = '<img id="loading_icon" class="spinner spinner-block" src="./assets/loading.gif" alt="Loading...">';
+                document.getElementById('stats').innerHTML = '<img id="loading_icon" class="spinner spinner-block" src="./assets/loading.svg" alt="Loading...">';
             }
 
             // Contact the Wrapperr API to get configuration details

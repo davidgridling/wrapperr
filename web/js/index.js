@@ -333,6 +333,22 @@ function apply_version_result_settings(result, options) {
 }
 
 // Contact the Wrapperr API and get configuration details. Start processes based on the result
+// The front page while the admin has "coming soon" mode on: the intro text
+// is replaced by the message and the sign-in/search is left out.
+function show_coming_soon() {
+    var intro = document.getElementById('intro_text');
+    intro.textContent = '';
+    var message = document.createElement('p');
+    message.textContent = pageText('wrapperr_coming_soon');
+    intro.appendChild(message);
+
+    var search = document.querySelector('#stats .search');
+    if(search) {
+        search.hidden = true;
+    }
+    document.getElementById('loading_icon').style.display = 'none';
+}
+
 function get_wrapper_version(link_mode, hash) {
     var xhttp = new XMLHttpRequest();
     xhttp.onreadystatechange = function() {
@@ -356,9 +372,6 @@ function get_wrapper_version(link_mode, hash) {
 
             // If there was no error in the API request and link mode is not enabled
             if(!link_mode) {
-                // Set the current version in the footer
-                document.getElementById('github_link').textContent = 'GitHub (' + result.wrapperr_version + ')';
-
                 // Set the client key in the JS variable
                 client_key = result.client_key;
 
@@ -377,6 +390,15 @@ function get_wrapper_version(link_mode, hash) {
 
                 // Set the 'configured' option in the JS variable
                 wrapperr_configured = result.wrapperr_configured;
+
+                // Coming soon mode: no sign-in or search, only the message.
+                if(result.coming_soon) {
+                    show_coming_soon();
+                    setTimeout(function(){
+                        document.getElementById('loading').style.display = "none";
+                    },1000);
+                    return;
+                }
         
                 // Change search function to use Plex search instead
                 if(!result.plex_auth) {

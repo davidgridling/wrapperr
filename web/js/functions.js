@@ -272,6 +272,7 @@ var pageTextDefaults = {
     "wrapperr_sign_out": "Sign out",
     "wrapperr_search_empty": "Enter your Plex username or email.",
     "wrapperr_not_configured": "Wrapperr is not set up yet. Ask the server admin to finish the setup.",
+    "wrapperr_coming_soon": "Your Wrapped is still cooking. Check back soon!",
     "wrapperr_popup_blocked": "The Plex sign-in window did not open. Allow pop-ups for this site and try again.",
     "wrapperr_plex_error": "Plex sign-in could not start. Try again in a moment.",
     "wrapperr_api_error": "The server's reply could not be read. Try again in a moment.",

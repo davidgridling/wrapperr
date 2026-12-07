@@ -340,30 +340,6 @@ input[type="checkbox" i] {
     margin-top: 0.5em;
 }
 
-.footer {
-  position: relative;
-  bottom: 0;
-  width: 100%;
-  height: 2em;
-  color: var(--white);
-  text-align: center;
-  margin: 0 0 2em 0;
-}
-
-.footer-elements {
-  width: fit-content;
-  height: fit-content;
-  margin: auto;
-  color: var(--white);
-  text-align: center;
-  background-color: rgba(var(--charcoal-accent-red), var(--charcoal-accent-green), var(--charcoal-accent-blue), 0.75);
-  padding: 0.5em;
-  color: var(--white);
-  border: var(--yellow) 0.12em solid;
-  border-radius: 0.5em;
-}
-
-
 .btn_logo {
   width: 1em;
   height: 1em;
@@ -618,14 +594,6 @@ hr {
 
 #results_error_loading_screen {
     color: var(--white);
-}
-
-/* Footer links (§5.12). */
-.footer-link {
-    color: var(--white);
-    font-weight: normal;
-    font-size: 0.75em;
-    text-decoration: none;
 }
 
 /* --- Front page ----------------------------------------------------------- */

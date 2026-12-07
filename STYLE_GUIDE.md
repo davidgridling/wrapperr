@@ -47,7 +47,9 @@ lists them (`modules/themes.go`), sends the chosen one in the version reply
 |---|---|
 | `classic` (built in, default) | Everything in this guide: `wrapped.css` alone. |
 | `winter` | Classic plus falling snow and a snowy photo behind the front page (§5.14), and a night-blue share card. Replaces the old "Winter theme" checkbox. |
-| `colorful` | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. |
+| `colorful` | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. Sections are full-height slides with mandatory scroll-snap (one scroll jumps one section) and tight spacing; the stock illustrations are swapped for movie-night stickers (`themes/colorful/img/`, matched by file name with `content: url()`). |
+| `pulse` | Flat neon colour block per section, huge left-aligned Inter type, dark sticker cards with a hard shadow, giant rank numbers in lists, pill buttons. Layout is re-flowed with CSS only (full-height sections, card grid). |
+| `cinephile` | Movie night: curtain-colour gradients, gold double-line frames, Bebas Neue marquee headings, film strips down both sides (desktop) and small movie doodles (popcorn, tickets, 3D glasses) at the edges of each section, drawn with `::before`/`::after` so no markup changes. Same slide scrolling and sticker pictures as `colorful`, in a gold/crimson palette. |
 
 - **Classic is the reference.** The rest of this guide describes it. Layout,
   markup, copy and behaviour are the same in every theme. A theme only changes
@@ -212,7 +214,6 @@ Icons are black SVGs. On the dark scheme the ones outside a yellow button get
 | `.status-title` | 1.25em (of panel) | normal | Title inside a top-list panel. |
 | Button label (`.btn-label`) | 1em | normal | `--black`. |
 | `.warning` | 0.75em | normal | Small notes. |
-| Footer links | 0.75em | normal | |
 
 ### Admin scale (`admin.css`)
 
@@ -519,18 +520,16 @@ lists don't. Rows expand on hover to show clipped text.
 
 ### 5.11 Loading
 
-- The `loading.gif` spinner (`.spinner`) sits on a 4em white square with
+- The `loading.svg` spinner (a spinning film reel) (`.spinner`) sits on a 4em white square with
   1.5em radius and 1em padding, centred.
 - The wrapped page opens behind a full-screen `--charcoal` `#loading`
   overlay that fades out (2s) when the stats are ready.
 
 ### 5.12 Footer
 
-On every page, under the main panel, a small centred box: panel fill,
-0.12em yellow border, 0.5em radius, white 0.75em links without underline
-(`.footer-link`):
-`Wrapperr | Admin | GitHub (<version>)`. The wrapped page hides it while
-the stats are shown.
+The public pages (front page, wrapped page) have no footer. The admin pages
+show a quiet centred line under the content (`.footer-link` in `admin.css`):
+`Wrapperr | Admin | GitHub (<version>)`.
 
 ### 5.13 Share link
 

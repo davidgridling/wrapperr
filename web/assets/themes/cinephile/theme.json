@@ -1,0 +1,9 @@
+{
+    "name": "Cinephile",
+    "description": "Movie night: velvet curtain colours, gold frames, marquee type, film strips down the sides and little popcorn, tickets and 3D glasses scattered about.",
+    "stylesheets": [
+        "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;800&display=swap",
+        "theme.css"
+    ],
+    "backdrop": true
+}

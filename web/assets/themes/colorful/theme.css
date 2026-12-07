@@ -48,3 +48,59 @@ body.style-colorful .stats-list .item .number {
 body.style-colorful .status b {
     font-weight: 800;
 }
+
+/* --- Slides: each section fills the screen and the scroll settles on it ------
+   "mandatory" with scroll-snap-stop: always, so one scroll jumps one section; sections taller than the screen (long lists) still scroll
+   freely inside. The sections sit close together; the backdrop does the separating. */
+
+html:has(body.style-colorful) {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+body.style-colorful .section,
+body.style-colorful .section-bookend {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 4em 0 7em;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start end;
+    scroll-snap-stop: always;
+}
+
+@media (max-width: 768px) {
+    body.style-colorful .section,
+    body.style-colorful .section-bookend {
+        padding: 3em 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(body.style-colorful) {
+        scroll-behavior: auto;
+    }
+}
+
+/* --- Pictures: movie-night stickers in place of the stock illustrations ------- */
+
+body.style-colorful img[src$="finished-illustration.svg"] { content: url("img/clapper.svg"); }
+body.style-colorful img[src$="gift.svg"] { content: url("img/popcorn.svg"); }
+body.style-colorful img[src$="bored.svg"] { content: url("img/reel.svg"); }
+body.style-colorful img[src$="old-man.svg"] { content: url("img/camera.svg"); }
+body.style-colorful img[src$="champion.svg"] { content: url("img/trophy.svg"); }
+body.style-colorful img[src$="awards.svg"] { content: url("img/statuette.svg"); }
+body.style-colorful img[src$="quest.svg"] { content: url("img/ticket.svg"); }
+body.style-colorful img[src$="social-event.svg"] { content: url("img/friends.svg"); }
+body.style-colorful img[src$="watching-tv.svg"] { content: url("img/tv.svg"); }
+body.style-colorful img[src$="music.svg"] { content: url("img/headphones.svg"); }
+body.style-colorful img[src$="home.svg"] { content: url("img/couch.svg"); }
+body.style-colorful img[src$="new-years.svg"] { content: url("img/burst.svg"); }
+
+body.style-colorful img[src$="finished-illustration.svg"],
+body.style-colorful img[src$="new-years.svg"] {
+    max-width: 22em;
+    margin: 0 auto;
+}

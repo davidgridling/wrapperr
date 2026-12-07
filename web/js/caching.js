@@ -83,7 +83,7 @@ function cache_initiate() {
         <form id='stats_form' class='form' action="" method="post">
 
             <div class='form-group newline'>
-                <img id="loading_icon" class="spinner" src="${root}/assets/loading.gif" alt="Caching...">
+                <img id="loading_icon" class="spinner" src="${root}/assets/loading.svg" alt="Caching...">
             </div>
 
             <h3>Caching log:</h3>

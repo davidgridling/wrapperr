@@ -133,6 +133,7 @@ type WrapperrCustomize struct {
 	WrapperrSignOut                string `json:"wrapperr_sign_out"`
 	WrapperrSearchEmpty            string `json:"wrapperr_search_empty"`
 	WrapperrNotConfigured          string `json:"wrapperr_not_configured"`
+	WrapperrComingSoon             string `json:"wrapperr_coming_soon"`
 	WrapperrPopupBlocked           string `json:"wrapperr_popup_blocked"`
 	WrapperrPlexError              string `json:"wrapperr_plex_error"`
 	WrapperrApiError               string `json:"wrapperr_api_error"`
@@ -169,6 +170,7 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_sign_out":                  &c.WrapperrSignOut,
 		"wrapperr_search_empty":              &c.WrapperrSearchEmpty,
 		"wrapperr_not_configured":            &c.WrapperrNotConfigured,
+		"wrapperr_coming_soon":               &c.WrapperrComingSoon,
 		"wrapperr_popup_blocked":             &c.WrapperrPopupBlocked,
 		"wrapperr_plex_error":                &c.WrapperrPlexError,
 		"wrapperr_api_error":                 &c.WrapperrApiError,
@@ -254,6 +256,7 @@ type WrapperrVersion struct {
 	BasicAuth                    bool              `json:"basic_auth"`
 	PlexPublicURL                string            `json:"plex_public_url,omitempty"`
 	UserSession                  bool              `json:"user_session"`
+	ComingSoon                   bool              `json:"coming_soon"`
 	Message                      string            `json:"message"`
 	Error                        bool              `json:"error"`
 }
