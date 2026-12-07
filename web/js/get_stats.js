@@ -1360,6 +1360,56 @@ function activityStreakCard(activity, spansYears) {
     return html;
 }
 
+// Longest sitting, first and last play, most rewatched. Each returns an empty
+// string when there is nothing to show (replies from before these existed, or
+// too few plays), and the page leaves the card out.
+function activitySittingCard(activity, spansYears) {
+    var sitting = activity.longest_sitting;
+    if(!sitting || sitting.plays < 2) {
+        return "";
+    }
+    var dateOptions = spansYears ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' };
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_sitting_title, { sitting_duration: seconds_to_time(sitting.duration, false) }) + "</h3>";
+        html += "<p>" + activityText(functions.get_user_activity_stats_sitting_subtitle, { sitting_plays: sitting.plays, sitting_date: activityDate(sitting.date, dateOptions) }) + "</p>";
+    html += "</div>";
+
+    return html;
+}
+
+function activityFirstLastCard(activity, spansYears) {
+    if(!activity.first_play || !activity.first_play.title) {
+        return "";
+    }
+    var dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_first_last_title, { first_title: activity.first_play.title }) + "</h3>";
+        html += "<p>" + activityText(functions.get_user_activity_stats_first_last_subtitle, {
+            first_date: activityDate(activity.first_play.date, dateOptions),
+            last_title: activity.last_play.title,
+            last_date: activityDate(activity.last_play.date, dateOptions)
+        }) + "</p>";
+    html += "</div>";
+
+    return html;
+}
+
+function activityRewatchedCard(activity) {
+    var rewatched = activity.most_rewatched;
+    if(!rewatched || rewatched.plays < 2) {
+        return "";
+    }
+
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + activityText(functions.get_user_activity_stats_rewatched_title, { rewatched_title: rewatched.title }) + "</h3>";
+        html += "<p>" + activityText(functions.get_user_activity_stats_rewatched_subtitle, { rewatched_plays: rewatched.plays }) + "</p>";
+    html += "</div>";
+
+    return html;
+}
+
 function activityMonthsCard(activity, spansYears) {
     // With more than a year of months, label every third one and add the year.
     var labelOptions = spansYears ? { month: 'short', year: '2-digit' } : { month: 'short' };
@@ -1405,6 +1455,11 @@ function loadActivity() {
             text += "<div class='boks2'>" + activityBusiestDayCard(activity, spansYears) + "</div>";
             text += "<div class='boks2'>" + activityWeekdayCard(activity) + "</div>";
             text += "<div class='boks2'>" + activityStreakCard(activity, spansYears) + "</div>";
+            [activitySittingCard(activity, spansYears), activityRewatchedCard(activity), activityFirstLastCard(activity, spansYears)].forEach(function(card) {
+                if(card !== "") {
+                    text += "<div class='boks2'>" + card + "</div>";
+                }
+            });
             text += "<div class='boks2'>" + activityMonthsCard(activity, spansYears) + "</div>";
         text += "</div>";
 
@@ -1565,6 +1620,11 @@ function load_outro() {
         text += "<div class='boks3'>";
 
             text += "<div class='boks2 section-actions'>";
+
+            text += "<div class='form-group' id='share_card_div'>";
+                text += buttonHtml({label: pageText("wrapperr_share_card"), icon: "share.svg", id: "share_card_button", action: "save_share_card"});
+                text += "<div class='form-message' id='share_card_button_message'></div>";
+            text += "</div>";
 
             if(!link_mode && functions.create_share_links) {
 
@@ -1756,6 +1816,7 @@ document.addEventListener('error', function(event) {
 registerActions({
     sort_top_list: function(button) { sort_top_list(button); },
     create_wrapped_link: function() { create_wrapped_link(); },
+    save_share_card: function() { saveShareCard(); },
     delete_new_link_user: function() { delete_new_link_user(); }
 });
 

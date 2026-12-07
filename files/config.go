@@ -995,7 +995,7 @@ func VerifyNonEmptyCustomValues(config models.WrapperrConfig, config_default mod
 		config.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle = config_default.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle
 	}
 
-	fillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &config_default.WrapperrCustomize.WrapperrCustomizeActivity)
+	FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &config_default.WrapperrCustomize.WrapperrCustomizeActivity)
 
 	if config.WrapperrCustomize.GetYearStatsTitle == "" {
 		config.WrapperrCustomize.GetYearStatsTitle = config_default.WrapperrCustomize.GetYearStatsTitle
@@ -1132,9 +1132,9 @@ func GetTimezones() (timezones models.Timezones, err error) {
 	return
 }
 
-// fillActivityDefaults replaces every empty text of the activity section with
+// FillActivityDefaults replaces every empty text of the activity section with
 // its default.
-func fillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) {
+func FillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) {
 	texts := []struct{ value, fallback *string }{
 		{&activity.GetUserActivityStatsTitle, &defaults.GetUserActivityStatsTitle},
 		{&activity.GetUserActivityStatsSubtitle, &defaults.GetUserActivityStatsSubtitle},
@@ -1159,6 +1159,12 @@ func fillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) 
 		{&activity.GetUserActivityStatsStreakTitleOne, &defaults.GetUserActivityStatsStreakTitleOne},
 		{&activity.GetUserActivityStatsStreakSubtitleOne, &defaults.GetUserActivityStatsStreakSubtitleOne},
 		{&activity.GetUserActivityStatsMonthsTitle, &defaults.GetUserActivityStatsMonthsTitle},
+		{&activity.GetUserActivityStatsSittingTitle, &defaults.GetUserActivityStatsSittingTitle},
+		{&activity.GetUserActivityStatsSittingSubtitle, &defaults.GetUserActivityStatsSittingSubtitle},
+		{&activity.GetUserActivityStatsFirstLastTitle, &defaults.GetUserActivityStatsFirstLastTitle},
+		{&activity.GetUserActivityStatsFirstLastSubtitle, &defaults.GetUserActivityStatsFirstLastSubtitle},
+		{&activity.GetUserActivityStatsRewatchedTitle, &defaults.GetUserActivityStatsRewatchedTitle},
+		{&activity.GetUserActivityStatsRewatchedSubtitle, &defaults.GetUserActivityStatsRewatchedSubtitle},
 	}
 
 	for _, text := range texts {

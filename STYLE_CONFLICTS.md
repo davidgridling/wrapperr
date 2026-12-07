@@ -255,7 +255,7 @@ never ran.
 `wrapperr_api_error` text; the caching page says "The server's reply could
 not be read. Try again, or cache fewer days at a time."
 
-### C23. Habits section texts have no fields on the customization page (§6)
+### C23. Habits section texts have no fields on the customization page (§6) - Solved
 The habits section (`get_user_activity_stats_*`) reads its wording from
 `wrapperr_customize` like the rest of the wrapped page, but the customization
 page only has the on/off checkbox for it, not a field for each text. The texts
@@ -264,3 +264,6 @@ when saving (`activity_settings` in `adminGlobals.js`), so a save doesn't lose
 them.
 **Fix:** add a "Habits" group to the customization page with a field for each
 text.
+**Solved:** the habits checkbox has a "Custom text" group with a field for every
+text (`activityTextFields` in `customization.js`). An emptied field gets its
+default back when saving (`files.FillActivityDefaults`).

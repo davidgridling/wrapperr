@@ -67,7 +67,7 @@ func TestFillActivityDefaults(t *testing.T) {
 
 	// Empty texts get the default, a text the admin wrote stays.
 	custom := models.WrapperrCustomizeActivity{GetUserActivityStatsTitle: "My own title"}
-	fillActivityDefaults(&custom, &defaults)
+	FillActivityDefaults(&custom, &defaults)
 	if custom.GetUserActivityStatsTitle != "My own title" {
 		t.Errorf("title = %q, the admin's text must stay", custom.GetUserActivityStatsTitle)
 	}

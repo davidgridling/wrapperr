@@ -283,7 +283,17 @@ var pageTextDefaults = {
     "wrapperr_share_link_delete": "Delete the link",
     "wrapperr_share_link_delete_confirm": "Delete this link? It stops working for everyone you shared it with.",
     "wrapperr_share_link_copied": "Link copied.",
-    "wrapperr_share_link_copy_failed": "Could not copy the link. It is selected: copy it by hand."
+    "wrapperr_share_link_copy_failed": "Could not copy the link. It is selected: copy it by hand.",
+    "wrapperr_share_card": "Save share card",
+    "wrapperr_share_card_failed": "The card could not be made. Try again in a moment.",
+    "wrapperr_share_card_title": "{username}'s wrapped",
+    "wrapperr_share_card_time": "Time watched",
+    "wrapperr_share_card_movie": "Top movie",
+    "wrapperr_share_card_show": "Top show",
+    "wrapperr_share_card_artist": "Top artist",
+    "wrapperr_share_card_habit": "Watching style",
+    "wrapperr_share_card_streak": "Longest streak",
+    "wrapperr_share_card_streak_value": "{days} days"
 };
 var pageTextValues = {};
 

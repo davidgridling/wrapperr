@@ -501,6 +501,16 @@ bar `.habit-bar-peak`, and a label row (`.habit-chart-axis`) under it. Each bar'
 `title` gives the exact value. Bar heights are the one inline style, as they
 come from the data. It has no legend: the sentence above it names the peak.
 
+### 5.16 Share card (wrapped)
+
+The "Save share card" button on the last section draws a 1080x1350 PNG of the
+user's highlights on a canvas in the browser (`web/js/shareCard.js`), then opens
+the share sheet on touch devices that can share files, or downloads it. The card is
+a picture, so it does not follow the active theme: it uses the flat palette of
+§2 (charcoal ground, the section colours as a stripe, yellow marks, white
+text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6). A
+line is left out when the page does not show that statistic.
+
 ---
 
 ## 6. Words

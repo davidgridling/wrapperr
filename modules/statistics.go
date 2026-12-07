@@ -610,7 +610,13 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			// Every play of the user counts for the activity section, for the
 			// kinds of media that have a section of their own.
 			if config.WrapperrCustomize.GetUserActivityStats && wrapperr_data[i].Data[j].UserID == user_id && activityMediaEnabled(config.WrapperrCustomize, wrapperr_data[i].Data[j].MediaType) {
-				activityPlays = append(activityPlays, activityPlay{Date: wrapperr_data[i].Data[j].Date, Duration: wrapperr_data[i].Data[j].Duration})
+				activityPlays = append(activityPlays, activityPlay{
+					Date:      wrapperr_data[i].Data[j].Date,
+					Duration:  wrapperr_data[i].Data[j].Duration,
+					Title:     activityTitle(wrapperr_data[i].Data[j]),
+					MediaType: wrapperr_data[i].Data[j].MediaType,
+					RatingKey: wrapperr_data[i].Data[j].RatingKey,
+				})
 			}
 
 			// If the entry is a movie watched by the current user

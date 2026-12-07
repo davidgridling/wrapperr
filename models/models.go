@@ -145,6 +145,16 @@ type WrapperrCustomize struct {
 	WrapperrShareLinkDeleteConfirm string `json:"wrapperr_share_link_delete_confirm"`
 	WrapperrShareLinkCopied        string `json:"wrapperr_share_link_copied"`
 	WrapperrShareLinkCopyFailed    string `json:"wrapperr_share_link_copy_failed"`
+	WrapperrShareCard              string `json:"wrapperr_share_card"`
+	WrapperrShareCardFailed        string `json:"wrapperr_share_card_failed"`
+	WrapperrShareCardTitle         string `json:"wrapperr_share_card_title"`
+	WrapperrShareCardTime          string `json:"wrapperr_share_card_time"`
+	WrapperrShareCardMovie         string `json:"wrapperr_share_card_movie"`
+	WrapperrShareCardShow          string `json:"wrapperr_share_card_show"`
+	WrapperrShareCardArtist        string `json:"wrapperr_share_card_artist"`
+	WrapperrShareCardHabit         string `json:"wrapperr_share_card_habit"`
+	WrapperrShareCardStreak        string `json:"wrapperr_share_card_streak"`
+	WrapperrShareCardStreakValue   string `json:"wrapperr_share_card_streak_value"`
 
 	WrapperrCustomizeActivity
 }
@@ -170,6 +180,16 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_share_link_delete_confirm": &c.WrapperrShareLinkDeleteConfirm,
 		"wrapperr_share_link_copied":         &c.WrapperrShareLinkCopied,
 		"wrapperr_share_link_copy_failed":    &c.WrapperrShareLinkCopyFailed,
+		"wrapperr_share_card":                &c.WrapperrShareCard,
+		"wrapperr_share_card_failed":         &c.WrapperrShareCardFailed,
+		"wrapperr_share_card_title":          &c.WrapperrShareCardTitle,
+		"wrapperr_share_card_time":           &c.WrapperrShareCardTime,
+		"wrapperr_share_card_movie":          &c.WrapperrShareCardMovie,
+		"wrapperr_share_card_show":           &c.WrapperrShareCardShow,
+		"wrapperr_share_card_artist":         &c.WrapperrShareCardArtist,
+		"wrapperr_share_card_habit":          &c.WrapperrShareCardHabit,
+		"wrapperr_share_card_streak":         &c.WrapperrShareCardStreak,
+		"wrapperr_share_card_streak_value":   &c.WrapperrShareCardStreakValue,
 	}
 }
 
@@ -265,6 +285,12 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsStreakTitleOne               string `json:"get_user_activity_stats_streak_title_one"`
 	GetUserActivityStatsStreakSubtitleOne            string `json:"get_user_activity_stats_streak_subtitle_one"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
+	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
+	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
+	GetUserActivityStatsFirstLastTitle               string `json:"get_user_activity_stats_first_last_title"`
+	GetUserActivityStatsFirstLastSubtitle            string `json:"get_user_activity_stats_first_last_subtitle"`
+	GetUserActivityStatsRewatchedTitle               string `json:"get_user_activity_stats_rewatched_title"`
+	GetUserActivityStatsRewatchedSubtitle            string `json:"get_user_activity_stats_rewatched_subtitle"`
 }
 
 type WrapperrFunctions struct {
@@ -520,6 +546,30 @@ type WrapperrActivityStats struct {
 	// "YYYY-MM".
 	Months       []WrapperrActivityMonth `json:"months"`
 	BusiestMonth string                  `json:"busiest_month"`
+
+	// The longest run of plays with at most half an hour between them, the
+	// first and last play of the period, and the movie or episode played most
+	// often. Empty (zero plays, empty title) when there is nothing to show.
+	LongestSitting WrapperrActivitySitting `json:"longest_sitting"`
+	FirstPlay      WrapperrActivityPlay    `json:"first_play"`
+	LastPlay       WrapperrActivityPlay    `json:"last_play"`
+	MostRewatched  WrapperrActivityRewatch `json:"most_rewatched"`
+}
+
+type WrapperrActivitySitting struct {
+	Date     string `json:"date"`
+	Duration int    `json:"duration"`
+	Plays    int    `json:"plays"`
+}
+
+type WrapperrActivityPlay struct {
+	Title string `json:"title"`
+	Date  string `json:"date"`
+}
+
+type WrapperrActivityRewatch struct {
+	Title string `json:"title"`
+	Plays int    `json:"plays"`
 }
 
 type WrapperrActivityDay struct {

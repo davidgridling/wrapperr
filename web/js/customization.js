@@ -1,3 +1,37 @@
+// Fields of the "Custom text" group of the habits section. Placeholders in
+// {braces} are replaced on the page. An emptied field goes back to its default.
+var activityTextFields = [
+    {key: "get_user_activity_stats_title", label: "Habits title", placeholders: ""},
+    {key: "get_user_activity_stats_subtitle", label: "Habits subtitle", placeholders: "{active_days}"},
+    {key: "get_user_activity_stats_subsubtitle", label: "Habits sub-subtitle", placeholders: ""},
+    {key: "get_user_activity_stats_personality_title", label: "Personality title", placeholders: "{personality}"},
+    {key: "get_user_activity_stats_personality_night_owl", label: "Personality: night owl name", placeholders: ""},
+    {key: "get_user_activity_stats_personality_night_owl_subtitle", label: "Personality: night owl text", placeholders: "{peak_hour}"},
+    {key: "get_user_activity_stats_personality_early_bird", label: "Personality: early bird name", placeholders: ""},
+    {key: "get_user_activity_stats_personality_early_bird_subtitle", label: "Personality: early bird text", placeholders: "{peak_hour}"},
+    {key: "get_user_activity_stats_personality_daytime", label: "Personality: daytime viewer name", placeholders: ""},
+    {key: "get_user_activity_stats_personality_daytime_subtitle", label: "Personality: daytime viewer text", placeholders: "{peak_hour}"},
+    {key: "get_user_activity_stats_personality_prime_time", label: "Personality: prime-time name", placeholders: ""},
+    {key: "get_user_activity_stats_personality_prime_time_subtitle", label: "Personality: prime-time text", placeholders: "{peak_hour}"},
+    {key: "get_user_activity_stats_personality_weekend", label: "Personality: weekend warrior name", placeholders: ""},
+    {key: "get_user_activity_stats_personality_weekend_subtitle", label: "Personality: weekend warrior text", placeholders: "{weekend_share}"},
+    {key: "get_user_activity_stats_busiest_day_title", label: "Busiest day title", placeholders: "{busiest_date}"},
+    {key: "get_user_activity_stats_busiest_day_subtitle", label: "Busiest day text", placeholders: "{busiest_duration}"},
+    {key: "get_user_activity_stats_weekday_title", label: "Favourite weekday title", placeholders: "{weekday}"},
+    {key: "get_user_activity_stats_weekday_subtitle", label: "Favourite weekday text", placeholders: ""},
+    {key: "get_user_activity_stats_streak_title", label: "Streak title", placeholders: "{streak_days}"},
+    {key: "get_user_activity_stats_streak_subtitle", label: "Streak text", placeholders: "{streak_start}, {streak_end}"},
+    {key: "get_user_activity_stats_streak_title_one", label: "Streak title (no streak)", placeholders: ""},
+    {key: "get_user_activity_stats_streak_subtitle_one", label: "Streak text (no streak)", placeholders: ""},
+    {key: "get_user_activity_stats_sitting_title", label: "Longest sitting title", placeholders: "{sitting_duration}"},
+    {key: "get_user_activity_stats_sitting_subtitle", label: "Longest sitting text", placeholders: "{sitting_plays}, {sitting_date}"},
+    {key: "get_user_activity_stats_rewatched_title", label: "Most rewatched title", placeholders: "{rewatched_title}"},
+    {key: "get_user_activity_stats_rewatched_subtitle", label: "Most rewatched text", placeholders: "{rewatched_plays}"},
+    {key: "get_user_activity_stats_first_last_title", label: "First and last play title", placeholders: "{first_title}, {last_title}, {first_date}, {last_date}"},
+    {key: "get_user_activity_stats_first_last_subtitle", label: "First and last play text", placeholders: "{first_title}, {last_title}, {first_date}, {last_date}"},
+    {key: "get_user_activity_stats_months_title", label: "Busiest month title", placeholders: "{busiest_month}"}
+];
+
 // Fields of the "Custom page text" group: wording of the public pages'
 // buttons and messages (pageTextDefaults in functions.js).
 var pageTextFields = [
@@ -18,7 +52,17 @@ var pageTextFields = [
     {key: "wrapperr_not_configured", label: "Error: Wrapperr not set up"},
     {key: "wrapperr_popup_blocked", label: "Error: Plex pop-up blocked"},
     {key: "wrapperr_plex_error", label: "Error: Plex sign-in failed"},
-    {key: "wrapperr_api_error", label: "Error: unreadable server reply"}
+    {key: "wrapperr_api_error", label: "Error: unreadable server reply"},
+    {key: "wrapperr_share_card", label: "'Save share card' button"},
+    {key: "wrapperr_share_card_failed", label: "Error: share card failed"},
+    {key: "wrapperr_share_card_title", label: "Share card heading"},
+    {key: "wrapperr_share_card_time", label: "Share card: time watched"},
+    {key: "wrapperr_share_card_movie", label: "Share card: top movie"},
+    {key: "wrapperr_share_card_show", label: "Share card: top show"},
+    {key: "wrapperr_share_card_artist", label: "Share card: top artist"},
+    {key: "wrapperr_share_card_habit", label: "Share card: watching style"},
+    {key: "wrapperr_share_card_streak", label: "Share card: longest streak"},
+    {key: "wrapperr_share_card_streak_value", label: "Share card: streak length"}
 ];
 
 function loadAdminPage() {
@@ -725,6 +769,23 @@ function loadAdminPage() {
     html += '/><br>';
     html += '</div>';
 
+    html += '<div class="form_hidden" id="get_user_activity_stats_custom">';
+        html += '<div class="form_block">';
+        activityTextFields.forEach(function(field) {
+            var id = 'activity_text_' + field.key;
+            var hint = field.placeholders ? ' Placeholders: ' + field.placeholders + '.' : '';
+            html += '<div class="form-group">';
+            html += '<label for="' + id + '" title="Text of the habits section.' + escapeHtml(hint) + ' Empty means the default.">' + escapeHtml(field.label) + ':<br>';
+            html += '<textarea cols="40" rows="2" class="form-control" id="' + id + '" autocomplete="off">' + escapeHtml(activity_settings[field.key] || '') + '</textarea></label>';
+            html += '</div>';
+        });
+        html += '</div>';
+    html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += buttonHtml({label: "Custom text", icon: "tweak.svg", id: "get_user_activity_stats_custom_button", action: "toggle_hidden_form", data: {target: "get_user_activity_stats_custom"}});
+    html += '</div>';
+
     html += '<div class="form-group newline">';
     html += '<hr>';
     html += '</div>';
@@ -1419,7 +1480,11 @@ function set_wrapperr_customization_call() {
     // Empty fields are sent empty; the server puts the default back.
     Object.assign(wrapperr_customization_form.wrapperr_customize, page_text);
 
-    // Texts of the activity section that this page has no fields for.
+    // The habits texts come from their own fields; the rest of the activity
+    // settings stay as they are.
+    activityTextFields.forEach(function(field) {
+        activity_settings[field.key] = document.getElementById('activity_text_' + field.key).value;
+    });
     Object.assign(wrapperr_customization_form.wrapperr_customize, activity_settings, { "get_user_activity_stats" : get_user_activity_stats });
 
     wrapperr_customization_form.wrapped_style = wrapped_style;

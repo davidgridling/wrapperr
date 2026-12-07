@@ -2,6 +2,7 @@ package modules
 
 import (
 	"sort"
+	"strconv"
 	"time"
 
 	"github.com/aunefyren/wrapperr/models"
@@ -24,15 +25,30 @@ const (
 	weekendWarriorMinDays = 4
 )
 
+// Plays closer together than this (from the end of one to the start of the
+// next) belong to the same sitting. A sitting needs at least two plays to be
+// worth showing.
+const (
+	sittingMaxGap   = 30 * 60
+	sittingMinPlays = 2
+)
+
+// A title is called rewatched when the user played it at least this often.
+const rewatchedMinPlays = 2
+
 // activityPlay is the part of a play the activity stats need.
 type activityPlay struct {
-	Date     int // Unix time the play started
-	Duration int // seconds watched
+	Date      int    // Unix time the play started
+	Duration  int    // seconds watched
+	Title     string // what to call the play, e.g. "Show - Episode"
+	MediaType string // movie, episode or track
+	RatingKey int    // identifies the title; 0 when unknown
 }
 
 // calculateActivityStats works out when and how often a user watched: their
-// watching personality, busiest day, favourite weekday, longest streak and
-// the month-by-month totals.
+// watching personality, busiest day, favourite weekday, longest streak, the
+// month-by-month totals, longest sitting, first and last play and most
+// rewatched title.
 //
 // Days, hours and weekdays are read in the given location (the configured
 // time zone), so a play at 23:30 local time counts for that evening even when
@@ -51,6 +67,7 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 	days := map[int]*dayTotal{} // keyed by days since 1970-01-01, local calendar
 	months := map[string]*models.WrapperrActivityMonth{}
 	weekendDuration := 0
+	counted := make([]activityPlay, 0, len(plays))
 
 	for _, play := range plays {
 		// Zero-length plays (a stream that never started) say nothing about
@@ -58,6 +75,7 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 		if play.Duration <= 0 {
 			continue
 		}
+		counted = append(counted, play)
 
 		started := time.Unix(int64(play.Date), 0).In(location)
 		year, month, day := started.Date()
@@ -94,6 +112,19 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 	if stats.TotalPlays == 0 {
 		return stats
 	}
+
+	// In play order, ties by title so the result does not depend on the
+	// order of the input.
+	sort.SliceStable(counted, func(i, j int) bool {
+		if counted[i].Date != counted[j].Date {
+			return counted[i].Date < counted[j].Date
+		}
+		return counted[i].Title < counted[j].Title
+	})
+	stats.FirstPlay = activityPlayReply(counted[0], location)
+	stats.LastPlay = activityPlayReply(counted[len(counted)-1], location)
+	stats.LongestSitting = longestSitting(counted, location)
+	stats.MostRewatched = mostRewatched(counted)
 
 	stats.WeekendShare = float64(weekendDuration) / float64(stats.TotalDuration)
 
@@ -169,6 +200,96 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 	stats.BusiestMonth = busiest.Month
 
 	return stats
+}
+
+// activityTitle is the name shown for a play: Tautulli's full title (for an
+// episode that is "Show - Episode"), or the plain title without one.
+func activityTitle(entry models.TautulliEntry) string {
+	if entry.FullTitle != "" {
+		return entry.FullTitle
+	}
+	return entry.Title
+}
+
+func activityPlayReply(play activityPlay, location *time.Location) models.WrapperrActivityPlay {
+	return models.WrapperrActivityPlay{
+		Title: play.Title,
+		Date:  time.Unix(int64(play.Date), 0).In(location).Format("2006-01-02"),
+	}
+}
+
+// longestSitting finds the run of plays with the most watching in it, where
+// each play starts within sittingMaxGap of the end of the one before. The
+// plays must be in play order. It is empty when no run has enough plays.
+func longestSitting(plays []activityPlay, location *time.Location) models.WrapperrActivitySitting {
+	best := models.WrapperrActivitySitting{}
+
+	duration, count, runStart, runEnd := 0, 0, 0, 0
+	finish := func() {
+		if count >= sittingMinPlays && duration > best.Duration {
+			best = models.WrapperrActivitySitting{
+				Duration: duration,
+				Plays:    count,
+				Date:     time.Unix(int64(runStart), 0).In(location).Format("2006-01-02"),
+			}
+		}
+	}
+
+	for _, play := range plays {
+		if count > 0 && play.Date-runEnd > sittingMaxGap {
+			finish()
+			duration, count = 0, 0
+		}
+		if count == 0 {
+			runStart, runEnd = play.Date, play.Date
+		}
+		duration += play.Duration
+		count++
+		// A play can end before an earlier, longer one does.
+		if end := play.Date + play.Duration; end > runEnd {
+			runEnd = end
+		}
+	}
+	finish()
+
+	return best
+}
+
+// mostRewatched finds the movie or episode the user played the most times.
+// Music is left out: playing a song again is not rewatching. The title that
+// reached the count first wins a tie.
+func mostRewatched(plays []activityPlay) models.WrapperrActivityRewatch {
+	type counter struct {
+		title string
+		plays int
+	}
+	var order []*counter
+	byKey := map[string]*counter{}
+
+	for _, play := range plays {
+		if play.MediaType == "track" {
+			continue
+		}
+		key := play.MediaType + ":" + strconv.Itoa(play.RatingKey)
+		if play.RatingKey == 0 {
+			key = play.MediaType + ":" + play.Title
+		}
+		entry := byKey[key]
+		if entry == nil {
+			entry = &counter{title: play.Title}
+			byKey[key] = entry
+			order = append(order, entry)
+		}
+		entry.plays++
+	}
+
+	best := models.WrapperrActivityRewatch{}
+	for _, entry := range order {
+		if entry.plays >= rewatchedMinPlays && entry.plays > best.Plays {
+			best = models.WrapperrActivityRewatch{Title: entry.title, Plays: entry.plays}
+		}
+	}
+	return best
 }
 
 // watchingPersonality picks the label for when the user watches. Heavy

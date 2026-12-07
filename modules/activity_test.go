@@ -188,3 +188,83 @@ func TestActivityStatsMonthsOfRollingPeriod(t *testing.T) {
 		t.Errorf("want 2025-12 to 2026-03, got %+v", stats.Months)
 	}
 }
+
+func titled(play activityPlay, title, mediaType string, key int) activityPlay {
+	play.Title, play.MediaType, play.RatingKey = title, mediaType, key
+	return play
+}
+
+func TestActivityStatsFirstAndLastPlay(t *testing.T) {
+	utc := time.UTC
+	start, end := yearOf(utc, 2026)
+	// Given out of order: the stats sort them.
+	plays := []activityPlay{
+		titled(testPlay(t, utc, "2026-08-02 20:00", 40), "Middle", "episode", 2),
+		titled(testPlay(t, utc, "2026-12-30 21:00", 40), "Last", "movie", 3),
+		titled(testPlay(t, utc, "2026-01-03 19:00", 40), "First", "movie", 1),
+	}
+	stats := calculateActivityStats(plays, start, end, utc)
+	if stats.FirstPlay.Title != "First" || stats.FirstPlay.Date != "2026-01-03" {
+		t.Errorf("first play %+v", stats.FirstPlay)
+	}
+	if stats.LastPlay.Title != "Last" || stats.LastPlay.Date != "2026-12-30" {
+		t.Errorf("last play %+v", stats.LastPlay)
+	}
+}
+
+func TestActivityStatsLongestSitting(t *testing.T) {
+	utc := time.UTC
+	start, end := yearOf(utc, 2026)
+	plays := []activityPlay{
+		// Two plays, 20 minutes apart: one sitting of 100 minutes.
+		testPlay(t, utc, "2026-03-01 20:00", 50),
+		testPlay(t, utc, "2026-03-01 21:10", 50),
+		// Three plays with 45 minutes between: not a sitting. The longest
+		// of the pieces is the pair on the next day.
+		testPlay(t, utc, "2026-03-02 20:00", 30),
+		testPlay(t, utc, "2026-03-02 21:15", 30),
+		testPlay(t, utc, "2026-03-02 22:30", 30),
+		// A long play followed by one inside its own length.
+		testPlay(t, utc, "2026-03-05 10:00", 60),
+		testPlay(t, utc, "2026-03-05 10:30", 20),
+	}
+	stats := calculateActivityStats(plays, start, end, utc)
+	if s := stats.LongestSitting; s.Plays != 2 || s.Duration != 100*60 || s.Date != "2026-03-01" {
+		t.Errorf("longest sitting %+v, want 2 plays, 100 minutes on 2026-03-01", s)
+	}
+
+	// Only single plays: no sitting.
+	single := calculateActivityStats([]activityPlay{
+		testPlay(t, utc, "2026-03-01 20:00", 50),
+		testPlay(t, utc, "2026-03-02 20:00", 50),
+	}, start, end, utc)
+	if single.LongestSitting.Plays != 0 {
+		t.Errorf("single plays gave a sitting: %+v", single.LongestSitting)
+	}
+}
+
+func TestActivityStatsMostRewatched(t *testing.T) {
+	utc := time.UTC
+	start, end := yearOf(utc, 2026)
+	plays := []activityPlay{
+		titled(testPlay(t, utc, "2026-01-01 20:00", 90), "Movie A", "movie", 10),
+		titled(testPlay(t, utc, "2026-02-01 20:00", 90), "Movie A", "movie", 10),
+		titled(testPlay(t, utc, "2026-03-01 20:00", 90), "Movie B", "movie", 11),
+		titled(testPlay(t, utc, "2026-04-01 20:00", 90), "Movie B", "movie", 11),
+		titled(testPlay(t, utc, "2026-05-01 20:00", 90), "Movie B", "movie", 11),
+		// A song played often is not a rewatch.
+		titled(testPlay(t, utc, "2026-06-01 20:00", 3), "Song", "track", 20),
+		titled(testPlay(t, utc, "2026-06-02 20:00", 3), "Song", "track", 20),
+		titled(testPlay(t, utc, "2026-06-03 20:00", 3), "Song", "track", 20),
+		titled(testPlay(t, utc, "2026-06-04 20:00", 3), "Song", "track", 20),
+	}
+	stats := calculateActivityStats(plays, start, end, utc)
+	if stats.MostRewatched.Title != "Movie B" || stats.MostRewatched.Plays != 3 {
+		t.Errorf("most rewatched %+v, want Movie B x3", stats.MostRewatched)
+	}
+
+	once := calculateActivityStats(plays[:1], start, end, utc)
+	if once.MostRewatched.Plays != 0 || once.MostRewatched.Title != "" {
+		t.Errorf("a single play is not a rewatch: %+v", once.MostRewatched)
+	}
+}

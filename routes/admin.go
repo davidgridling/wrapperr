@@ -122,6 +122,7 @@ func ApiSetConfig(context *gin.Context) {
 				return err
 			}
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
+			files.FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &defaults.WrapperrCustomizeActivity)
 			if config_payload.WrappedStyle != "" {
 				config.WrappedStyle = modules.FindTheme(config_payload.WrappedStyle).ID
 			}
