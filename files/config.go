@@ -1225,6 +1225,7 @@ func FillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) 
 		{&activity.GetUserActivityStatsEgoGenres, &defaults.GetUserActivityStatsEgoGenres},
 		{&activity.GetUserActivityStatsEgoFinished, &defaults.GetUserActivityStatsEgoFinished},
 		{&activity.GetUserActivityStatsEgoPending, &defaults.GetUserActivityStatsEgoPending},
+		{&activity.GetUserActivityStatsHiddenGem, &defaults.GetUserActivityStatsHiddenGem},
 		{&activity.GetUserActivityStatsMonthsTitle, &defaults.GetUserActivityStatsMonthsTitle},
 		{&activity.GetUserActivityStatsSittingTitle, &defaults.GetUserActivityStatsSittingTitle},
 		{&activity.GetUserActivityStatsSittingSubtitle, &defaults.GetUserActivityStatsSittingSubtitle},

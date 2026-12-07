@@ -93,6 +93,7 @@ var activityTextFields = [
     {key: "get_user_activity_stats_ego_genres", label: "Top genres text", placeholders: "{genres}"},
     {key: "get_user_activity_stats_ego_finished", label: "Finished shows text", placeholders: "{count}, {titles}"},
     {key: "get_user_activity_stats_ego_pending", label: "Text while genres are loading", placeholders: ""},
+    {key: "get_user_activity_stats_hidden_gem", label: "Hidden gem text", placeholders: "{title}, {plays}"},
     {key: "get_user_activity_stats_sitting_title", label: "Longest sitting title", placeholders: "{sitting_duration}"},
     {key: "get_user_activity_stats_sitting_subtitle", label: "Longest sitting text", placeholders: "{sitting_plays}, {sitting_date}"},
     {key: "get_user_activity_stats_rewatched_title", label: "Most rewatched title", placeholders: "{rewatched_title}"},

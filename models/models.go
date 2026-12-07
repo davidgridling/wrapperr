@@ -356,6 +356,7 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsEgoGenres                    string `json:"get_user_activity_stats_ego_genres"`
 	GetUserActivityStatsEgoFinished                  string `json:"get_user_activity_stats_ego_finished"`
 	GetUserActivityStatsEgoPending                   string `json:"get_user_activity_stats_ego_pending"`
+	GetUserActivityStatsHiddenGem                    string `json:"get_user_activity_stats_hidden_gem"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
 	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
@@ -454,6 +455,9 @@ type WrapperrStatisticsReply struct {
 				// when the viewer is not in the list.
 				UserRank  int `json:"user_rank"`
 				UserCount int `json:"user_count"`
+
+				// The viewer's most played title that nobody else played.
+				HiddenGem WrapperrHiddenGem `json:"hidden_gem"`
 			} `json:"data"`
 			Message string `json:"message"`
 			Error   bool   `json:"error"`
@@ -733,4 +737,9 @@ type WrapperrTheme struct {
 	Backdrop        bool     `json:"backdrop"`
 	Snow            bool     `json:"snow"`
 	BackgroundImage string   `json:"background_image"`
+}
+
+type WrapperrHiddenGem struct {
+	Title string `json:"title"`
+	Plays int    `json:"plays"`
 }

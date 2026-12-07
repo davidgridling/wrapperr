@@ -176,6 +176,7 @@
         "get_user_activity_stats_ego_genres":"Your top genres: {genres}.",
         "get_user_activity_stats_ego_finished":"You saw every episode of {count} shows, like {titles}.",
         "get_user_activity_stats_ego_pending":"Still getting to know your taste. Reload in a minute for more.",
+        "get_user_activity_stats_hidden_gem":"Your hidden gem: {title}. You played it {plays} times and nobody else on the server did.",
         "get_user_activity_stats_months_title":"{busiest_month} was your busiest month.",
         "get_user_activity_stats_sitting_title":"Your longest sitting was {sitting_duration}.",
         "get_user_activity_stats_sitting_subtitle":"{sitting_plays} plays in a row on {sitting_date}. Hope there were snacks.",
