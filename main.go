@@ -238,6 +238,7 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 			admin.POST("/mfa/disable", limit, routes.ApiDisableMFA)
 			admin.POST("/get/log", routes.ApiGetLog)
 			admin.POST("/get/timezones", routes.ApiGetTimezones)
+			admin.POST("/get/themes", routes.ApiGetThemes)
 			admin.POST("/get/cache-statistics", routes.ApiWrapperCacheStatistics)
 			admin.POST("/get/users", routes.ApiGetUsers)
 			admin.POST("/get/users/:userId", routes.ApiGetUser)
@@ -429,6 +430,13 @@ func parseFlags(configFile models.WrapperrConfig) (models.WrapperrConfig, error)
 		}
 		if provided["wintertheme"] {
 			config.WinterTheme = strings.EqualFold(*winterTheme, "true")
+			// The winter theme is one of the looks now: the flag turns it on,
+			// or off again when it is the one in use.
+			if config.WinterTheme {
+				config.WrappedStyle = "winter"
+			} else if config.WrappedStyle == "winter" {
+				config.WrappedStyle = modules.DefaultThemeID
+			}
 		}
 		if provided["disableadminpage"] {
 			config.DisableAdminPage = strings.EqualFold(*disableAdminPage, "true")

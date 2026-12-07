@@ -229,8 +229,7 @@ type WrapperrVersion struct {
 	WrapperrRoot                 string            `json:"wrapperr_root"`
 	ClientKey                    string            `json:"client_key"`
 	WrapperrConfigured           bool              `json:"wrapperr_configured"`
-	WinterTheme                  bool              `json:"winter_theme"`
-	WrappedStyle                 string            `json:"wrapped_style"`
+	WrappedTheme                 WrapperrTheme     `json:"wrapped_theme"`
 	BasicAuth                    bool              `json:"basic_auth"`
 	PlexPublicURL                string            `json:"plex_public_url,omitempty"`
 	UserSession                  bool              `json:"user_session"`
@@ -539,4 +538,16 @@ type WrapperrActivityMonth struct {
 	Month    string `json:"month"`
 	Duration int    `json:"duration"`
 	Plays    int    `json:"plays"`
+}
+
+// WrapperrTheme is the look of the public pages, read from a theme folder in
+// web/assets/themes/ (see the README there). Paths are relative to web/.
+type WrapperrTheme struct {
+	ID              string   `json:"id"`
+	Name            string   `json:"name"`
+	Description     string   `json:"description"`
+	Stylesheets     []string `json:"stylesheets"`
+	Backdrop        bool     `json:"backdrop"`
+	Snow            bool     `json:"snow"`
+	BackgroundImage string   `json:"background_image"`
 }

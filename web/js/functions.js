@@ -208,45 +208,49 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-// --- Look of the public pages (STYLE_GUIDE.md §1) ----------------------------
+// --- Look of the public pages (STYLE_GUIDE.md §1.1) --------------------------
 
-// The look comes from the server (wrapped_style in the version reply). The
-// classic look is wrapped.css alone. Any other look is a class on the body
-// plus an overlay stylesheet that is loaded only when it is used, so the
-// classic look pays nothing for it.
-var wrappedStyleSheets = {
-    colorful: [
-        "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap",
-        "assets/css/wrapped-colorful.css"
-    ]
-};
-var wrappedStyleLayers = ["red", "orangered", "orangeyellow", "mango", "pistach", "charcoal"];
+// The server sends the theme in the version reply (wrapped_theme, read from
+// web/assets/themes/<id>/theme.json). The classic theme is wrapped.css alone.
+// Any other theme adds a body class, the shared theme-base.css and the
+// stylesheets its manifest names, so classic pays nothing for them.
+var themeLayerColors = ["red", "orangered", "orangeyellow", "mango", "pistach", "charcoal"];
 
-function applyWrappedStyle(style) {
-    if(!wrappedStyleSheets.hasOwnProperty(style) || document.getElementById("style_backdrop")) {
+function applyWrappedTheme(theme) {
+    if(!theme || theme.id === "classic" || document.getElementById("theme_backdrop")) {
         return;
     }
 
-    wrappedStyleSheets[style].forEach(function(href) {
+    ["assets/css/theme-base.css"].concat(theme.stylesheets || []).forEach(function(href) {
         var link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = href;
         document.head.appendChild(link);
     });
-    document.body.classList.add("style-" + style);
+    document.body.classList.add("themed", "style-" + theme.id);
 
     // One fixed layer per section colour. The layer that matches the body's
-    // colour class fades in (wrapped-colorful.css), so the background blends
-    // from one section into the next.
+    // colour class fades in (theme-base.css), so the background blends from
+    // one section into the next.
     var backdrop = document.createElement("div");
-    backdrop.id = "style_backdrop";
+    backdrop.id = "theme_backdrop";
     backdrop.setAttribute("aria-hidden", "true");
-    wrappedStyleLayers.forEach(function(color) {
-        var layer = document.createElement("div");
-        layer.className = "style-layer style-layer-" + color;
-        backdrop.appendChild(layer);
-    });
+    if(theme.backdrop) {
+        themeLayerColors.forEach(function(color) {
+            var layer = document.createElement("div");
+            layer.className = "theme-layer theme-layer-" + color;
+            backdrop.appendChild(layer);
+        });
+    }
     document.body.insertBefore(backdrop, document.body.firstChild);
+
+    if(theme.snow) {
+        document.getElementById("snowflakes").style.display = "block";
+        document.getElementById("snowflakes2").style.display = "block";
+    }
+    if(theme.background_image) {
+        document.getElementById("background_image").style.backgroundImage = "url('" + theme.background_image + "')";
+    }
 }
 
 // --- Shared markup (STYLE_GUIDE.md §5) ---------------------------------------

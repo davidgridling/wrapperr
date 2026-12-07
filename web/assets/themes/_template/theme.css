@@ -1,0 +1,50 @@
+/*
+ * Template for a theme. Copy this folder to web/assets/themes/<id>/ (id: lower
+ * case letters, digits and dashes, no leading underscore), change the selector
+ * below to body.style-<id>, and uncomment what you want to change. Every
+ * variable you leave out keeps the classic look.
+ */
+
+body.style-my-theme {
+    /* Type */
+    /* --theme-font: 'Outfit', sans-serif;      (add a font URL to "stylesheets" in theme.json) */
+    /* --theme-h1-weight: 800; */
+    /* --theme-h1-shadow: 0 2px 12px rgba(0, 0, 0, 0.3); */
+    /* --theme-text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3); */
+    /* --theme-emphasis: #ffe14d;               colour of the bold data in sentences */
+
+    /* Section backgrounds, any CSS background. Need "backdrop": true in theme.json
+       to blend between sections; without it only the colours of wrapped.css show. */
+    /* --theme-section-red: linear-gradient(...);          intro */
+    /* --theme-section-orangered: ...;                      movies, habits */
+    /* --theme-section-orangeyellow: ...;                   shows */
+    /* --theme-section-mango: ...;                          music */
+    /* --theme-section-pistach: ...;                        server-wide stats */
+    /* --theme-section-charcoal: ...;                       outro */
+    /* --theme-front-background: ...;                       front page */
+
+    /* Cards */
+    /* --theme-card-bg: rgba(255, 255, 255, 0.14); */
+    /* --theme-card-border: 1px solid rgba(255, 255, 255, 0.3); */
+    /* --theme-card-radius: 1.5em; */
+    /* --theme-card-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.5); */
+    /* --theme-card-blur: blur(18px); */
+    /* --theme-row-radius: 1em;                  list rows, chart frames, notes */
+    /* --theme-row-hover: rgba(0, 0, 0, 0.45); */
+
+    /* Buttons and fields */
+    /* --theme-button-bg: #f9c74f; */
+    /* --theme-button-color: #181818; */
+    /* --theme-control-radius: 999px; */
+    /* --theme-button-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5); */
+    /* --theme-button-hover-transform: translateY(-2px); */
+
+    /* Charts */
+    /* --theme-chart-frame: rgba(0, 0, 0, 0.3); */
+    /* --theme-bar: #577590; */
+    /* --theme-bar-peak: #71d2fc; */
+    /* --theme-bar-radius: 6px 6px 0 0; */
+}
+
+/* Anything the variables can't do goes here, every selector under
+   body.style-<id> so it can't touch other themes. */

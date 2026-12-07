@@ -186,8 +186,8 @@ function get_config() {
                 trusted_proxies = result.data.trusted_proxies || '';
                 application_name_str = result.data.application_name;
                 application_url_str = result.data.application_url;
-                winter_theme = result.data.winter_theme;
-                wrapped_style = result.data.wrapped_style;
+                // Configs from before themes have the winter switch instead.
+                wrapped_style = result.data.wrapped_style || (result.data.winter_theme ? 'winter' : 'classic');
 
                 wrapped_start = new Date(0);
                 wrapped_start.setUTCSeconds(result.data.wrapped_start);

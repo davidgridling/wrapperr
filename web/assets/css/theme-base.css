@@ -1,0 +1,151 @@
+/*
+ * The shared part of every theme (web/assets/themes/README.md). It is loaded
+ * on top of wrapped.css for any look except classic, and does nothing until a
+ * theme sets some of the --theme-* variables on its body class. Every value
+ * falls back to the classic look, so a theme only sets what it changes.
+ */
+
+body.themed {
+    font-family: var(--theme-font, 'Roboto', sans-serif);
+}
+
+body.themed h1,
+body.themed h2,
+body.themed h3,
+body.themed h4,
+body.themed p,
+body.themed .form,
+body.themed .form-control {
+    font-family: var(--theme-font, 'Roboto', sans-serif);
+}
+
+body.themed h1 {
+    font-weight: var(--theme-h1-weight, bold);
+    text-shadow: var(--theme-h1-shadow, 1px 1px 2px #555);
+}
+
+body.themed h2,
+body.themed h3,
+body.themed p {
+    text-shadow: var(--theme-text-shadow, 1px 1px 2px #555);
+}
+
+body.themed .status b {
+    color: var(--theme-emphasis, inherit);
+}
+
+/* --- Backdrop: one fixed layer per section colour ---------------------------
+   Built by applyWrappedTheme() when the manifest has "backdrop": true. The
+   layer that matches the body's colour class (set while scrolling) fades in
+   over the previous one. */
+
+#theme_backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.theme-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.theme-layer-red { background: var(--theme-section-red, var(--red)); }
+.theme-layer-orangered { background: var(--theme-section-orangered, var(--orangered)); }
+.theme-layer-orangeyellow { background: var(--theme-section-orangeyellow, var(--orangeyellow)); }
+.theme-layer-mango { background: var(--theme-section-mango, var(--mango)); }
+.theme-layer-pistach { background: var(--theme-section-pistach, var(--pistach)); }
+.theme-layer-charcoal { background: var(--theme-section-charcoal, var(--charcoal)); }
+
+body.color-red .theme-layer-red,
+body.color-orangered .theme-layer-orangered,
+body.color-orangeyellow .theme-layer-orangeyellow,
+body.color-mango .theme-layer-mango,
+body.color-pistach .theme-layer-pistach,
+body.color-charcoal .theme-layer-charcoal {
+    opacity: 1;
+}
+
+/* Front page, before any section colour is set. Scaled up so the blur does not
+   leave dark edges. The winter photo is set inline and wins over this. */
+body.themed #background_image {
+    background-image: var(--theme-front-background, none);
+    transform: scale(1.1);
+}
+
+/* --- Cards ------------------------------------------------------------------ */
+
+body.themed .status {
+    background-color: var(--theme-card-bg, rgba(var(--charcoal-accent-red), var(--charcoal-accent-green), var(--charcoal-accent-blue), 0.75));
+    border: var(--theme-card-border, var(--yellow) 0.12em solid);
+    border-radius: var(--theme-card-radius, 0.5em);
+    box-shadow: var(--theme-card-shadow, 0 2px 2px 0 rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.19));
+    -webkit-backdrop-filter: var(--theme-card-blur, none);
+    backdrop-filter: var(--theme-card-blur, none);
+}
+
+body.themed .item,
+body.themed .item:hover,
+body.themed .gold,
+body.themed .silver,
+body.themed .bronze {
+    border-radius: var(--theme-row-radius, 0.5em);
+}
+
+body.themed .item:hover {
+    background-color: var(--theme-row-hover, var(--black)) !important;
+}
+
+/* --- Buttons, fields, notes -------------------------------------------------- */
+
+body.themed .btn {
+    background-color: var(--theme-button-bg, var(--yellow));
+    color: var(--theme-button-color, var(--black));
+    border-radius: var(--theme-control-radius, 0.5em);
+    box-shadow: var(--theme-button-shadow, none);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.themed .btn:hover:not(:disabled) {
+    transform: var(--theme-button-hover-transform, none);
+}
+
+body.themed .form-control {
+    border-radius: var(--theme-control-radius, 0.5em);
+}
+
+body.themed textarea.form-control,
+body.themed .warning,
+body.themed .form-message {
+    border-radius: var(--theme-row-radius, 0.5em);
+}
+
+/* --- Charts ------------------------------------------------------------------ */
+
+body.themed .decade-chart-frame {
+    background: var(--theme-chart-frame, rgba(0, 0, 0, 0.2));
+    border-radius: var(--theme-row-radius, 0.5em);
+}
+
+body.themed .habit-bar {
+    background: var(--theme-bar, var(--queenblue));
+    border-radius: var(--theme-bar-radius, 2px 2px 0 0);
+}
+
+body.themed .habit-bar-peak {
+    background: var(--theme-bar-peak, var(--lightblue));
+}
+
+/* --- Reduced motion (§8) ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-layer,
+    body.themed .btn,
+    body.themed .btn:hover:not(:disabled) {
+        transition: none;
+        transform: none;
+    }
+}

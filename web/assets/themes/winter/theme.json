@@ -1,0 +1,6 @@
+{
+    "name": "Winter",
+    "description": "The classic look with falling snow and a snowy photo behind the front page.",
+    "snow": true,
+    "background_image": "background.webp"
+}

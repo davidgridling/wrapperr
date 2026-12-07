@@ -34,31 +34,36 @@ have different jobs:
 A new page belongs to one of the two surfaces and uses that surface's
 stylesheet. Don't add a third stylesheet or a CSS framework.
 
-### 1.1 Looks of the wrapped surface
+### 1.1 Themes of the wrapped surface
 
-The public pages have more than one **look**, picked by the admin under
-Settings ("Look of the wrapped pages", `wrapped_style`). The server sends
-the choice in the version reply, and `applyWrappedStyle()` (`functions.js`)
-puts `style-<name>` on the body and loads the look's overlay stylesheet.
+The public pages can have more than one **theme**, picked by the admin under
+Settings ("Look of the wrapped pages", `wrapped_style`). A theme is a folder
+in `web/assets/themes/<id>/` with a `theme.json` and a stylesheet. The server
+lists them (`modules/themes.go`), sends the chosen one in the version reply
+(`wrapped_theme`) and `applyWrappedTheme()` (`functions.js`) applies it.
+`web/assets/themes/README.md` explains how to make one.
 
-| Look | Stylesheet | What it is |
-|---|---|---|
-| `classic` (default) | `wrapped.css` only | Everything in this guide: the flat, warm palette. |
-| `colorful` | `wrapped-colorful.css` on top | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. |
+| Theme | What it is |
+|---|---|
+| `classic` (built in, default) | Everything in this guide: `wrapped.css` alone. |
+| `winter` | Classic plus falling snow and a snowy photo behind the front page (§5.14). Replaces the old "Winter theme" checkbox. |
+| `colorful` | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. |
 
 - **Classic is the reference.** The rest of this guide describes it. Layout,
-  markup, copy and behaviour are the same in every look. A look only changes
+  markup, copy and behaviour are the same in every theme. A theme only changes
   colour, type and shape.
-- An overlay is scoped under `body.style-<name>`, so it can't change the
-  classic look, and it is not loaded unless it is picked. It may use its own
-  colours and font (that's the point of a look), but it must keep the
-  contrast rules of 2.4 for body text and stay readable at 390px.
-- New wrapped components must work in every look. When you add one with
-  fixed colours, check it in each look (`wrapped_style` in Settings).
-- A new look is: a name in `models.NormalizeWrappedStyle`, an entry in
-  `wrappedStyleSheets` and `wrappedStyleLayers` handling in `functions.js`,
-  its overlay stylesheet, an option in the Settings page, and a row above.
-  The admin surface has no looks.
+- A theme sets `--theme-*` variables on `body.style-<id>`, which the shared
+  `theme-base.css` turns into the look. A variable it doesn't set keeps the
+  classic value. Extra rules are allowed, every selector under
+  `body.style-<id>` (a test checks this), so a theme can't change another.
+- A theme's files are loaded only when it is picked. A theme may use its own
+  colours and font (that's the point), but must keep the contrast rules of 2.4
+  for body text and stay readable at 390px.
+- **New wrapped components must work in every theme.** If a component needs
+  colours or shapes a theme may want to change, give it a `--theme-*` variable
+  with the classic value as the fallback in `theme-base.css`, and list it in
+  the themes README and in `_template/theme.css`.
+- The admin surface has no themes.
 
 ---
 
@@ -162,8 +167,8 @@ So:
 - **One family: Roboto**, regular (400), from Google Fonts (`<link>` in each
   HTML page; allowed by the CSP in `middlewares/headers.go`). The fallback is
   `sans-serif`. Don't add other families. The only exception is the
-  snowflake glyphs, which use Arial. The colorful look (1.1) uses Outfit instead,
-  loaded only with that look.
+  snowflake glyphs, which use Arial. The colorful theme (1.1) uses Outfit instead,
+  loaded only with that theme.
 - Only weight 400 is loaded. Bold is the browser's synthetic bold, used
   for headings and `<b>`. Don't use other weights.
 - Everything is **centre-aligned** except inside list rows (see 5.9).
@@ -483,9 +488,9 @@ shows in the box's form message.
 
 ### 5.14 Winter theme
 
-`winter_theme` adds two layers of falling snowflakes (❅ ❆ ❄) and the blurred
-`winter.webp` photo behind the front page. It's the only decorative motion
-in the app, and it's off on the wrapped page.
+The `winter` theme (1.1; the `WINTER_THEME` flag selects it) adds two layers of falling snowflakes (❅ ❆ ❄) and the blurred
+`themes/winter/background.webp` photo behind the front page. It's the only
+decorative motion of the classic look, and it's off on the wrapped page.
 
 ### 5.15 Habit chart (wrapped)
 

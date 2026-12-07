@@ -328,14 +328,8 @@ function apply_version_result_settings(result, options) {
         application_name = result.application_name;
     }
 
-    // Set the look and the theme option
-    applyWrappedStyle(result.wrapped_style);
-    winter_theme = result.winter_theme;
-    if(winter_theme) {
-        document.getElementById('snowflakes').style.display = "block";
-        document.getElementById('snowflakes2').style.display = "block";
-        document.getElementById('background_image').style.backgroundImage = "url('assets/winter.webp')";
-    }
+    // Set the look of the page
+    applyWrappedTheme(result.wrapped_theme);
 }
 
 // Contact the Wrapperr API and get configuration details. Start processes based on the result

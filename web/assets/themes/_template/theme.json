@@ -1,0 +1,9 @@
+{
+    "name": "My theme",
+    "description": "One line that shows under the theme's name on the Settings page.",
+    "stylesheets": [
+        "theme.css"
+    ],
+    "backdrop": false,
+    "snow": false
+}

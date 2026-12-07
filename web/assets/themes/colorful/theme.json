@@ -1,0 +1,9 @@
+{
+    "name": "Colorful",
+    "description": "Gradient per section that blends into the next, frosted cards, round buttons and a rounder font.",
+    "stylesheets": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap",
+        "theme.css"
+    ],
+    "backdrop": true
+}

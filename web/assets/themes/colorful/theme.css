@@ -1,0 +1,43 @@
+/* Colorful: only variables (see assets/css/theme-base.css for the list). */
+
+body.style-colorful {
+    --theme-font: 'Outfit', 'Roboto', sans-serif;
+    --theme-h1-weight: 800;
+    --theme-h1-shadow: 0 2px 12px rgba(20, 0, 60, 0.35);
+    --theme-text-shadow: 0 1px 8px rgba(20, 0, 60, 0.3);
+    --theme-emphasis: #ffe14d;
+
+    --theme-section-red: linear-gradient(140deg, #ff2e63 0%, #ff5e3a 50%, #ffb238 100%);
+    --theme-section-orangered: linear-gradient(155deg, #4a12c9 0%, #9d1fe0 50%, #ff4fb3 100%);
+    --theme-section-orangeyellow: linear-gradient(155deg, #0b2fd6 0%, #1673ff 50%, #10c4c4 100%);
+    --theme-section-mango: linear-gradient(155deg, #04473a 0%, #0b8a57 50%, #3fbf3f 100%);
+    --theme-section-pistach: linear-gradient(155deg, #ff6a1a 0%, #f72585 50%, #6a0dad 100%);
+    --theme-section-charcoal: linear-gradient(155deg, #14082e 0%, #3a1c71 55%, #0b1a3a 100%);
+    --theme-front-background: linear-gradient(140deg, #ff2e63 0%, #ff5e3a 50%, #ffb238 100%);
+
+    --theme-card-bg: rgba(255, 255, 255, 0.14);
+    --theme-card-border: 1px solid rgba(255, 255, 255, 0.32);
+    --theme-card-radius: 1.5em;
+    --theme-card-shadow: 0 24px 60px -24px rgba(10, 0, 40, 0.55);
+    --theme-card-blur: blur(18px) saturate(150%);
+    --theme-row-radius: 1em;
+    --theme-row-hover: rgba(20, 0, 60, 0.45);
+
+    --theme-control-radius: 999px;
+    --theme-button-shadow: 0 8px 20px -8px rgba(20, 0, 60, 0.5);
+    --theme-button-hover-transform: translateY(-2px);
+
+    --theme-chart-frame: rgba(20, 0, 60, 0.3);
+    --theme-bar: rgba(255, 255, 255, 0.55);
+    --theme-bar-peak: #ffe14d;
+    --theme-bar-radius: 6px 6px 0 0;
+}
+
+body.style-colorful .status-title,
+body.style-colorful .stats-list .item .number {
+    font-weight: 800;
+}
+
+body.style-colorful .status b {
+    font-weight: 800;
+}

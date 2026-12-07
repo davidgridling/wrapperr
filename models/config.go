@@ -44,27 +44,9 @@ type SetWrapperrConfig struct {
 		ApplicationURL     string `json:"application_url"`
 		WrappedStart       int    `json:"wrapped_start"`
 		WrappedEnd         int    `json:"wrapped_end"`
-		WinterTheme        bool   `json:"winter_theme"`
 		WrappedStyle       string `json:"wrapped_style"`
 		WrappedDynamic     bool   `json:"wrapped_dynamic"`
 		WrappedDynamicDays int    `json:"wrapped_dynamic_days"`
 		TrustedProxies     string `json:"trusted_proxies"`
 	} `json:"wrapperr_data"`
-}
-
-// The looks the public pages can have (STYLE_GUIDE.md section 1). The first
-// one is the default.
-const (
-	WrappedStyleClassic  = "classic"
-	WrappedStyleColorful = "colorful"
-)
-
-// NormalizeWrappedStyle returns style when it is a known look, and the default
-// otherwise (empty in configs from before the setting existed).
-func NormalizeWrappedStyle(style string) string {
-	switch style {
-	case WrappedStyleColorful:
-		return WrappedStyleColorful
-	}
-	return WrappedStyleClassic
 }

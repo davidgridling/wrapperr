@@ -136,8 +136,7 @@ func ApiSetConfig(context *gin.Context) {
 			config.WrappedStart = config_payload.WrapperrData.WrappedStart
 			config.WrappedDynamic = config_payload.WrapperrData.WrappedDynamic
 			config.WrappedDynamicDays = config_payload.WrapperrData.WrappedDynamicDays
-			config.WinterTheme = config_payload.WrapperrData.WinterTheme
-			config.WrappedStyle = models.NormalizeWrappedStyle(config_payload.WrapperrData.WrappedStyle)
+			config.WrappedStyle = modules.FindTheme(config_payload.WrapperrData.WrappedStyle).ID
 			config.TrustedProxies = config_payload.WrapperrData.TrustedProxies
 		default:
 			log.Println("Cannot set new config. Invalid data type received. Type: " + utilities.SanitizeLogValue(config_payload.DataType))
@@ -303,6 +302,11 @@ func ApiGetTimezones(context *gin.Context) {
 
 	context.JSON(http.StatusOK, gin.H{"message": "Timezones received.", "error": false, "data": timezones.Timezones})
 	return
+}
+
+// ApiGetThemes lists the looks the admin can pick from.
+func ApiGetThemes(context *gin.Context) {
+	context.JSON(http.StatusOK, gin.H{"message": "Themes received.", "error": false, "data": modules.LoadThemes("web")})
 }
 
 func ApiWrapperCacheStatistics(context *gin.Context) {

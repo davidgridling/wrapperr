@@ -32,7 +32,6 @@ var poster_cache_max_age_days = 30;
 
 var client_id = '';
 var wrapperr_root = '';
-var winter_theme = false;
 var wrapped_style = 'classic';
 var application_name_str = '';
 var application_url_str = '';
