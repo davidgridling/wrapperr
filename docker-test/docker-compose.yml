@@ -27,6 +27,8 @@ services:
         condition: service_healthy
       mock-plex:
         condition: service_healthy
+      mock-seerr:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "-X", "POST", "http://localhost:8282/api/get/wrapperr-version"]
       interval: 2s
@@ -56,6 +58,15 @@ services:
       - "${MOCKP_PORT:-18283}:8080"
     healthcheck: *mock-health
 
+  mock-seerr:
+    build: ./mock
+    environment:
+      MOCK_MODE: seerr
+      MOCK_TIMEZONE: Europe/Oslo
+    ports:
+      - "${MOCKS_PORT:-18284}:8080"
+    healthcheck: *mock-health
+
   # One-shot helpers (profiles keep them out of `docker compose up`).
   seed:
     profiles: ["seed"]
@@ -65,6 +76,7 @@ services:
       WR_PUBLIC_URL: ${WR_PUBLIC_URL:-}
       MOCKT_PORT: ${MOCKT_PORT:-}
       MOCKP_PORT: ${MOCKP_PORT:-}
+      MOCKS_PORT: ${MOCKS_PORT:-}
     volumes:
       - ./seed.sh:/harness/seed.sh:ro
       - ./smoke.sh:/harness/smoke.sh:ro

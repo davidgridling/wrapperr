@@ -190,6 +190,10 @@ function load_page(data){
         loadActivity();
     }
 
+    if(results.seerr && results.seerr.available && results.seerr.total > 0) {
+        loadSeerr();
+    }
+
     if(!results.year_stats.error && (functions.get_year_stats_movies || functions.get_year_stats_shows || functions.get_year_stats_music)) {
         load_users();
     }
@@ -1451,16 +1455,162 @@ function loadActivity() {
         text += "</div>";
 
         text += "<div class='boks3'>";
-            text += "<div class='boks2'>" + activityPersonalityCard(activity) + "</div>";
-            text += "<div class='boks2'>" + activityBusiestDayCard(activity, spansYears) + "</div>";
-            text += "<div class='boks2'>" + activityWeekdayCard(activity) + "</div>";
-            text += "<div class='boks2'>" + activityStreakCard(activity, spansYears) + "</div>";
-            [activitySittingCard(activity, spansYears), activityRewatchedCard(activity), activityFirstLastCard(activity, spansYears)].forEach(function(card) {
-                if(card !== "") {
-                    text += "<div class='boks2'>" + card + "</div>";
+            // A card is left out when its switch is off (older configs have no
+            // switches, so only an explicit false hides one) or it has nothing to show.
+            [
+                ["personality", function() { return activityPersonalityCard(activity); }],
+                ["busiest_day", function() { return activityBusiestDayCard(activity, spansYears); }],
+                ["weekday", function() { return activityWeekdayCard(activity); }],
+                ["streak", function() { return activityStreakCard(activity, spansYears); }],
+                ["sitting", function() { return activitySittingCard(activity, spansYears); }],
+                ["rewatched", function() { return activityRewatchedCard(activity); }],
+                ["first_last", function() { return activityFirstLastCard(activity, spansYears); }],
+                ["months", function() { return activityMonthsCard(activity, spansYears); }]
+            ].forEach(function(card) {
+                if(functions["get_user_activity_stats_show_" + card[0]] === false) {
+                    return;
+                }
+                var html = card[1]();
+                if(html !== "") {
+                    text += "<div class='boks2'>" + html + "</div>";
                 }
             });
-            text += "<div class='boks2'>" + activityMonthsCard(activity, spansYears) + "</div>";
+        text += "</div>";
+
+    text += "</div>";
+
+    document.getElementById("search_results").innerHTML += text;
+}
+
+//SEERR (the user's requests)
+// Time between two events, given in hours by the server.
+function seerrDuration(hours) {
+    return seconds_to_time(Math.max(hours, 1) * 3600, false);
+}
+
+// Each card returns "" when there is nothing to show, and the page leaves it out.
+function seerrOverviewCard(seerr) {
+    if(functions.seerr_stats_show_overview === false) {
+        return "";
+    }
+    return "<div class='status fact-panel'>" +
+        "<h3>" + activityText(functions.seerr_stats_overview_title, { total: number_with_spaces(seerr.total) }) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_overview_subtitle, { movies: number_with_spaces(seerr.movies), shows: number_with_spaces(seerr.shows), four_k: number_with_spaces(seerr.four_k) }) + "</p>" +
+    "</div>";
+}
+
+function seerrOthersCard(seerr) {
+    if(functions.seerr_stats_show_others === false || seerr.others_plays < 1) {
+        return "";
+    }
+    return "<div class='status fact-panel'>" +
+        "<h3>" + ReplaceStandardStrings(functions.seerr_stats_others_title) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_others_subtitle, {
+            others_plays: number_with_spaces(seerr.others_plays),
+            others_viewers: number_with_spaces(seerr.others_viewers),
+            top_title: seerr.top_request.title,
+            top_plays: number_with_spaces(seerr.top_request.value)
+        }) + "</p>" +
+    "</div>";
+}
+
+function seerrSpeedCard(seerr) {
+    if(functions.seerr_stats_show_speed === false || !seerr.fastest_watch.title) {
+        return "";
+    }
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + ReplaceStandardStrings(functions.seerr_stats_speed_title) + "</h3>";
+        html += "<p>" + activityText(functions.seerr_stats_speed_fastest, { title: seerr.fastest_watch.title, time: seerrDuration(seerr.fastest_watch.value) }) + "</p>";
+        if(seerr.slowest_watch.title && seerr.slowest_watch.title !== seerr.fastest_watch.title) {
+            html += "<p>" + activityText(functions.seerr_stats_speed_slowest, { title: seerr.slowest_watch.title, time: seerrDuration(seerr.slowest_watch.value) }) + "</p>";
+        }
+    html += "</div>";
+    return html;
+}
+
+function seerrUnwatchedCard(seerr) {
+    if(functions.seerr_stats_show_unwatched === false || seerr.unwatched < 1) {
+        return "";
+    }
+    return "<div class='status fact-panel'>" +
+        "<h3>" + ReplaceStandardStrings(functions.seerr_stats_unwatched_title) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_unwatched_subtitle, {
+            unwatched: number_with_spaces(seerr.unwatched),
+            title: seerr.longest_unwatched.title,
+            days: number_with_spaces(seerr.longest_unwatched.value)
+        }) + "</p>" +
+    "</div>";
+}
+
+function seerrHabitCard(seerr) {
+    if(functions.seerr_stats_show_habit === false || seerr.busiest_hour < 0 || seerr.busiest_weekday < 0) {
+        return "";
+    }
+    // The server counts weekdays from Sunday, activityWeekday from Monday.
+    return "<div class='status fact-panel'>" +
+        "<h3>" + ReplaceStandardStrings(functions.seerr_stats_habit_title) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_habit_subtitle, {
+            weekday: activityWeekday((seerr.busiest_weekday + 6) % 7, 'long'),
+            hour: activityHour(seerr.busiest_hour)
+        }) + "</p>" +
+    "</div>";
+}
+
+function seerrStatusCard(seerr) {
+    if(functions.seerr_stats_show_status === false || seerr.declined < 1 && seerr.pending < 1) {
+        return "";
+    }
+    var html = "<div class='status fact-panel'>";
+        html += "<h3>" + ReplaceStandardStrings(functions.seerr_stats_status_title) + "</h3>";
+        html += "<p>" + activityText(functions.seerr_stats_status_subtitle, { declined: number_with_spaces(seerr.declined), pending: number_with_spaces(seerr.pending) }) + "</p>";
+        if(seerr.longest_pending.title) {
+            html += "<p>" + activityText(functions.seerr_stats_status_pending, { title: seerr.longest_pending.title, days: number_with_spaces(seerr.longest_pending.value) }) + "</p>";
+        }
+    html += "</div>";
+    return html;
+}
+
+function seerrBingerCard(seerr) {
+    if(functions.seerr_stats_show_binger === false || seerr.season_binger.value < 2) {
+        return "";
+    }
+    return "<div class='status fact-panel'>" +
+        "<h3>" + ReplaceStandardStrings(functions.seerr_stats_binger_title) + "</h3>" +
+        "<p>" + activityText(functions.seerr_stats_binger_subtitle, { title: seerr.season_binger.title, seasons: number_with_spaces(seerr.season_binger.value) }) + "</p>" +
+    "</div>";
+}
+
+function loadSeerr() {
+    var seerr = results.seerr;
+    var cards = [seerrOverviewCard(seerr), seerrOthersCard(seerr), seerrSpeedCard(seerr), seerrUnwatchedCard(seerr), seerrHabitCard(seerr), seerrStatusCard(seerr), seerrBingerCard(seerr)].filter(function(card) {
+        return card !== "";
+    });
+
+    // Every card switched off or empty: leave the whole section out.
+    if(cards.length === 0) {
+        return;
+    }
+
+    var text = "<div class='boks section' data-color='orangeyellow'>";
+
+        text += "<div class='boks3'>";
+            text += "<h1>" + ReplaceStandardStrings(functions.seerr_stats_title) + "</h1>";
+        text += "</div>";
+
+        text += "<div class='boks3'>";
+            text += "<h2>" + ReplaceStandardStrings(functions.seerr_stats_subtitle) + "</h2>";
+        text += "</div>";
+
+        if(functions.seerr_stats_subsubtitle) {
+            text += "<div class='boks3'>";
+                text += "<p>" + ReplaceStandardStrings(functions.seerr_stats_subsubtitle) + "</p>";
+            text += "</div>";
+        }
+
+        text += "<div class='boks3'>";
+            cards.forEach(function(card) {
+                text += "<div class='boks2'>" + card + "</div>";
+            });
         text += "</div>";
 
     text += "</div>";

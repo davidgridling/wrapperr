@@ -13,6 +13,14 @@
       "tautulli_grouping": false
     }
   ],
+  "seerr_config": {
+    "seerr_enabled": true,
+    "seerr_ip": "mock-seerr",
+    "seerr_port": 8080,
+    "seerr_https": false,
+    "seerr_root": "",
+    "seerr_apikey": "demo"
+  },
   "wrapperr_data": {
     "use_cache": true,
     "use_logs": true,

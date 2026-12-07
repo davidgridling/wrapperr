@@ -15,7 +15,7 @@ const PLEX_AUTH = process.env.WR_PLEX_AUTH === "true";
 const OUT = "/out";
 const ADMIN = { admin_username: "admin", admin_password: "Password123" };
 
-const ADMIN_PAGES = ["/admin", "/admin/tautulli", "/admin/settings", "/admin/customization", "/admin/caching", "/admin/logs", "/admin/users"];
+const ADMIN_PAGES = ["/admin", "/admin/tautulli", "/admin/seerr", "/admin/settings", "/admin/customization", "/admin/caching", "/admin/logs", "/admin/users"];
 
 const HELP = `usage: ui.sh [command] [args] [options]
 

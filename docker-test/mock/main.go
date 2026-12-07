@@ -39,8 +39,10 @@ func main() {
 	case "plex":
 		plex := newPlexServer(os.Getenv("MOCK_PLEX_AUTO_APPROVE"))
 		mux.Handle("/", plex)
+	case "seerr":
+		mux.Handle("/", &seerrServer{loc: loc})
 	default:
-		log.Fatalf("unknown MOCK_MODE %q (want tautulli or plex)", mode)
+		log.Fatalf("unknown MOCK_MODE %q (want tautulli, plex or seerr)", mode)
 	}
 
 	log.Printf("mock %s listening on :%s", mode, port)

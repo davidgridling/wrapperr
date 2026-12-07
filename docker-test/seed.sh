@@ -58,6 +58,8 @@ END=$(TZ=Europe/Oslo date -d "$YEAR-12-31 23:59:59" +%s)
 
 post set/config "$(jq -nc --argjson t "$TEMPLATE" '{data_type:"tautulli_config", tautulli_config:$t.tautulli_config}')" "$TOKEN" | jq -r '"tautulli_config: " + (.message // .error)'
 
+post set/config "$(jq -nc --argjson t "$TEMPLATE" '{data_type:"seerr_config", seerr_config:$t.seerr_config}')" "$TOKEN" | jq -r '"seerr_config: " + (.message // .error)'
+
 post set/config "$(jq -nc --argjson c "$CONFIG" --argjson t "$TEMPLATE" \
 	--argjson start "$START" --argjson end "$END" --argjson plex "$PLEX_AUTH" '
 	{data_type:"wrapperr_data", wrapperr_data: (
@@ -75,6 +77,7 @@ post set/config "$(jq -nc --argjson c "$CONFIG" --argjson t "$TEMPLATE" \
 # 3. Tautulli connection + users
 post get/tautulli-connection "$(jq -nc --argjson t "$TEMPLATE" '$t.tautulli_config[0]')" "$TOKEN" \
 	| jq -r '"tautulli connection: " + ((.error | strings) // (.data | tostring))'
+post get/seerr-connection "$(jq -nc --argjson t "$TEMPLATE" '$t.seerr_config')" "$TOKEN" 	| jq -r '"seerr connection: " + ((.error | strings) // (.data | tostring))'
 post sync/users '{}' "$TOKEN" | jq -r '"user sync: " + (.message // .error)'
 post get/users '{}' "$TOKEN" | jq -r '"users: " + ([.data[]?.user_name | select(. != "Local")] | join(", "))'
 
@@ -89,6 +92,7 @@ Seeded.
   Wrapperr:         ${WR_PUBLIC_URL:-?}        admin: $ADMIN_USER / $ADMIN_PASS  (${WR_PUBLIC_URL:-}/admin)
   Mock Tautulli:    $HOST:${MOCKT_PORT:-?}/__mock/info   (requests: /__mock/requests)
   Mock plex.tv:     $HOST:${MOCKP_PORT:-?}/__mock/info
+  Mock Seerr:       $HOST:${MOCKS_PORT:-?}/__mock/info
   Plex auth mode:   $PLEX_AUTH
   Users:            demo-owner, kari, ola, astrid, retired-user (inactive), quiet (no plays);
                     emails work too (kari@test.local). Plex-only: stranger (not in Tautulli)

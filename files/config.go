@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 
@@ -567,6 +568,15 @@ func loadConfigFromDisk() (config models.WrapperrConfig, err error) {
 		config.WrapperrVersion = wrapperr_version_parameter
 	}
 
+	// A config saved before the Seerr cards had switches reads them as off, which
+	// would hide every card. Missing means on.
+	if !cardTogglesSaved(file, "seerr_stats_show_overview") {
+		config.WrapperrCustomize.WrapperrCustomizeSeerr.EnableAllCards()
+	}
+	if !cardTogglesSaved(file, "get_user_activity_stats_show_personality") {
+		config.WrapperrCustomize.WrapperrCustomizeActivity.EnableAllCards()
+	}
+
 	// Create a new Client Key if there is none
 	if config.ClientKey == "" {
 		config.ClientKey = uuid.New().String()
@@ -626,6 +636,12 @@ func loadConfigFromDisk() (config models.WrapperrConfig, err error) {
 	if config.TautulliConfig[0].TautulliPort == 0 {
 		log.Println("Tautulli port on server number 1 is 0, replacing with 80.")
 		config.TautulliConfig[0].TautulliPort = config_default.TautulliConfig[0].TautulliPort
+	}
+
+	// Seerr is off until configured; only the port gets a default. New field, so
+	// no migration: a missing seerr_config reads as disabled.
+	if config.SeerrConfig.SeerrPort == 0 {
+		config.SeerrConfig.SeerrPort = config_default.SeerrConfig.SeerrPort
 	}
 
 	config, err = VerifyNonEmptyCustomValues(config, config_default)
@@ -996,6 +1012,7 @@ func VerifyNonEmptyCustomValues(config models.WrapperrConfig, config_default mod
 	}
 
 	FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &config_default.WrapperrCustomize.WrapperrCustomizeActivity)
+	FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &config_default.WrapperrCustomize.WrapperrCustomizeSeerr)
 
 	if config.WrapperrCustomize.GetYearStatsTitle == "" {
 		config.WrapperrCustomize.GetYearStatsTitle = config_default.WrapperrCustomize.GetYearStatsTitle
@@ -1130,6 +1147,32 @@ func GetTimezones() (timezones models.Timezones, err error) {
 	}
 
 	return
+}
+
+// cardTogglesSaved reports whether the config JSON has a card switch (key is
+// the first one of a section).
+func cardTogglesSaved(data []byte, key string) bool {
+	var raw struct {
+		Customize map[string]json.RawMessage `json:"wrapperr_customize"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return true
+	}
+	_, saved := raw.Customize[key]
+	return saved
+}
+
+// FillSeerrDefaults replaces every empty text of the Seerr section with its
+// default. Every field of the struct is a text, so it walks them by reflection
+// instead of listing each one.
+func FillSeerrDefaults(seerr, defaults *models.WrapperrCustomizeSeerr) {
+	value := reflect.ValueOf(seerr).Elem()
+	fallback := reflect.ValueOf(defaults).Elem()
+	for i := 0; i < value.NumField(); i++ {
+		if value.Field(i).Kind() == reflect.String && value.Field(i).String() == "" {
+			value.Field(i).SetString(fallback.Field(i).String())
+		}
+	}
 }
 
 // FillActivityDefaults replaces every empty text of the activity section with

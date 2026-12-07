@@ -7,6 +7,8 @@ var first_time = false;
 
 var wrapperr_version = '';
 var tautulli_apikey = [];
+var seerr = {};
+var seerr_settings = {};
 
 var password = '';
 var username = '';

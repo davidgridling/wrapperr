@@ -35,7 +35,7 @@ own_running=$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" 
 
 slot_ports() {
 	b=$((18280 + 10 * $1))
-	echo "$((b + 1)) $((b + 2)) $((b + 3))"
+	echo "$((b + 1)) $((b + 2)) $((b + 3)) $((b + 4))"
 }
 
 slot_taken() {
@@ -68,7 +68,7 @@ done
 # Ports sit away from Wrapperr's default 8282 so a dev instance started with
 # `go run .` can keep running next to the harness.
 set -- $(slot_ports "$SLOT")
-MOCKT_PORT=$1; WR_PORT=$2; MOCKP_PORT=$3
+MOCKT_PORT=$1; WR_PORT=$2; MOCKP_PORT=$3; MOCKS_PORT=$4
 
 # Host name the browser on this machine uses. With a remote Docker daemon
 # (DOCKER_HOST=tcp://host:port) the published ports live on that host.
@@ -97,6 +97,7 @@ WR_SLOT=$SLOT
 WR_PORT=$WR_PORT
 MOCKT_PORT=$MOCKT_PORT
 MOCKP_PORT=$MOCKP_PORT
+MOCKS_PORT=$MOCKS_PORT
 WR_PUBLIC_URL=http://$PUBLIC_HOST:$WR_PORT
 WR_PUID=$PUID
 WR_PGID=$PGID
@@ -111,5 +112,6 @@ echo "docker-test ready (slot $SLOT, plex auth: $PLEX_AUTH)"
 echo "  Wrapperr:      http://$PUBLIC_HOST:$WR_PORT"
 echo "  Mock Tautulli: http://$PUBLIC_HOST:$MOCKT_PORT/__mock/info"
 echo "  Mock plex.tv:  http://$PUBLIC_HOST:$MOCKP_PORT/__mock/info"
+echo "  Mock Seerr:    http://$PUBLIC_HOST:$MOCKS_PORT/__mock/info"
 echo
 echo "Next: docker compose up -d --build --wait && ./seed.sh"

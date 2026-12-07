@@ -112,6 +112,22 @@ func ApiSetConfig(context *gin.Context) {
 				config_payload.TautulliConfig[i].TautulliApiKey = apiKey
 			}
 			config.TautulliConfig = config_payload.TautulliConfig
+		case "seerr_config":
+			apiKey, err := resolveSeerrApiKey(config_payload.SeerrConfig, config.SeerrConfig)
+			if err != nil {
+				log.Println("Cannot set new config. Seerr server: " + err.Error() + ".")
+				clientError = "Re-enter the Seerr API key: " + err.Error() + "."
+				return err
+			}
+			config_payload.SeerrConfig.SeerrApiKey = apiKey
+			if config_payload.SeerrConfig.SeerrEnabled {
+				// Reject an unusable address now instead of failing on every statistics request.
+				if _, err := utilities.BuildURL(config_payload.SeerrConfig.SeerrPort, config_payload.SeerrConfig.SeerrIP, config_payload.SeerrConfig.SeerrHttps, config_payload.SeerrConfig.SeerrRoot); err != nil || apiKey == "" {
+					clientError = "Seerr connection details specified are invalid."
+					return errors.New("invalid Seerr connection details")
+				}
+			}
+			config.SeerrConfig = config_payload.SeerrConfig
 		case "wrapperr_customize":
 			config.WrapperrCustomize = config_payload.WrapperrCustomize
 			// An emptied page-text field goes back to its default now
@@ -123,6 +139,7 @@ func ApiSetConfig(context *gin.Context) {
 			}
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
 			files.FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &defaults.WrapperrCustomizeActivity)
+			files.FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &defaults.WrapperrCustomizeSeerr)
 			if config_payload.WrappedStyle != "" {
 				config.WrappedStyle = modules.FindTheme(config_payload.WrappedStyle).ID
 			}

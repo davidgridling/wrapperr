@@ -34,6 +34,10 @@ func redactConfigForAdmin(config models.WrapperrConfig) adminConfigResponse {
 	}
 	config.TautulliConfig = servers
 
+	if config.SeerrConfig.SeerrApiKey != "" {
+		config.SeerrConfig.SeerrApiKey = tautulliApiKeyPlaceholder
+	}
+
 	return adminConfigResponse{WrapperrConfig: config}
 }
 
@@ -71,6 +75,25 @@ func resolveTautulliApiKey(incoming models.TautulliConfig, stored []models.Tautu
 	}
 
 	return key, nil
+}
+
+// resolveSeerrApiKey is resolveTautulliApiKey for the single Seerr server: the
+// stored key is only reused when the address is unchanged, so a masked key can
+// not be sent to a host the admin did not re-authorize.
+func resolveSeerrApiKey(incoming models.SeerrConfig, stored models.SeerrConfig) (string, error) {
+	if incoming.SeerrApiKey != tautulliApiKeyPlaceholder {
+		return incoming.SeerrApiKey, nil
+	}
+
+	if stored.SeerrApiKey == "" ||
+		incoming.SeerrIP != stored.SeerrIP ||
+		incoming.SeerrPort != stored.SeerrPort ||
+		incoming.SeerrRoot != stored.SeerrRoot ||
+		incoming.SeerrHttps != stored.SeerrHttps {
+		return "", errors.New("a stored key is only reused for the same IP, port, URL base and HTTPS setting")
+	}
+
+	return stored.SeerrApiKey, nil
 }
 
 // redactApiKey removes an API key from a message, both as typed and in the

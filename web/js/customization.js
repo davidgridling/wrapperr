@@ -1,3 +1,49 @@
+// Fields of the "Custom text" group of the Seerr section; see activityTextFields.
+var seerrTextFields = [
+    {key: "seerr_stats_title", label: "Section title", placeholders: ""},
+    {key: "seerr_stats_subtitle", label: "Section subtitle", placeholders: ""},
+    {key: "seerr_stats_subsubtitle", label: "Section sub-subtitle", placeholders: ""},
+    {key: "seerr_stats_overview_title", label: "Overview title", placeholders: "{total}"},
+    {key: "seerr_stats_overview_subtitle", label: "Overview text", placeholders: "{movies} {shows} {four_k}"},
+    {key: "seerr_stats_others_title", label: "Others watched title", placeholders: ""},
+    {key: "seerr_stats_others_subtitle", label: "Others watched text", placeholders: "{others_plays} {others_viewers} {top_title} {top_plays}"},
+    {key: "seerr_stats_speed_title", label: "Request to first play title", placeholders: ""},
+    {key: "seerr_stats_speed_fastest", label: "Fastest text", placeholders: "{title} {time}"},
+    {key: "seerr_stats_speed_slowest", label: "Slowest text", placeholders: "{title} {time}"},
+    {key: "seerr_stats_unwatched_title", label: "Unwatched title", placeholders: ""},
+    {key: "seerr_stats_unwatched_subtitle", label: "Unwatched text", placeholders: "{unwatched} {title} {days}"},
+    {key: "seerr_stats_habit_title", label: "Request habit title", placeholders: ""},
+    {key: "seerr_stats_habit_subtitle", label: "Request habit text", placeholders: "{weekday} {hour}"},
+    {key: "seerr_stats_status_title", label: "Declined and pending title", placeholders: ""},
+    {key: "seerr_stats_status_subtitle", label: "Declined and pending text", placeholders: "{declined} {pending}"},
+    {key: "seerr_stats_status_pending", label: "Longest pending text", placeholders: "{title} {days}"},
+    {key: "seerr_stats_binger_title", label: "Season binger title", placeholders: ""},
+    {key: "seerr_stats_binger_subtitle", label: "Season binger text", placeholders: "{title} {seasons}"}
+];
+
+// The cards of the Seerr section, each with its own switch.
+var seerrCards = [
+    {key: "seerr_stats_show_overview", label: "Overview"},
+    {key: "seerr_stats_show_others", label: "Others watched your requests"},
+    {key: "seerr_stats_show_speed", label: "Request to first play"},
+    {key: "seerr_stats_show_unwatched", label: "Request graveyard"},
+    {key: "seerr_stats_show_habit", label: "Request habits"},
+    {key: "seerr_stats_show_status", label: "Declined and pending"},
+    {key: "seerr_stats_show_binger", label: "Season binger"}
+];
+
+// The cards of the habits section, each with its own switch.
+var activityCards = [
+    {key: "get_user_activity_stats_show_personality", label: "Watching personality"},
+    {key: "get_user_activity_stats_show_busiest_day", label: "Busiest day"},
+    {key: "get_user_activity_stats_show_weekday", label: "Favourite weekday"},
+    {key: "get_user_activity_stats_show_streak", label: "Longest streak"},
+    {key: "get_user_activity_stats_show_sitting", label: "Longest sitting"},
+    {key: "get_user_activity_stats_show_rewatched", label: "Most rewatched"},
+    {key: "get_user_activity_stats_show_first_last", label: "First and last play"},
+    {key: "get_user_activity_stats_show_months", label: "Activity per month"}
+];
+
 // Fields of the "Custom text" group of the habits section. Placeholders in
 // {braces} are replaced on the page. An emptied field goes back to its default.
 var activityTextFields = [
@@ -771,6 +817,13 @@ function loadAdminPage() {
     html += '/><br>';
     html += '</div>';
 
+    activityCards.forEach(function(card) {
+        html += '<div class="form-group">';
+        html += '<label for="' + card.key + '" title="Shows this card in the habits section.">' + escapeHtml(card.label) + ':<br>';
+        html += '<input type="checkbox" class="form-control" id="' + card.key + '" ' + (activity_settings[card.key] ? 'checked ' : '') + '/></label>';
+        html += '</div>';
+    });
+
     html += '<div class="form_hidden" id="get_user_activity_stats_custom">';
         html += '<div class="form_block">';
         activityTextFields.forEach(function(field) {
@@ -786,6 +839,34 @@ function loadAdminPage() {
 
     html += '<div class="form-group newline">';
     html += buttonHtml({label: "Custom text", icon: "tweak.svg", id: "get_user_activity_stats_custom_button", action: "toggle_hidden_form", data: {target: "get_user_activity_stats_custom"}});
+    html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += '<hr data-title="Seerr requests">';
+    html += '</div>';
+
+    seerrCards.forEach(function(card) {
+        html += '<div class="form-group">';
+        html += '<label for="' + card.key + '" title="Shows this card in the requests section. The section needs the Seerr connection (Seerr page) and only shows for people who made requests.">' + escapeHtml(card.label) + ':<br>';
+        html += '<input type="checkbox" class="form-control" id="' + card.key + '" ' + (seerr_settings[card.key] ? 'checked ' : '') + '/></label>';
+        html += '</div>';
+    });
+
+    html += '<div class="form_hidden" id="seerr_stats_custom">';
+        html += '<div class="form_block">';
+        seerrTextFields.forEach(function(field) {
+            var id = 'seerr_text_' + field.key;
+            var hint = field.placeholders ? ' Placeholders: ' + field.placeholders + '.' : '';
+            html += '<div class="form-group">';
+            html += '<label for="' + id + '" title="' + escapeHtml('Text of the requests section.' + hint + ' Empty means the default.') + '">' + escapeHtml(field.label) + ':<br>';
+            html += '<textarea cols="40" rows="2" class="form-control" id="' + id + '" autocomplete="off">' + escapeHtml(seerr_settings[field.key] || '') + '</textarea></label>';
+            html += '</div>';
+        });
+        html += '</div>';
+    html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += buttonHtml({label: "Custom text", icon: "tweak.svg", id: "seerr_stats_custom_button", action: "toggle_hidden_form", data: {target: "seerr_stats_custom"}});
     html += '</div>';
 
     html += '<div class="form-group newline">';
@@ -1487,7 +1568,18 @@ function set_wrapperr_customization_call() {
     activityTextFields.forEach(function(field) {
         activity_settings[field.key] = document.getElementById('activity_text_' + field.key).value;
     });
+    activityCards.forEach(function(card) {
+        activity_settings[card.key] = document.getElementById(card.key).checked;
+    });
     Object.assign(wrapperr_customization_form.wrapperr_customize, activity_settings, { "get_user_activity_stats" : get_user_activity_stats });
+
+    seerrCards.forEach(function(card) {
+        seerr_settings[card.key] = document.getElementById(card.key).checked;
+    });
+    seerrTextFields.forEach(function(field) {
+        seerr_settings[field.key] = document.getElementById('seerr_text_' + field.key).value;
+    });
+    Object.assign(wrapperr_customization_form.wrapperr_customize, seerr_settings);
 
     wrapperr_customization_form.wrapped_style = wrapped_style;
 

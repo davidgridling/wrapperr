@@ -23,6 +23,7 @@ Admin: `admin` / `Password123` at `/admin`.
 | `wrapperr` | 18282 | Built from `..` (uncommitted changes included). Config volume: `data/wrapperr/config/` |
 | `mock-tautulli` | 18281 | Tautulli API v2 double: `status`, `get_users`, `get_history`, `pms_image_proxy` |
 | `mock-plex` | 18283 | plex.tv double: PINs, `/api/v2/user`, a fake sign-in page at `/auth` |
+| `mock-seerr` | 18284 | Seerr double: `/api/v1/request` (paged) and `/movie/{id}`, `/tv/{id}`. Requests are Kari's, Ola's and the owner's, tied to the fixture titles. The API key picks the scenario like the Tautulli mock (`demo`, `xss`, `redirect`, `malformed`) |
 
 The ports are off Wrapperr's default 8282 so a `go run .` dev instance can run
 next to the harness. Each checkout gets its own compose project and port

@@ -6,6 +6,7 @@ var adminBrandName = 'Wrapperr';
 var ADMIN_PAGES = [
     {path: "", title: "Overview", description: "Set up Wrapperr and keep an eye on it.", icon: "about.svg"},
     {path: "/tautulli", title: "Tautulli", description: "The Tautulli servers Wrapperr gets the watch history from.", icon: "synchronize.svg"},
+    {path: "/seerr", title: "Seerr", description: "Connect Seerr to add funny request statistics to the wrapped pages.", icon: "synchronize.svg"},
     {path: "/settings", title: "Settings", description: "The wrapped period, time zone, sign-in and caching.", icon: "config.svg"},
     {path: "/customization", title: "Customization", description: "The look and the wording of the wrapped pages, and which statistics they show.", icon: "tweak.svg"},
     {path: "/caching", title: "Caching", description: "Download the watch history ahead of time so the wrapped pages load fast.", icon: "download.svg"},
@@ -324,6 +325,7 @@ function get_config() {
                 showAdminPageError(result.error);
             } else {
                 tautulli = result.data.tautulli_config;
+                seerr = result.data.seerr_config || {};
 
                 timezone = result.data.timezone;
                 create_share_links = result.data.create_share_links;
@@ -437,6 +439,13 @@ function get_config() {
                     }
                 });
                 get_user_activity_stats = result.data.wrapperr_customize.get_user_activity_stats;
+
+                seerr_settings = {};
+                Object.keys(result.data.wrapperr_customize).forEach(function(key) {
+                    if(key.indexOf('seerr_stats_') === 0) {
+                        seerr_settings[key] = result.data.wrapperr_customize[key];
+                    }
+                });
 
                 get_user_music_stats = result.data.wrapperr_customize.get_user_music_stats;
                 get_user_music_stats_title = result.data.wrapperr_customize.get_user_music_stats_title;

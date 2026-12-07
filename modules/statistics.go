@@ -106,6 +106,9 @@ func GetWrapperStatistics(user_name string, user_friendlyname string, user_id in
 		return wrapperrReply, cachingComplete, errors.New("Failed to wrap data.")
 	}
 
+	// Seerr is optional and failures inside it only leave the section out.
+	wrapperrReply.Seerr = SeerrGetStats(config, user_id, user_email, wrapperr_data, location)
+
 	return wrapperrReply, cachingComplete, err
 }
 

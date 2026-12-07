@@ -32,6 +32,7 @@ Wrapperr is a website-based application for pulling Plex user statistics within 
 - Custom timeframes for statistics
 - Plex Auth for login
 - Supports multiple Tautulli servers
+- Optional [Seerr](https://github.com/seerr-team/seerr) connection for funny request statistics (requests nobody watched, how long until the first play, ...). Set it up on the Seerr page of the admin
 - Friendly, dynamic presentation of statistics with nice illustrations
 - Customizable text options
 - Customizable appearance/results

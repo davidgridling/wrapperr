@@ -424,6 +424,50 @@ func ApiGetTautulliConncection(context *gin.Context) {
 	return
 }
 
+// Admin route that tests a Seerr address and API key. The key may be the mask
+// the admin UI holds, in which case the stored key is used for the same address.
+func ApiGetSeerrConnection(context *gin.Context) {
+	var seerrConnection models.SeerrConfig
+	if err := context.ShouldBindJSON(&seerrConnection); err != nil {
+		log.Println("Failed to parse request. Error: " + err.Error())
+		context.JSON(http.StatusBadRequest, gin.H{"error": "Failed to parse request."})
+		context.Abort()
+		return
+	}
+
+	config, err := files.GetConfig()
+	if err != nil {
+		log.Println("Failed to load Wrapperr configuration. Error: " + err.Error())
+		context.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load Wrapperr configuration."})
+		context.Abort()
+		return
+	}
+
+	apiKey, err := resolveSeerrApiKey(seerrConnection, config.SeerrConfig)
+	if err != nil {
+		log.Println("Cannot test Seerr connection. " + err.Error() + ".")
+		context.JSON(http.StatusBadRequest, gin.H{"error": "Re-enter the Seerr API key: " + err.Error() + "."})
+		context.Abort()
+		return
+	}
+	seerrConnection.SeerrApiKey = apiKey
+
+	if seerrConnection.SeerrApiKey == "" || seerrConnection.SeerrIP == "" || seerrConnection.SeerrPort == 0 {
+		context.JSON(http.StatusBadRequest, gin.H{"error": "Seerr connection details specified are invalid."})
+		context.Abort()
+		return
+	}
+
+	if err := modules.SeerrTestConnection(seerrConnection); err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"error": redactApiKey(err.Error(), apiKey)})
+		context.Abort()
+		return
+	}
+
+	log.Println("Tested Seerr connection." + utilities.GetOriginIPString(context))
+	context.JSON(http.StatusOK, models.BooleanReply{Message: "Tested Seerr connection.", Error: false, Data: true})
+}
+
 // Get shareable link
 func ApiGetShareLink(context *gin.Context) {
 	config_bool, err := files.GetConfigState()

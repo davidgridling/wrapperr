@@ -418,3 +418,25 @@ func TestApiGetTautulliConnectionErrorDoesNotLeakStoredKey(t *testing.T) {
 		}
 	}
 }
+
+func TestResolveSeerrApiKey(t *testing.T) {
+	stored := models.SeerrConfig{SeerrApiKey: "real", SeerrIP: "seerr", SeerrPort: 5055}
+
+	if key, err := resolveSeerrApiKey(models.SeerrConfig{SeerrApiKey: "typed", SeerrIP: "other", SeerrPort: 1}, stored); err != nil || key != "typed" {
+		t.Fatalf("typed key: got %q, %v", key, err)
+	}
+	if key, err := resolveSeerrApiKey(models.SeerrConfig{SeerrApiKey: tautulliApiKeyPlaceholder, SeerrIP: "seerr", SeerrPort: 5055}, stored); err != nil || key != "real" {
+		t.Fatalf("same address: got %q, %v", key, err)
+	}
+	// A masked key must never travel to a different host.
+	if _, err := resolveSeerrApiKey(models.SeerrConfig{SeerrApiKey: tautulliApiKeyPlaceholder, SeerrIP: "evil", SeerrPort: 5055}, stored); err == nil {
+		t.Fatal("stored key reused for another host")
+	}
+}
+
+func TestRedactConfigMasksSeerrKey(t *testing.T) {
+	config := models.WrapperrConfig{SeerrConfig: models.SeerrConfig{SeerrApiKey: "real"}}
+	if got := redactConfigForAdmin(config).SeerrConfig.SeerrApiKey; got != tautulliApiKeyPlaceholder {
+		t.Fatalf("Seerr key not masked: %q", got)
+	}
+}

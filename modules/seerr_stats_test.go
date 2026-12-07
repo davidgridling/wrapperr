@@ -1,0 +1,112 @@
+package modules
+
+import (
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/aunefyren/wrapperr/models"
+)
+
+func seerrReq(status int, mediaType string, tmdb int, created string, plexID int) models.SeerrRequest {
+	r := models.SeerrRequest{Status: status, CreatedAt: created, Type: mediaType}
+	r.Media.MediaType = mediaType
+	r.Media.TmdbID = tmdb
+	r.RequestedBy.PlexID = plexID
+	return r
+}
+
+func TestSeerrUserRequestsMatching(t *testing.T) {
+	from := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	to := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
+	a := seerrReq(2, "movie", 1, "2026-03-01T10:00:00.000Z", 7)
+	b := seerrReq(2, "movie", 2, "2026-03-01T10:00:00.000Z", 8)
+	old := seerrReq(2, "movie", 3, "2025-03-01T10:00:00.000Z", 7)
+	a.RequestedBy.Email = "me@example.com"
+	b.RequestedBy.Email = ""
+	reqs := []models.SeerrRequest{a, b, old}
+
+	if got := seerrUserRequests(reqs, 7, "", true, from, to); len(got) != 1 || got[0].Media.TmdbID != 1 {
+		t.Fatalf("plex id match + window: %+v", got)
+	}
+	if got := seerrUserRequests(reqs, 0, "", true, from, to); len(got) != 0 {
+		t.Fatal("user id 0 must not match")
+	}
+	if got := seerrUserRequests(reqs, 7, " ME@example.com ", false, from, to); len(got) != 1 {
+		t.Fatalf("email match: %+v", got)
+	}
+	// An empty email must not match Seerr users that have none.
+	if got := seerrUserRequests(reqs, 7, "", false, from, to); len(got) != 0 {
+		t.Fatal("empty email matched")
+	}
+}
+
+func TestSeerrComputeStats(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	created := time.Date(2026, 3, 1, 22, 0, 0, 0, time.UTC) // a Sunday, 22:00
+	cu := int(created.Unix())
+
+	titles := map[int]struct {
+		title string
+		year  int
+	}{1: {"Dune", 2021}, 2: {"Severance", 2022}, 3: {"Nobody Watched", 2020}, 4: {"Waiting", 2020}}
+	resolve := func(mediaType string, id int) (string, int, error) {
+		if tt, ok := titles[id]; ok {
+			return tt.title, tt.year, nil
+		}
+		return "", 0, errors.New("no")
+	}
+
+	movie := seerrReq(2, "movie", 1, created.Format(time.RFC3339), 7)
+	movie.Is4K = true
+	show := seerrReq(2, "tv", 2, created.Format(time.RFC3339), 7)
+	show.Seasons = make([]struct {
+		SeasonNumber int `json:"seasonNumber"`
+	}, 3)
+	unwatched := seerrReq(2, "movie", 3, created.Format(time.RFC3339), 7)
+	pending := seerrReq(1, "movie", 4, created.Format(time.RFC3339), 7)
+	declined := seerrReq(3, "movie", 5, created.Format(time.RFC3339), 7)
+	mine := []models.SeerrRequest{movie, show, unwatched, pending, declined}
+
+	days := []models.WrapperrDay{{Data: []models.TautulliEntry{
+		// Own play before the request: ignored. Remake from 1984: ignored.
+		{MediaType: "movie", Title: "Dune", Year: 2021, UserID: 7, Date: cu - 100},
+		{MediaType: "movie", Title: "Dune", Year: 1984, UserID: 9, Date: cu + 10},
+		// Others watch it two hours later, one of them twice.
+		{MediaType: "movie", Title: "Dune", Year: 2021, UserID: 9, Date: cu + 7200},
+		{MediaType: "movie", Title: "Dune", Year: 2021, UserID: 9, Date: cu + 8000},
+		{MediaType: "movie", Title: "dune!", Year: 2021, UserID: 10, Date: cu + 9000},
+		// Episodes count for the requested show.
+		{MediaType: "episode", GrandparentTitle: "Severance", UserID: 7, Date: cu + 3*24*3600},
+	}}}
+
+	stats := seerrComputeStats(mine, days, 7, resolve, time.UTC, now)
+
+	if stats.Total != 5 || stats.Movies != 4 || stats.Shows != 1 || stats.FourK != 1 {
+		t.Fatalf("counts: %+v", stats)
+	}
+	if stats.Pending != 1 || stats.Declined != 1 || stats.Approved != 3 {
+		t.Fatalf("status counts: %+v", stats)
+	}
+	if stats.BusiestHour != 22 || stats.BusiestWeekday != int(time.Sunday) {
+		t.Fatalf("busiest: %d %d", stats.BusiestHour, stats.BusiestWeekday)
+	}
+	if stats.OthersPlays != 3 || stats.OthersViewers != 2 || stats.TopRequest.Title != "Dune" {
+		t.Fatalf("others: %+v", stats)
+	}
+	if stats.FastestWatch.Title != "Dune" || stats.FastestWatch.Value != 2 {
+		t.Fatalf("fastest: %+v", stats.FastestWatch)
+	}
+	if stats.SlowestWatch.Title != "Severance" || stats.SlowestWatch.Value != 72 {
+		t.Fatalf("slowest: %+v", stats.SlowestWatch)
+	}
+	if stats.Unwatched != 1 || stats.LongestUnwatched.Title != "Nobody Watched" {
+		t.Fatalf("unwatched: %+v", stats)
+	}
+	if stats.LongestPending.Title != "Waiting" || stats.LongestPending.Value != 274 {
+		t.Fatalf("pending: %+v", stats.LongestPending)
+	}
+	if stats.SeasonBinger.Title != "Severance" || stats.SeasonBinger.Value != 3 {
+		t.Fatalf("seasons: %+v", stats.SeasonBinger)
+	}
+}

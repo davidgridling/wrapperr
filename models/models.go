@@ -157,6 +157,7 @@ type WrapperrCustomize struct {
 	WrapperrShareCardStreakValue   string `json:"wrapperr_share_card_streak_value"`
 
 	WrapperrCustomizeActivity
+	WrapperrCustomizeSeerr
 }
 
 // pageTextFields maps the JSON name of each page-text field to the field.
@@ -262,6 +263,14 @@ type WrapperrVersion struct {
 // WrapperrCustomize, so its fields sit flat in the JSON like all the others.
 type WrapperrCustomizeActivity struct {
 	GetUserActivityStats                             bool   `json:"get_user_activity_stats"`
+	GetUserActivityStatsShowPersonality              bool   `json:"get_user_activity_stats_show_personality"`
+	GetUserActivityStatsShowBusiestDay               bool   `json:"get_user_activity_stats_show_busiest_day"`
+	GetUserActivityStatsShowWeekday                  bool   `json:"get_user_activity_stats_show_weekday"`
+	GetUserActivityStatsShowStreak                   bool   `json:"get_user_activity_stats_show_streak"`
+	GetUserActivityStatsShowSitting                  bool   `json:"get_user_activity_stats_show_sitting"`
+	GetUserActivityStatsShowRewatched                bool   `json:"get_user_activity_stats_show_rewatched"`
+	GetUserActivityStatsShowFirstLast                bool   `json:"get_user_activity_stats_show_first_last"`
+	GetUserActivityStatsShowMonths                   bool   `json:"get_user_activity_stats_show_months"`
 	GetUserActivityStatsTitle                        string `json:"get_user_activity_stats_title"`
 	GetUserActivityStatsSubtitle                     string `json:"get_user_activity_stats_subtitle"`
 	GetUserActivityStatsSubsubtitle                  string `json:"get_user_activity_stats_subsubtitle"`
@@ -381,6 +390,8 @@ type WrapperrStatisticsReply struct {
 			Error   bool   `json:"error"`
 		} `json:"year_users"`
 	} `json:"year_stats"`
+	// Request statistics from Seerr; absent when Seerr is off or the user has no requests.
+	Seerr *SeerrStats `json:"seerr,omitempty"`
 }
 
 type WrapperrStatisticsUser struct {

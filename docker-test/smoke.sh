@@ -81,6 +81,11 @@ check "tautulli connection test" '.data == true' \
 	"$(post get/tautulli-connection '{"tautulli_ip":"mock-tautulli","tautulli_port":8080,"tautulli_apikey":"demo"}' "$ADMIN")"
 check "tautulli bad key is rejected" '.error != null' \
 	"$(post get/tautulli-connection '{"tautulli_ip":"mock-tautulli","tautulli_port":8080,"tautulli_apikey":"wrong"}' "$ADMIN")"
+# Seerr: the key is masked like Tautulli's and the connection test works.
+check "admin config hides the Seerr key" '.data.seerr_config.seerr_apikey == "********" and .data.seerr_config.seerr_enabled == true' "$(post get/config '{}' "$ADMIN")"
+check "seerr connection test" '.data == true' 	"$(post get/seerr-connection '{"seerr_ip":"mock-seerr","seerr_port":8080,"seerr_apikey":"********"}' "$ADMIN")"
+check "seerr masked key is refused for a new address" '.error != null' 	"$(post get/seerr-connection '{"seerr_ip":"mock-tautulli","seerr_port":8080,"seerr_apikey":"********"}' "$ADMIN")"
+check "seerr bad key is rejected" '.error != null' 	"$(post get/seerr-connection '{"seerr_ip":"mock-seerr","seerr_port":8080,"seerr_apikey":"wrong"}' "$ADMIN")"
 check "users synced" '[.data[].user_name] | index("kari") != null' "$(post get/users '{}' "$ADMIN")"
 
 if [ "$PLEX_AUTH" = "true" ]; then
@@ -117,6 +122,10 @@ fi
 check "statistics for kari" '.user.name == "kari" and .error != true' "$STATS"
 check "kari has show stats" '.user.user_shows.data.shows_duration[0] != null' "$STATS"
 check "kari has a show buddy" '.user.user_shows.data.show_buddy.error == false' "$STATS"
+# Requests match the user by Plex ID (Plex Auth) or email (search).
+check "kari has Seerr request stats" '.seerr.available == true and .seerr.total == 7 and .seerr.four_k == 1 and .seerr.declined == 1 and .seerr.pending == 1' "$STATS"
+check "Seerr graveyard names the unplayed request" '.seerr.unwatched >= 1 and .seerr.longest_unwatched.title == "An Obscure Documentary About Moss"' "$STATS"
+check "Seerr stats carry no other user names" '(.seerr | tostring | test("Ola|ola@|Astrid") | not)' "$STATS"
 check "year stats present" '.year_stats.year_shows.error == false and .year_stats.year_users.error == false' "$STATS"
 
 # Every statistics request syncs users.json and records the visit. Parallel
