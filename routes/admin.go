@@ -327,7 +327,7 @@ func ApiGetTimezones(context *gin.Context) {
 
 // ApiGetThemes lists the looks the admin can pick from.
 func ApiGetThemes(context *gin.Context) {
-	context.JSON(http.StatusOK, gin.H{"message": "Themes received.", "error": false, "data": modules.LoadThemes("web")})
+	context.JSON(http.StatusOK, gin.H{"message": "Themes received.", "error": false, "data": modules.LoadThemes("web", files.ThemesDir())})
 }
 
 func ApiWrapperCacheStatistics(context *gin.Context) {

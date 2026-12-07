@@ -2,13 +2,28 @@
 
 A theme is a look for the public pages (front page, wrapped page, share
 links). The admin picks one under **Customization → Look of the wrapped pages** (a table with each theme's description).
-The list is read from this folder, so adding a theme is adding a folder.
-**Classic** is built in (it is `wrapped.css` alone); everything else is here.
+The list is read from two folders, so adding a theme is adding a folder:
+
+- `web/assets/themes/` holds the themes that ship with Wrapperr: **Colorful**,
+  the default, and the template.
+- **`config/themes/`** holds your own. It is in the config volume, so it
+  survives updates and needs no rebuild of the image (in Docker, put the
+  folder in the directory you mount at `/app/config`). If one of your folders
+  has the id of a shipped theme, yours replaces it.
+
+**Classic** is built in (it is `wrapped.css` alone). A theme that is chosen
+but no longer exists (deleted, renamed) falls back to Colorful.
+
+More looks to start from (Winter, Pulse, Cinephile) are in
+[`docs/themes-examples/`](../../../docs/themes-examples/README.md): copy one
+into `config/themes/`.
 
 ## Make a theme
 
-1. Copy `_template/` to `<id>/`. The id is lower case letters, digits and
-   dashes (`ocean`, `night-mode`). Folders starting with `_` are ignored.
+1. Copy `_template/` to `config/themes/<id>/`. The id is lower case letters,
+   digits and dashes (`ocean`, `night-mode`). Folders starting with `_` are
+   ignored. Only `.css`, `.svg`, `.png`, `.jpg`, `.webp`, `.gif` and font files
+   are served from your folder, up to three levels deep (`img/sticker.svg`).
 2. Edit `theme.json`.
 3. In `theme.css` change `body.style-my-theme` to `body.style-<id>` and set the
    variables you want. Anything you leave out keeps the classic look.

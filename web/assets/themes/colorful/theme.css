@@ -49,41 +49,6 @@ body.style-colorful .status b {
     font-weight: 800;
 }
 
-/* --- Slides: each section fills the screen and the scroll settles on it ------
-   "mandatory" with scroll-snap-stop: always, so one scroll jumps one section; sections taller than the screen (long lists) still scroll
-   freely inside. The sections sit close together; the backdrop does the separating. */
-
-html:has(body.style-colorful) {
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
-}
-
-body.style-colorful .section,
-body.style-colorful .section-bookend {
-    min-height: 100vh;
-    min-height: 100svh;
-    padding: 4em 0 7em;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    scroll-snap-align: start end;
-    scroll-snap-stop: always;
-}
-
-@media (max-width: 768px) {
-    body.style-colorful .section,
-    body.style-colorful .section-bookend {
-        padding: 3em 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html:has(body.style-colorful) {
-        scroll-behavior: auto;
-    }
-}
-
 /* --- Pictures: movie-night stickers in place of the stock illustrations ------- */
 
 body.style-colorful img[src$="finished-illustration.svg"] { content: url("img/clapper.svg"); }

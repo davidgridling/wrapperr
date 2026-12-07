@@ -200,6 +200,8 @@
         "wrapperr_api_error":"The server's reply could not be read. Try again in a moment.",
         "wrapperr_share_button":"Share wrapped page",
         "wrapperr_return":"Return",
+        "wrapperr_story_next":"Next",
+        "wrapperr_story_previous":"Back",
         "wrapperr_share_card":"Save share card",
         "wrapperr_share_card_failed":"The card could not be made. Try again in a moment.",
         "wrapperr_share_card_title":"{username}'s wrapped",
@@ -240,7 +242,6 @@
 	"use_logs": true,
 	"create_share_links": true,
 	"plex_auth": true,
-	"winter_theme": true,
     "basic_auth": false,
     "disable_admin_page": false,
     "trusted_proxies": ""

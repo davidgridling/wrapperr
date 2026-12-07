@@ -64,7 +64,7 @@ post set/config "$(jq -nc --argjson c "$CONFIG" --argjson t "$TEMPLATE" \
 	--argjson start "$START" --argjson end "$END" --argjson plex "$PLEX_AUTH" '
 	{data_type:"wrapperr_data", wrapperr_data: (
 		($c | {use_cache, use_logs, plex_auth, basic_auth, wrapperr_root, create_share_links, timezone,
-		       application_name, application_url, wrapped_start, wrapped_end, winter_theme,
+		       application_name, application_url, wrapped_start, wrapped_end,
 		       wrapped_dynamic, wrapped_dynamic_days, trusted_proxies})
 		+ $t.wrapperr_data
 		+ {wrapped_start:$start, wrapped_end:$end, plex_auth:$plex}

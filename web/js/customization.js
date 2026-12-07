@@ -87,6 +87,8 @@ var pageTextFields = [
     {key: "wrapperr_loading", label: "Text while loading"},
     {key: "wrapperr_share_button", label: "'Share wrapped page' button"},
     {key: "wrapperr_return", label: "'Return' button"},
+    {key: "wrapperr_story_next", label: "'Next' button between cards"},
+    {key: "wrapperr_story_previous", label: "'Back' button between cards"},
     {key: "wrapperr_share_link_title", label: "Share link heading"},
     {key: "wrapperr_share_link_copy", label: "Share link 'copy' button hint"},
     {key: "wrapperr_share_link_open", label: "Share link 'open' button hint"},
@@ -1268,6 +1270,10 @@ function getThemes() {
             }
 
             var body = document.getElementById('theme_table_body');
+            // A stored theme that no longer exists shows the default as chosen.
+            if(!result.data.some(function(theme) { return theme.id === wrapped_style; })) {
+                wrapped_style = 'colorful';
+            }
             result.data.forEach(function(theme) {
                 var row = body.insertRow();
                 row.insertCell().textContent = theme.name;

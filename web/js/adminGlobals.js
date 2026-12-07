@@ -34,7 +34,7 @@ var poster_cache_max_age_days = 30;
 
 var client_id = '';
 var wrapperr_root = '';
-var wrapped_style = 'classic';
+var wrapped_style = 'colorful';
 var application_name_str = '';
 var application_url_str = '';
 

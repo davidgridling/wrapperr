@@ -27,7 +27,6 @@
     "create_share_links": true,
     "timezone": "Europe/Oslo",
     "application_name": "Wrapperr (docker-test)",
-    "winter_theme": false,
     "wrapped_dynamic": false,
     "wrapped_dynamic_days": 365
   },

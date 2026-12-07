@@ -139,6 +139,8 @@ type WrapperrCustomize struct {
 	WrapperrApiError               string `json:"wrapperr_api_error"`
 	WrapperrShareButton            string `json:"wrapperr_share_button"`
 	WrapperrReturn                 string `json:"wrapperr_return"`
+	WrapperrStoryNext              string `json:"wrapperr_story_next"`
+	WrapperrStoryPrevious          string `json:"wrapperr_story_previous"`
 	WrapperrShareLinkTitle         string `json:"wrapperr_share_link_title"`
 	WrapperrShareLinkCopy          string `json:"wrapperr_share_link_copy"`
 	WrapperrShareLinkOpen          string `json:"wrapperr_share_link_open"`
@@ -176,6 +178,8 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_api_error":                 &c.WrapperrApiError,
 		"wrapperr_share_button":              &c.WrapperrShareButton,
 		"wrapperr_return":                    &c.WrapperrReturn,
+		"wrapperr_story_next":                &c.WrapperrStoryNext,
+		"wrapperr_story_previous":            &c.WrapperrStoryPrevious,
 		"wrapperr_share_link_title":          &c.WrapperrShareLinkTitle,
 		"wrapperr_share_link_copy":           &c.WrapperrShareLinkCopy,
 		"wrapperr_share_link_open":           &c.WrapperrShareLinkOpen,

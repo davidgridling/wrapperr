@@ -403,7 +403,6 @@ func CreateConfigFile() error {
 	config.TautulliConfig = append(config.TautulliConfig, tautulli_config)
 
 	config.CreateShareLinks = true
-	config.WinterTheme = true
 	config.BasicAuth = false
 	config.WrappedDynamic = false
 	config.WrappedDynamicDays = 0

@@ -120,7 +120,7 @@ How it works:
 | `BASIC_AUTH` | `--basicauth` | `basic_auth` | bool | Use the browser's login prompt (HTTP Basic) for the admin login instead of the login form. |
 | `USE_CACHE` | `--usecache` | `use_cache` | bool | Cache Tautulli data to disk. |
 | `USE_LOGS` | `--uselogs` | `use_logs` | bool | Write logs to file and stdout. |
-| `WINTER_THEME` | `--wintertheme` | `winter_theme` | bool | Use the winter theme (`true`), or switch back to classic if winter was in use (`false`). The look can also be picked on the Customization page (`wrapped_style`). |
+| `WINTER_THEME` | `--wintertheme` | | | **Deprecated, has no effect** (a warning is logged). Pick the look on the Customization page. Winter is an example theme: copy `docs/themes-examples/winter` into `config/themes/`. |
 | `DISABLE_ADMIN_PAGE` | `--disableadminpage` | `disable_admin_page` | bool | Disable the admin web pages. |
 | `TRUSTED_PROXIES` | `--trustedproxies` | `trusted_proxies` | string | Comma-separated IPs/CIDR ranges of your reverse proxies (e.g. `172.18.0.0/16`). Only these may set `X-Forwarded-For`/`X-Forwarded-Proto`. Empty (default) trusts none. Restart to apply. |
 | `PUID` | _Docker only_ | — | int | UID the container runs Wrapperr as (default `1000`). |

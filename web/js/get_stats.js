@@ -168,36 +168,8 @@ function load_page(data){
     search_box.style.display = "none";
     login_content.style.display = "none";
 
-    // Load the introduction
-    load_introduction();
-
-    // Load the segments based on configuration
-    if(!results.user.user_movies.error && functions.get_user_movie_stats) {
-        load_movies();
-    }
-	
-    if(!results.user.user_shows.error && functions.get_user_show_stats) {
-        load_shows();
-    }
-	
-	if(!results.user.user_music.error && functions.get_user_music_stats) {
-        load_music();
-    }
-
-    if(functions.get_user_activity_stats && results.user.user_activity && !results.user.user_activity.error && results.user.user_activity.data.total_plays > 0) {
-        loadActivity();
-    }
-
-    if(results.seerr && results.seerr.available && results.seerr.total > 0) {
-        loadSeerr();
-    }
-
-    if(!results.year_stats.error && (functions.get_year_stats_movies || functions.get_year_stats_shows || functions.get_year_stats_music)) {
-        load_users();
-    }
-
-    // Load the outro
-    load_outro();
+    // One card at a time (storyCards.js)
+    renderStory();
 }
 
 //INTRODUCTION
@@ -220,7 +192,7 @@ function load_introduction() {
 
     text += "</div>";
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 // Toggle list to plays or duration
@@ -378,7 +350,7 @@ function load_movies() {
 
         text += empty_section_html('orangered', functions.get_user_movie_stats_title, functions.get_user_movie_stats_subtitle_none, functions.get_user_movie_stats_subsubtitle_none);
     }
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 // empty_section_html builds a section with nothing to show (0 movies, shows
@@ -514,7 +486,7 @@ function load_shows() {
         text += empty_section_html('orangeyellow', functions.get_user_show_stats_title, functions.get_user_show_stats_subtitle_none, functions.get_user_show_stats_subsubtitle_none);
     }
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 //MUSIC
@@ -633,7 +605,7 @@ function load_music() {
         text += empty_section_html('mango', functions.get_user_music_stats_title, functions.get_user_music_stats_subtitle_none, functions.get_user_music_stats_subsubtitle_none);
         }
 	
-	document.getElementById("search_results").innerHTML += text;
+	return text;
 }
 
 function oldest_movie(array, functions_data) {
@@ -1458,7 +1430,7 @@ function loadActivity() {
 
     text += "</div>";
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 //SEERR (the user's requests)
@@ -1567,7 +1539,7 @@ function loadSeerr() {
 
     // Every card switched off or empty: leave the whole section out.
     if(cards.length === 0) {
-        return;
+        return "";
     }
 
     var text = "<div class='boks section' data-color='orangeyellow'>";
@@ -1594,7 +1566,7 @@ function loadSeerr() {
 
     text += "</div>";
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 //TOP USERS
@@ -1726,7 +1698,7 @@ function load_users() {
         text += "</div>";
     text += "</div>";
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 //Outro
@@ -1777,7 +1749,7 @@ function load_outro() {
         text += "</div>";
     text += "</div>";
 
-    document.getElementById("search_results").innerHTML += text;
+    return text;
 }
 
 function create_wrapped_link() {
@@ -1892,7 +1864,8 @@ function delete_new_link_user() {
 
 // Change the background color to match the stats section in view.
 function update_background_color() {
-    if(!loaded) {
+    // The story shell sets the colour itself (storyCards.js).
+    if(!loaded || document.body.classList.contains('story')) {
         return;
     }
 

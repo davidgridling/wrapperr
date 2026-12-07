@@ -278,6 +278,8 @@ var pageTextDefaults = {
     "wrapperr_api_error": "The server's reply could not be read. Try again in a moment.",
     "wrapperr_share_button": "Share wrapped page",
     "wrapperr_return": "Return",
+    "wrapperr_story_next": "Next",
+    "wrapperr_story_previous": "Back",
     "wrapperr_share_link_title": "Shareable link (valid for 7 days):",
     "wrapperr_share_link_copy": "Copy the link",
     "wrapperr_share_link_open": "Open the link",
