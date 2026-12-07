@@ -212,7 +212,6 @@ Icons are black SVGs. On the dark scheme the ones outside a yellow button get
 | `.status-title` | 1.25em (of panel) | normal | Title inside a top-list panel. |
 | Button label (`.btn-label`) | 1em | normal | `--black`. |
 | `.warning` | 0.75em | normal | Small notes. |
-| Footer links | 0.75em | normal | |
 
 ### Admin scale (`admin.css`)
 
@@ -526,11 +525,9 @@ lists don't. Rows expand on hover to show clipped text.
 
 ### 5.12 Footer
 
-On every page, under the main panel, a small centred box: panel fill,
-0.12em yellow border, 0.5em radius, white 0.75em links without underline
-(`.footer-link`):
-`Wrapperr | Admin | GitHub (<version>)`. The wrapped page hides it while
-the stats are shown.
+The public pages (front page, wrapped page) have no footer. The admin pages
+show a quiet centred line under the content (`.footer-link` in `admin.css`):
+`Wrapperr | Admin | GitHub (<version>)`.
 
 ### 5.13 Share link
 

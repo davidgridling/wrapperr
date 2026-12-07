@@ -356,9 +356,6 @@ function get_wrapper_version(link_mode, hash) {
 
             // If there was no error in the API request and link mode is not enabled
             if(!link_mode) {
-                // Set the current version in the footer
-                document.getElementById('github_link').textContent = 'GitHub (' + result.wrapperr_version + ')';
-
                 // Set the client key in the JS variable
                 client_key = result.client_key;
 

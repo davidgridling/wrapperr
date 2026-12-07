@@ -165,10 +165,8 @@ function load_page(data){
     // Find HTML elements and hide them
     var search_box = document.getElementById("search_input");
     var login_content = document.getElementById("login_content");
-    var footer = document.getElementById("footer");
     search_box.style.display = "none";
     login_content.style.display = "none";
-    footer.style.display = "none";
 
     // Load the introduction
     load_introduction();
