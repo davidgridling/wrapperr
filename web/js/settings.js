@@ -133,14 +133,6 @@ function loadAdminPage() {
     html += '/><br>';
     html += '</div>';
 
-    html += '<div class="form-group">';
-    html += '<label for="wrapped_style" title="How the front page, the wrapped page and share links look. Themes are the folders in web/assets/themes.">Look of the wrapped pages:</label>';
-    html += '<select class="form-control" id="wrapped_style">';
-    html += '<option value="' + escapeHtml(wrapped_style) + '" selected>' + escapeHtml(wrapped_style) + '</option>';
-    html += '</select>';
-    html += '<div class="form-note" id="wrapped_style_description"></div>';
-    html += '</div>';
-
     html += '<div class="form-group newline">';
     html += '<hr>';
     html += '</div>';
@@ -183,7 +175,6 @@ function loadAdminPage() {
     document.getElementById("setup").innerHTML = html;
 
     getTimezones();
-    getThemes();
 
     if(wrapped_dynamic) {
         toggleWrappedPeriod();
@@ -210,7 +201,6 @@ function set_wrapperr_settings_call() {
     timezone = document.getElementById('timezone').value;
     clear_cache = document.getElementById('clear_cache').checked;
     clear_poster_cache = document.getElementById('clear_poster_cache').checked;
-    wrapped_style = document.getElementById('wrapped_style').value;
     wrapped_dynamic = document.getElementById('wrapped_dynamic').checked;
     wrapped_dynamic_days = document.getElementById('wrapped_dynamic_days').value;
 
@@ -281,7 +271,6 @@ function set_wrapperr_settings_call() {
             "wrapped_end" : Math.round(wrapped_end.getTime() / 1000),
             "wrapped_dynamic" : wrapped_dynamic,
             "wrapped_dynamic_days" : parseInt(wrapped_dynamic_days),
-            "wrapped_style" : wrapped_style,
             "trusted_proxies" : trusted_proxies
         }
     };
@@ -315,48 +304,6 @@ function set_wrapperr_settings_call() {
     xhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
     xhttp.send(wrapperr_settings_data);
     return;
-}
-
-// Fills the look picker with the themes the server found.
-function getThemes() {
-    var xhttp = new XMLHttpRequest();
-    xhttp.onreadystatechange = function() {
-        if (this.readyState == 4) {
-            try {
-                var result = JSON.parse(this.responseText);
-            } catch(error) {
-                showFormMessage('settings_message', 'Failed to parse API response.', 'error');
-                return;
-            }
-
-            if(result.error) {
-                showFormMessage('settings_message', result.error, 'error');
-                return;
-            }
-
-            var select = document.getElementById('wrapped_style');
-            var note = document.getElementById('wrapped_style_description');
-            var themes = result.data;
-            select.textContent = '';
-            themes.forEach(function(theme) {
-                var option = document.createElement('option');
-                option.value = theme.id;
-                option.textContent = theme.name;
-                option.selected = theme.id === wrapped_style;
-                select.appendChild(option);
-            });
-            var showDescription = function() {
-                var current = themes.find(function(theme) { return theme.id === select.value; });
-                note.textContent = current ? current.description : '';
-            };
-            select.addEventListener('change', showDescription);
-            showDescription();
-        }
-    };
-    xhttp.withCredentials = true;
-    xhttp.open("post", api_url + "get/themes");
-    xhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
-    xhttp.send();
 }
 
 function getTimezones() {

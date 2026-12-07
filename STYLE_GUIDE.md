@@ -37,7 +37,7 @@ stylesheet. Don't add a third stylesheet or a CSS framework.
 ### 1.1 Themes of the wrapped surface
 
 The public pages can have more than one **theme**, picked by the admin under
-Settings ("Look of the wrapped pages", `wrapped_style`). A theme is a folder
+Customization ("Look of the wrapped pages" table, `wrapped_style`). A theme is a folder
 in `web/assets/themes/<id>/` with a `theme.json` and a stylesheet. The server
 lists them (`modules/themes.go`), sends the chosen one in the version reply
 (`wrapped_theme`) and `applyWrappedTheme()` (`functions.js`) applies it.

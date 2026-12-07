@@ -524,6 +524,24 @@ a {
     margin: auto;
 }
 
+/* Look picker on the customization page: radio buttons, like the checkboxes above. */
+.data-table input[type="radio" i] {
+    display: block;
+    width: auto;
+    margin: auto;
+    transform: scale(1.5);
+    cursor: pointer;
+}
+
+.theme-table td:nth-child(2) {
+    text-align: left;
+}
+
+.theme-table td:nth-child(1), .theme-table td:nth-child(3) {
+    text-align: center;
+    white-space: nowrap;
+}
+
 .log-table th:nth-child(1), .log-table th:nth-child(2) {
     width: 15%;
 }

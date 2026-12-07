@@ -32,7 +32,9 @@ type SetWrapperrConfig struct {
 	DataType          string            `json:"data_type"`
 	TautulliConfig    []TautulliConfig  `json:"tautulli_config"`
 	WrapperrCustomize WrapperrCustomize `json:"wrapperr_customize"`
-	WrapperrData      struct {
+	// Sent with the customization page; empty leaves the look unchanged.
+	WrappedStyle string `json:"wrapped_style"`
+	WrapperrData struct {
 		UseCache           bool   `json:"use_cache"`
 		UseLogs            bool   `json:"use_logs"`
 		PlexAuth           bool   `json:"plex_auth"`
@@ -44,7 +46,6 @@ type SetWrapperrConfig struct {
 		ApplicationURL     string `json:"application_url"`
 		WrappedStart       int    `json:"wrapped_start"`
 		WrappedEnd         int    `json:"wrapped_end"`
-		WrappedStyle       string `json:"wrapped_style"`
 		WrappedDynamic     bool   `json:"wrapped_dynamic"`
 		WrappedDynamicDays int    `json:"wrapped_dynamic_days"`
 		TrustedProxies     string `json:"trusted_proxies"`

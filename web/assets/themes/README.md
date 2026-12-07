@@ -1,7 +1,7 @@
 # Themes
 
 A theme is a look for the public pages (front page, wrapped page, share
-links). The admin picks one under **Settings → Look of the wrapped pages**.
+links). The admin picks one under **Customization → Look of the wrapped pages** (a table with each theme's description).
 The list is read from this folder, so adding a theme is adding a folder.
 **Classic** is built in (it is `wrapped.css` alone); everything else is here.
 
@@ -12,7 +12,7 @@ The list is read from this folder, so adding a theme is adding a folder.
 2. Edit `theme.json`.
 3. In `theme.css` change `body.style-my-theme` to `body.style-<id>` and set the
    variables you want. Anything you leave out keeps the classic look.
-4. Reload the Settings page and pick it. No build step, no restart.
+4. Reload the Customization page and pick it. No build step, no restart.
 
 ## theme.json
 

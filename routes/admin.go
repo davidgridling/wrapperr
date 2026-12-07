@@ -122,6 +122,9 @@ func ApiSetConfig(context *gin.Context) {
 				return err
 			}
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
+			if config_payload.WrappedStyle != "" {
+				config.WrappedStyle = modules.FindTheme(config_payload.WrappedStyle).ID
+			}
 		case "wrapperr_data":
 			config.UseCache = config_payload.WrapperrData.UseCache
 			config.UseLogs = config_payload.WrapperrData.UseLogs
@@ -136,7 +139,6 @@ func ApiSetConfig(context *gin.Context) {
 			config.WrappedStart = config_payload.WrapperrData.WrappedStart
 			config.WrappedDynamic = config_payload.WrapperrData.WrappedDynamic
 			config.WrappedDynamicDays = config_payload.WrapperrData.WrappedDynamicDays
-			config.WrappedStyle = modules.FindTheme(config_payload.WrapperrData.WrappedStyle).ID
 			config.TrustedProxies = config_payload.WrapperrData.TrustedProxies
 		default:
 			log.Println("Cannot set new config. Invalid data type received. Type: " + utilities.SanitizeLogValue(config_payload.DataType))

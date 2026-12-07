@@ -28,6 +28,18 @@ function loadAdminPage() {
 
     html += '<form id="wrapperr_customization_form">'
 
+    html += '<h3>Look of the wrapped pages</h3>';
+    html += '<div class="form-note">How the front page, the wrapped page and share links look. Add your own in web/assets/themes.</div>';
+    html += '<div class="table-scroll table-scroll-tall">';
+    html += '<table class="data-table theme-table"><tbody id="theme_table_body">';
+    html += '<tr><th>Look</th><th>Description</th><th>Use</th></tr>';
+    html += '</tbody></table>';
+    html += '</div>';
+
+    html += '<div class="form-group newline">';
+    html += '<hr>';
+    html += '</div>';
+
     html += '<div class="form-group">';
     html += '<label for="stats_order_by_plays" title="Whether top lists can be ordered by plays.">Order lists by plays:<br>';
     html += '<input type="checkbox" class="form-control" id="stats_order_by_plays" ';
@@ -1003,6 +1015,7 @@ function loadAdminPage() {
 
     // Place content from config
     document.getElementById("setup").innerHTML = html;
+    getThemes();
 
     document.getElementById("wrapperr_front_page_title").value = wrapperr_front_page_title;
     document.getElementById("wrapperr_front_page_subtitle").value = wrapperr_front_page_subtitle;
@@ -1090,6 +1103,44 @@ function loadAdminPage() {
 
 }
 
+// Fills the look table with the themes the server found.
+function getThemes() {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onreadystatechange = function() {
+        if (this.readyState == 4) {
+            try {
+                var result = JSON.parse(this.responseText);
+            } catch(error) {
+                showFormMessage('customization_message', 'Failed to parse API response.', 'error');
+                return;
+            }
+
+            if(result.error) {
+                showFormMessage('customization_message', result.error, 'error');
+                return;
+            }
+
+            var body = document.getElementById('theme_table_body');
+            result.data.forEach(function(theme) {
+                var row = body.insertRow();
+                row.insertCell().textContent = theme.name;
+                row.insertCell().textContent = theme.description;
+                var radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'wrapped_style';
+                radio.value = theme.id;
+                radio.id = 'wrapped_style_' + theme.id;
+                radio.checked = theme.id === wrapped_style;
+                row.insertCell().appendChild(radio);
+            });
+        }
+    };
+    xhttp.withCredentials = true;
+    xhttp.open("post", api_url + "get/themes");
+    xhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+    xhttp.send();
+}
+
 function set_wrapperr_customization_call() {
 
     document.getElementById("set_wrapperr_customization_form_button").disabled = true;
@@ -1107,6 +1158,10 @@ function set_wrapperr_customization_call() {
     enable_posters = document.getElementById('enable_posters').checked;
     poster_cache_max_age_days = parseInt(document.getElementById("poster_cache_max_age_days").value) || 30;
     obfuscate_other_users = document.getElementById('obfuscate_other_users').value;
+    var chosenStyle = document.querySelector('input[name="wrapped_style"]:checked');
+    if(chosenStyle) {
+        wrapped_style = chosenStyle.value;
+    }
 
     get_user_movie_stats = document.getElementById('get_user_movie_stats').checked;
     get_user_movie_stats_title = document.getElementById('get_user_movie_stats_title').value;
@@ -1366,6 +1421,8 @@ function set_wrapperr_customization_call() {
 
     // Texts of the activity section that this page has no fields for.
     Object.assign(wrapperr_customization_form.wrapperr_customize, activity_settings, { "get_user_activity_stats" : get_user_activity_stats });
+
+    wrapperr_customization_form.wrapped_style = wrapped_style;
 
     var wrapperr_customization_data = JSON.stringify(wrapperr_customization_form);
 
