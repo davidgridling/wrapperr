@@ -26,6 +26,23 @@ var tautulliClient = &http.Client{
 	},
 }
 
+// maxTautulliResponseBytes caps a Tautulli reply. One day of history is far
+// smaller (a page is at most tautulli_length rows), so a larger body means a
+// broken or hostile server, and is refused rather than held in memory.
+const maxTautulliResponseBytes = 64 << 20
+
+// readTautulliBody reads a Tautulli reply, failing when it is over the cap.
+func readTautulliBody(body io.Reader) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(body, maxTautulliResponseBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > maxTautulliResponseBytes {
+		return nil, errors.New("response is larger than the limit of 64 MiB")
+	}
+	return data, nil
+}
+
 // Builds the URL for a Tautulli API command. Query parameters are escaped by
 // net/url rather than concatenated, so no parameter value can inject additional
 // parameters or alter the request target.
@@ -81,7 +98,7 @@ func TautulliTestConnection(TautulliPort int, TautulliIP string, TautulliHttps b
 	}
 
 	defer res.Body.Close()
-	body, err := io.ReadAll(res.Body)
+	body, err := readTautulliBody(res.Body)
 	if err != nil {
 		errString := strings.Replace(err.Error(), TautulliApiKey, "REDACTED", -1)
 		log.Println("Failed to read Tautulli server response. Error: " + errString)
@@ -182,7 +199,7 @@ func TautulliGetUsers(TautulliPort int, TautulliIP string, TautulliHttps bool, T
 	}
 
 	defer res.Body.Close()
-	body, err := io.ReadAll(res.Body)
+	body, err := readTautulliBody(res.Body)
 	if err != nil {
 		log.Println("Failed to read Tautulli API response body. Error: " + err.Error())
 		return usersReply, errors.New("Failed to read Tautulli API response body.")
@@ -232,7 +249,7 @@ func TautulliDownloadStatistics(TautulliPort int, TautulliIP string, TautulliHtt
 	}
 
 	defer res.Body.Close()
-	body, err := io.ReadAll(res.Body)
+	body, err := readTautulliBody(res.Body)
 	if err != nil {
 		log.Println("Failed to read Tautulli API response body. Error: " + err.Error())
 		return []models.TautulliHistoryItem{}, errors.New("Failed to read Tautulli API response body.")

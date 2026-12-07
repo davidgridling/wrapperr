@@ -132,14 +132,23 @@ func main() {
 	// Get TSL
 	certFound := files.CheckCertFiles()
 
-	// Start server
+	// Start server. The timeouts stop a client from holding connections open
+	// by sending headers or a body very slowly (slowloris). There is no write
+	// timeout: building statistics can take minutes on a cold cache.
+	server := &http.Server{
+		Addr:              ":" + strconv.Itoa(config.WrapperrPort),
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
 	if certFound {
 		log.Println("Starting using HTTPS.")
 		certPath, certKeyPath := files.GetCertPaths()
-		log.Fatal(router.RunTLS(":"+strconv.Itoa(config.WrapperrPort), certPath, certKeyPath))
+		log.Fatal(server.ListenAndServeTLS(certPath, certKeyPath))
 	} else {
 		log.Println("Starting using HTTP.")
-		log.Fatal(router.Run(":" + strconv.Itoa(config.WrapperrPort)))
+		log.Fatal(server.ListenAndServe())
 	}
 }
 
@@ -155,6 +164,7 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 
 	// Registered before any route so it covers all of them.
 	router.Use(middlewares.SecurityHeaders())
+	router.Use(middlewares.LimitRequestBody())
 
 	// Client IPs (logs, the login rate limit) and the HTTPS check for cookies
 	// read forwarding headers only from the configured proxies. Without any,
@@ -188,6 +198,14 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 		// session, so they refuse cross-site browser requests themselves.
 		sameOrigin := middlewares.SameOriginOnly()
 
+		// Public routes that cost something are limited per client. Each call
+		// has its own counters. Statistics and share link creation query
+		// Tautulli (and the latter writes a file) for anyone; a page loads many
+		// posters, so that route gets a higher limit.
+		statisticsLimit := middlewares.RequestRateLimit(30, time.Minute)
+		createLinkLimit := middlewares.RequestRateLimit(10, time.Minute)
+		posterLimit := middlewares.RequestRateLimit(600, time.Minute)
+
 		// Requires no auth token
 		open := api.Group("")
 		{
@@ -202,7 +220,7 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 			open.POST("/login/plex-auth", sameOrigin, routes.ApiLoginPlexAuth)
 			open.POST("/logout", sameOrigin, routes.ApiLogout)
 			open.GET("/get/poster/:serverHash/:filename", routes.ApiGetPoster)
-			open.POST("/download/poster", routes.ApiDownloadPoster)
+			open.POST("/download/poster", posterLimit, routes.ApiDownloadPoster)
 
 			// admin pages
 			open.POST("/login/admin", sameOrigin, limit, routes.ApiLogInAdmin)
@@ -212,8 +230,8 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 		// Can be user auth based on config
 		both := api.Group("")
 		{
-			both.POST("/create/share-link", routes.ApiCreateShareLink)
-			both.POST("/get/statistics", routes.ApiWrapperGetStatistics)
+			both.POST("/create/share-link", createLinkLimit, routes.ApiCreateShareLink)
+			both.POST("/get/statistics", statisticsLimit, routes.ApiWrapperGetStatistics)
 		}
 
 		// Must include an auth token (With Plex auth)
