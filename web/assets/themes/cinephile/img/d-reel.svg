@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g transform="rotate(-8 100 100) translate(100 100) scale(.82) translate(-100 -100)"><g stroke="#14080b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="100" cy="105" r="70" fill="#5b1226"/>
+<circle cx="100" cy="52" r="12" fill="#14080b"/><circle cx="153" cy="90" r="12" fill="#14080b"/><circle cx="133" cy="148" r="12" fill="#14080b"/><circle cx="67" cy="148" r="12" fill="#14080b"/><circle cx="47" cy="90" r="12" fill="#14080b"/>
+<path d="M78 108q8 8 16 0M108 108q8 8 16 0" fill="none"/>
+<path d="M92 128q8 6 16 0" fill="none"/>
+<text x="150" y="40" font-family="Arial" font-weight="900" font-size="26" fill="#f5c542" stroke="none">z</text><text x="168" y="22" font-family="Arial" font-weight="900" font-size="18" fill="#f5c542" stroke="none">z</text>
+</g></g></svg>

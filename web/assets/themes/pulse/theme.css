@@ -1,0 +1,274 @@
+/* Pulse: flat neon blocks, huge left-aligned type, dark sticker cards and
+   giant rank numbers. Variables first, then the layout rules the variables
+   can't express. Text outside a card is black on the bright blocks; text
+   inside a card is white on its dark slab. */
+
+body.style-pulse {
+    --theme-font: 'Inter', 'Roboto', sans-serif;
+    --theme-h1-weight: 900;
+    --theme-h1-shadow: none;
+    --theme-text-shadow: none;
+    --theme-emphasis: #1ed760;
+
+    --theme-section-red: #ff4fa3;
+    --theme-section-orangered: #1ed760;
+    --theme-section-orangeyellow: #509bf5;
+    --theme-section-mango: #ff6437;
+    --theme-section-pistach: #b49bc8;
+    --theme-section-charcoal: #121212;
+    --theme-front-background: #1ed760;
+
+    --theme-card-bg: #121212;
+    --theme-card-border: none;
+    --theme-card-radius: 28px;
+    --theme-card-shadow: 6px 6px 0 rgba(0, 0, 0, 0.9);
+    --theme-card-blur: none;
+    --theme-row-radius: 14px;
+    --theme-row-hover: #242424;
+
+    --theme-button-bg: #ffffff;
+    --theme-button-color: #121212;
+    --theme-control-radius: 999px;
+    --theme-button-shadow: 4px 4px 0 #121212;
+    --theme-button-hover-transform: scale(1.04);
+
+    --theme-chart-frame: rgba(255, 255, 255, 0.06);
+    --theme-bar: #3a3a3a;
+    --theme-bar-peak: #1ed760;
+    --theme-bar-radius: 999px 999px 0 0;
+
+    --theme-share-bg: #1ed760;
+    --theme-share-stripes: none;
+    --theme-share-accent: #121212;
+    --theme-share-text: #121212;
+    --theme-share-muted: rgba(18, 18, 18, 0.72);
+}
+
+/* --- Type: huge, tight, left-aligned outside the cards --------------------- */
+
+body.style-pulse h1,
+body.style-pulse h2,
+body.style-pulse h3,
+body.style-pulse h4,
+body.style-pulse p {
+    color: #121212;
+    text-align: left;
+}
+
+body.style-pulse h1 {
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+}
+
+body.style-pulse h2 {
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+body.style-pulse p,
+body.style-pulse h3 {
+    font-weight: 600;
+}
+
+/* The outro is a dark block: light text. */
+body.style-pulse.color-charcoal h1,
+body.style-pulse.color-charcoal h2,
+body.style-pulse.color-charcoal h3,
+body.style-pulse.color-charcoal h4,
+body.style-pulse.color-charcoal p {
+    color: #ffffff;
+}
+
+/* --- Cards: dark slabs, white text ----------------------------------------- */
+
+body.style-pulse .status,
+body.style-pulse .status h1,
+body.style-pulse .status h2,
+body.style-pulse .status h3,
+body.style-pulse .status h4,
+body.style-pulse .status p {
+    color: #ffffff;
+}
+
+body.style-pulse .status {
+    padding: 1.25em 1.5em;
+    text-align: left;
+}
+
+body.style-pulse .status-title {
+    font-size: 1.6em;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    padding: 0.25em 0 0.5em;
+    text-align: left;
+}
+
+body.style-pulse .fact-panel {
+    text-align: left;
+}
+
+body.style-pulse .fact-panel .stat-emphasis {
+    font-size: 2.6em;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--theme-emphasis);
+}
+
+body.style-pulse .fact-panel .special-poster,
+body.style-pulse .fact-panel .illustration {
+    border-radius: 18px;
+}
+
+/* --- Sections: full-height blocks, content in a grid ----------------------- */
+
+body.style-pulse .section {
+    min-height: 100vh;
+    padding: 6em 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body.style-pulse .section-bookend {
+    padding: 6em 0;
+}
+
+body.style-pulse .boks3 {
+    max-width: 1200px;
+    padding: 0 1.5em;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 1.5em;
+    text-align: left;
+}
+
+body.style-pulse .boks2 {
+    width: auto;
+    flex: 1 1 22em;
+    max-width: 100%;
+    padding: 0.75em 0;
+    display: block;
+    text-align: left;
+}
+
+body.style-pulse .boks2-flush {
+    flex-basis: 100%;
+}
+
+/* --- Lists: giant rank numbers, rules instead of boxes --------------------- */
+
+body.style-pulse .stats-list .item {
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.6em 0.25em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    max-height: none;
+    overflow: visible;
+}
+
+body.style-pulse .stats-list .item:last-child {
+    border-bottom: none;
+}
+
+body.style-pulse .stats-list .item:hover {
+    border-radius: var(--theme-row-radius);
+}
+
+body.style-pulse .stats-list .item .number {
+    min-width: 1.4em;
+    margin: 0;
+    font-size: 2.4em;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--theme-emphasis);
+}
+
+body.style-pulse .stats-list .item .movie_name,
+body.style-pulse .stats-list .item .name {
+    text-align: left;
+    font-weight: 600;
+}
+
+body.style-pulse .stats-list .item:first-child {
+    padding: 1em 0.25em;
+}
+
+body.style-pulse .stats-list .item:first-child .number {
+    font-size: 3.6em;
+}
+
+body.style-pulse .stats-list .item:first-child .movie_name {
+    font-size: 1.1em;
+    font-weight: 900;
+}
+
+body.style-pulse .poster-thumbnail,
+body.style-pulse .poster-thumbnail img {
+    border-radius: 10px;
+}
+
+/* Medal rows of people keep dark text on their medal colour. */
+body.style-pulse .gold .number,
+body.style-pulse .silver .number,
+body.style-pulse .bronze .number,
+body.style-pulse .gold .name,
+body.style-pulse .silver .name,
+body.style-pulse .bronze .name {
+    color: #121212;
+}
+
+/* --- Charts ------------------------------------------------------------------ */
+
+body.style-pulse .decade-chart-title {
+    font-weight: 800;
+    text-align: left;
+}
+
+/* --- Share link, form, buttons -------------------------------------------------- */
+
+body.style-pulse .btn {
+    font-weight: 800;
+    border: 2px solid #121212;
+}
+
+body.style-pulse .form-control {
+    border: 2px solid #121212;
+    font-weight: 600;
+}
+
+body.style-pulse .boks:not(.section) h1,
+body.style-pulse .front-column h1 {
+    text-align: center;
+}
+
+/* --- Small screens --------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+    body.style-pulse .section,
+    body.style-pulse .section-bookend {
+        padding: 4em 0;
+    }
+
+    body.style-pulse .boks3 {
+        padding: 0 1em;
+        gap: 0.75em;
+    }
+
+    body.style-pulse .boks2 {
+        flex-basis: 100%;
+    }
+
+    body.style-pulse .stats-list .item .number {
+        font-size: 2em;
+    }
+
+    body.style-pulse .stats-list .item:first-child .number {
+        font-size: 2.8em;
+    }
+}

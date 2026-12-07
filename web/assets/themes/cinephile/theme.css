@@ -1,0 +1,221 @@
+/* Cinephile: velvet colours, gold frames, marquee headings, film strips on the
+   sides and small movie doodles around each section. Pictures are in img/ and
+   replace the stock illustrations by file name. */
+
+body.style-cinephile {
+    --gold: #f5c542;
+    --theme-font: 'Outfit', 'Roboto', sans-serif;
+    --theme-h1-weight: 400;
+    --theme-h1-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    --theme-text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+    --theme-emphasis: #f5c542;
+
+    --theme-section-red: linear-gradient(160deg, #8b0f26 0%, #4a0716 100%);
+    --theme-section-orangered: linear-gradient(160deg, #0f1f4a 0%, #1b3a7a 100%);
+    --theme-section-orangeyellow: linear-gradient(160deg, #3a0f4d 0%, #6a1b7a 100%);
+    --theme-section-mango: linear-gradient(160deg, #0c3b2e 0%, #176b4d 100%);
+    --theme-section-pistach: linear-gradient(160deg, #7a2e0a 0%, #a8441a 100%);
+    --theme-section-charcoal: linear-gradient(160deg, #0d0d0d 0%, #2a0d14 100%);
+    --theme-front-background: linear-gradient(160deg, #8b0f26 0%, #4a0716 100%);
+
+    --theme-card-bg: rgba(14, 6, 9, 0.72);
+    --theme-card-border: 3px double #f5c542;
+    --theme-card-radius: 10px;
+    --theme-card-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.8);
+    --theme-card-blur: blur(6px);
+    --theme-row-radius: 6px;
+    --theme-row-hover: rgba(245, 197, 66, 0.16);
+
+    --theme-button-bg: #f5c542;
+    --theme-button-color: #14080b;
+    --theme-control-radius: 6px;
+    --theme-button-shadow: 0 4px 0 #a8801a;
+    --theme-button-hover-transform: translateY(-2px);
+
+    --theme-chart-frame: rgba(0, 0, 0, 0.35);
+    --theme-bar: #6b5a2a;
+    --theme-bar-peak: #f5c542;
+    --theme-bar-radius: 3px 3px 0 0;
+
+    --theme-share-bg: #4a0716, #8b0f26;
+    --theme-share-stripes: #f5c542, #14080b, #f5c542, #14080b, #f5c542;
+    --theme-share-accent: #f5c542;
+    --theme-share-text: #fff6dc;
+    --theme-share-muted: rgba(255, 246, 220, 0.78);
+    --theme-share-font: 'Bebas Neue', 'Outfit', sans-serif;
+}
+
+/* --- Marquee type -------------------------------------------------------------- */
+
+body.style-cinephile h1,
+body.style-cinephile h2,
+body.style-cinephile .status-title {
+    font-family: 'Bebas Neue', 'Outfit', sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+body.style-cinephile h1 { font-size: 3.4em; }
+body.style-cinephile h2 { font-size: 2.4em; }
+
+body.style-cinephile .status-title {
+    color: var(--gold);
+    font-size: 1.9em;
+}
+
+body.style-cinephile .stats-list .item .number {
+    font-family: 'Bebas Neue', 'Outfit', sans-serif;
+    font-size: 1.8em;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--gold);
+}
+
+body.style-cinephile #loading {
+    background: #14080b;
+}
+
+body.style-cinephile .poster-thumbnail,
+body.style-cinephile .poster-thumbnail img,
+body.style-cinephile .special-poster {
+    border-radius: 4px;
+}
+
+body.style-cinephile .special-poster {
+    border: 3px solid var(--gold);
+}
+
+/* --- Slides ----------------------------------------------------------------------- */
+
+html:has(body.style-cinephile) {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+body.style-cinephile .section,
+body.style-cinephile .section-bookend {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 4em 0 7em;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start end;
+    scroll-snap-stop: always;
+}
+
+body.style-cinephile .section > .boks3 {
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Film strips down both sides --------------------------------------------------- */
+
+body.style-cinephile::before,
+body.style-cinephile::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 26px;
+    z-index: 2;
+    pointer-events: none;
+    background-color: #0a0507;
+    background-image: linear-gradient(to bottom, #f6ecd2 0 14px, transparent 14px 28px);
+    background-size: 10px 28px;
+    background-repeat: repeat-y;
+    background-position: center 6px;
+}
+
+body.style-cinephile::before { left: 0; border-right: 2px solid #1d1013; }
+body.style-cinephile::after { right: 0; border-left: 2px solid #1d1013; }
+
+/* --- Doodles: two layers per section, picked by the section colour ------------------- */
+
+body.style-cinephile .section::before,
+body.style-cinephile .section::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 11em;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 7.5em;
+    opacity: 0.92;
+}
+
+body.style-cinephile .section::before { top: 0.5em; }
+body.style-cinephile .section::after { bottom: 0.5em; }
+
+body.style-cinephile .section[data-color="red"]::before { background-image: url("img/d-clapper.svg"), url("img/d-popcorn.svg"), url("img/d-star.svg"); background-position: 4% 20%, 93% 60%, 55% 0; }
+body.style-cinephile .section[data-color="red"]::after { background-image: url("img/d-ticket.svg"), url("img/d-glasses3d.svg"); background-position: 8% 100%, 90% 90%; }
+
+body.style-cinephile .section[data-color="orangered"]::before { background-image: url("img/d-popcorn.svg"), url("img/d-glasses3d.svg"), url("img/d-star.svg"); background-position: 3% 10%, 94% 30%, 70% 0; }
+body.style-cinephile .section[data-color="orangered"]::after { background-image: url("img/d-ticket.svg"), url("img/d-soda.svg"), url("img/d-reel.svg"); background-position: 6% 100%, 92% 100%, 40% 100%; }
+
+body.style-cinephile .section[data-color="orangeyellow"]::before { background-image: url("img/d-megaphone.svg"), url("img/d-star.svg"), url("img/d-camera.svg"); background-position: 4% 0, 60% 20%, 94% 10%; }
+body.style-cinephile .section[data-color="orangeyellow"]::after { background-image: url("img/d-soda.svg"), url("img/d-popcorn.svg"); background-position: 5% 100%, 93% 100%; }
+
+body.style-cinephile .section[data-color="mango"]::before { background-image: url("img/d-reel.svg"), url("img/d-star.svg"), url("img/d-glasses3d.svg"); background-position: 5% 10%, 50% 0, 93% 20%; }
+body.style-cinephile .section[data-color="mango"]::after { background-image: url("img/d-clapper.svg"), url("img/d-ticket.svg"); background-position: 7% 100%, 92% 100%; }
+
+body.style-cinephile .section[data-color="pistach"]::before { background-image: url("img/d-trophy.svg"), url("img/d-popcorn.svg"); background-position: 5% 0, 93% 20%; }
+body.style-cinephile .section[data-color="pistach"]::after { background-image: url("img/d-camera.svg"), url("img/d-star.svg"); background-position: 6% 100%, 90% 100%; }
+
+body.style-cinephile .section[data-color="charcoal"]::before { background-image: url("img/d-star.svg"), url("img/d-megaphone.svg"); background-position: 8% 20%, 92% 10%; }
+body.style-cinephile .section[data-color="charcoal"]::after { background-image: url("img/d-clapper.svg"), url("img/d-popcorn.svg"), url("img/d-ticket.svg"); background-position: 6% 100%, 50% 100%, 94% 100%; }
+
+/* --- Pictures ------------------------------------------------------------------------ */
+
+body.style-cinephile img[src$="finished-illustration.svg"] { content: url("img/clapper.svg"); }
+body.style-cinephile img[src$="gift.svg"] { content: url("img/popcorn.svg"); }
+body.style-cinephile img[src$="bored.svg"] { content: url("img/reel.svg"); }
+body.style-cinephile img[src$="old-man.svg"] { content: url("img/camera.svg"); }
+body.style-cinephile img[src$="champion.svg"] { content: url("img/trophy.svg"); }
+body.style-cinephile img[src$="awards.svg"] { content: url("img/statuette.svg"); }
+body.style-cinephile img[src$="quest.svg"] { content: url("img/ticket.svg"); }
+body.style-cinephile img[src$="social-event.svg"] { content: url("img/friends.svg"); }
+body.style-cinephile img[src$="watching-tv.svg"] { content: url("img/tv.svg"); }
+body.style-cinephile img[src$="music.svg"] { content: url("img/headphones.svg"); }
+body.style-cinephile img[src$="home.svg"] { content: url("img/couch.svg"); }
+body.style-cinephile img[src$="new-years.svg"] { content: url("img/burst.svg"); }
+
+body.style-cinephile img[src$="finished-illustration.svg"],
+body.style-cinephile img[src$="new-years.svg"] {
+    max-width: 22em;
+    margin: 0 auto;
+}
+
+/* --- Small screens: no strips, fewer and smaller doodles ------------------------------- */
+
+@media (max-width: 768px) {
+    body.style-cinephile::before,
+    body.style-cinephile::after {
+        display: none;
+    }
+
+    body.style-cinephile .section,
+    body.style-cinephile .section-bookend {
+        padding: 3em 0;
+    }
+
+    body.style-cinephile .section::before,
+    body.style-cinephile .section::after {
+        background-size: 3.5em;
+        opacity: 0.5;
+    }
+
+    body.style-cinephile h1 { font-size: 2.8em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(body.style-cinephile) {
+        scroll-behavior: auto;
+    }
+}

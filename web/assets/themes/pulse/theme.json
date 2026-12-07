@@ -1,0 +1,9 @@
+{
+    "name": "Pulse",
+    "description": "Big bold type, flat neon colour blocks, dark sticker cards and giant rank numbers, in the style of a music year-in-review.",
+    "stylesheets": [
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap",
+        "theme.css"
+    ],
+    "backdrop": true
+}
