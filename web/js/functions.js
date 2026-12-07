@@ -208,6 +208,47 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+// --- Look of the public pages (STYLE_GUIDE.md §1) ----------------------------
+
+// The look comes from the server (wrapped_style in the version reply). The
+// classic look is wrapped.css alone. Any other look is a class on the body
+// plus an overlay stylesheet that is loaded only when it is used, so the
+// classic look pays nothing for it.
+var wrappedStyleSheets = {
+    colorful: [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap",
+        "assets/css/wrapped-colorful.css"
+    ]
+};
+var wrappedStyleLayers = ["red", "orangered", "orangeyellow", "mango", "pistach", "charcoal"];
+
+function applyWrappedStyle(style) {
+    if(!wrappedStyleSheets.hasOwnProperty(style) || document.getElementById("style_backdrop")) {
+        return;
+    }
+
+    wrappedStyleSheets[style].forEach(function(href) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+    });
+    document.body.classList.add("style-" + style);
+
+    // One fixed layer per section colour. The layer that matches the body's
+    // colour class fades in (wrapped-colorful.css), so the background blends
+    // from one section into the next.
+    var backdrop = document.createElement("div");
+    backdrop.id = "style_backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    wrappedStyleLayers.forEach(function(color) {
+        var layer = document.createElement("div");
+        layer.className = "style-layer style-layer-" + color;
+        backdrop.appendChild(layer);
+    });
+    document.body.insertBefore(backdrop, document.body.firstChild);
+}
+
 // --- Shared markup (STYLE_GUIDE.md §5) ---------------------------------------
 
 // assetUrl gives the URL of a file in web/assets/. Admin pages set `root` to

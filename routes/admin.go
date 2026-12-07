@@ -137,6 +137,7 @@ func ApiSetConfig(context *gin.Context) {
 			config.WrappedDynamic = config_payload.WrapperrData.WrappedDynamic
 			config.WrappedDynamicDays = config_payload.WrapperrData.WrappedDynamicDays
 			config.WinterTheme = config_payload.WrapperrData.WinterTheme
+			config.WrappedStyle = models.NormalizeWrappedStyle(config_payload.WrapperrData.WrappedStyle)
 			config.TrustedProxies = config_payload.WrapperrData.TrustedProxies
 		default:
 			log.Println("Cannot set new config. Invalid data type received. Type: " + utilities.SanitizeLogValue(config_payload.DataType))

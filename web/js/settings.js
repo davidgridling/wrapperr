@@ -142,6 +142,14 @@ function loadAdminPage() {
     html += '/><br>';
     html += '</div>';
 
+    html += '<div class="form-group">';
+    html += '<label for="wrapped_style" title="How the front page, the wrapped page and share links look. Classic is the flat, warm look. Colorful has gradients, frosted cards and a rounder font.">Look of the wrapped pages:</label>';
+    html += '<select class="form-control" id="wrapped_style">';
+    html += '<option value="classic"' + (wrapped_style === 'colorful' ? '' : ' selected') + '>Classic</option>';
+    html += '<option value="colorful"' + (wrapped_style === 'colorful' ? ' selected' : '') + '>Colorful</option>';
+    html += '</select>';
+    html += '</div>';
+
     html += '<div class="form-group newline">';
     html += '<hr>';
     html += '</div>';
@@ -211,6 +219,7 @@ function set_wrapperr_settings_call() {
     clear_cache = document.getElementById('clear_cache').checked;
     clear_poster_cache = document.getElementById('clear_poster_cache').checked;
     winter_theme = document.getElementById('winter_theme').checked;
+    wrapped_style = document.getElementById('wrapped_style').value;
     wrapped_dynamic = document.getElementById('wrapped_dynamic').checked;
     wrapped_dynamic_days = document.getElementById('wrapped_dynamic_days').value;
 
@@ -282,6 +291,7 @@ function set_wrapperr_settings_call() {
             "wrapped_dynamic" : wrapped_dynamic,
             "wrapped_dynamic_days" : parseInt(wrapped_dynamic_days),
             "winter_theme" : winter_theme,
+            "wrapped_style" : wrapped_style,
             "trusted_proxies" : trusted_proxies
         }
     };

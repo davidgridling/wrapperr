@@ -67,6 +67,7 @@ func ApiGetWrapperrVersion(context *gin.Context) {
 		ClientKey:                    config.ClientKey,
 		WrapperrConfigured:           configBool,
 		WinterTheme:                  config.WinterTheme,
+		WrappedStyle:                 models.NormalizeWrappedStyle(config.WrappedStyle),
 		Message:                      "Retrieved Wrapperr version.",
 		Error:                        false,
 		WrapperrRoot:                 config.WrapperrRoot,

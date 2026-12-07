@@ -187,6 +187,7 @@ function get_config() {
                 application_name_str = result.data.application_name;
                 application_url_str = result.data.application_url;
                 winter_theme = result.data.winter_theme;
+                wrapped_style = result.data.wrapped_style;
 
                 wrapped_start = new Date(0);
                 wrapped_start.setUTCSeconds(result.data.wrapped_start);

@@ -1,0 +1,190 @@
+/*
+ * The "colorful" look of the public pages (STYLE_GUIDE.md §1). It is loaded on
+ * top of wrapped.css by applyWrappedStyle() in functions.js when the admin
+ * picks it, and everything here is under body.style-colorful, so it can't
+ * touch the classic look. Same markup, same layout: gradients per section,
+ * frosted cards, rounder shapes and the Outfit font.
+ */
+
+body.style-colorful {
+    font-family: 'Outfit', 'Roboto', sans-serif;
+    --glass: rgba(255, 255, 255, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.32);
+    --accent-bar: #ffe14d;
+}
+
+body.style-colorful h1,
+body.style-colorful h2,
+body.style-colorful h3,
+body.style-colorful h4,
+body.style-colorful p,
+body.style-colorful .form,
+body.style-colorful .form-control {
+    font-family: 'Outfit', 'Roboto', sans-serif;
+}
+
+body.style-colorful h1 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 12px rgba(20, 0, 60, 0.35);
+}
+
+body.style-colorful h2,
+body.style-colorful h3,
+body.style-colorful p {
+    text-shadow: 0 1px 8px rgba(20, 0, 60, 0.3);
+}
+
+body.style-colorful h3 {
+    font-weight: 600;
+}
+
+body.style-colorful .status b {
+    font-weight: 800;
+    color: var(--accent-bar);
+}
+
+/* --- Backdrop: one fixed gradient per section colour -----------------------
+   Built by applyWrappedStyle(). The layer that matches the body's colour class
+   (set while scrolling) fades in over the previous one. */
+
+#style_backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.style-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.style-layer-red { background: linear-gradient(140deg, #ff2e63 0%, #ff5e3a 50%, #ffb238 100%); }
+.style-layer-orangered { background: linear-gradient(155deg, #4a12c9 0%, #9d1fe0 50%, #ff4fb3 100%); }
+.style-layer-orangeyellow { background: linear-gradient(155deg, #0b2fd6 0%, #1673ff 50%, #10c4c4 100%); }
+.style-layer-mango { background: linear-gradient(155deg, #04473a 0%, #0b8a57 50%, #3fbf3f 100%); }
+.style-layer-pistach { background: linear-gradient(155deg, #ff6a1a 0%, #f72585 50%, #6a0dad 100%); }
+.style-layer-charcoal { background: linear-gradient(155deg, #14082e 0%, #3a1c71 55%, #0b1a3a 100%); }
+
+body.color-red .style-layer-red,
+body.color-orangered .style-layer-orangered,
+body.color-orangeyellow .style-layer-orangeyellow,
+body.color-mango .style-layer-mango,
+body.color-pistach .style-layer-pistach,
+body.color-charcoal .style-layer-charcoal {
+    opacity: 1;
+}
+
+/* Front page, before any section colour is set. */
+/* Scaled up so the blur does not leave dark edges. */
+body.style-colorful #background_image {
+    background-image: linear-gradient(140deg, #ff2e63 0%, #ff5e3a 50%, #ffb238 100%);
+    transform: scale(1.1);
+}
+
+/* --- Cards ----------------------------------------------------------------- */
+
+body.style-colorful .status {
+    background-color: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.5em;
+    padding: 1em 1.1em;
+    box-shadow: 0 24px 60px -24px rgba(10, 0, 40, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+}
+
+body.style-colorful .status-title {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+body.style-colorful .item {
+    border-radius: 1em;
+}
+
+body.style-colorful .item:hover {
+    background-color: rgba(20, 0, 60, 0.45) !important;
+    border-radius: 1em;
+}
+
+body.style-colorful .gold,
+body.style-colorful .silver,
+body.style-colorful .bronze {
+    border-radius: 1em;
+}
+
+body.style-colorful .stats-list .item .number {
+    font-weight: 800;
+}
+
+/* --- Buttons and fields ---------------------------------------------------- */
+
+body.style-colorful .btn {
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px -8px rgba(20, 0, 60, 0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.style-colorful .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(20, 0, 60, 0.6);
+}
+
+body.style-colorful .form-control {
+    border-radius: 999px;
+}
+
+body.style-colorful textarea.form-control {
+    border-radius: 1em;
+}
+
+body.style-colorful .warning,
+body.style-colorful .form-message {
+    border-radius: 1em;
+}
+
+/* --- Charts ---------------------------------------------------------------- */
+
+body.style-colorful .decade-chart-frame {
+    background: rgba(20, 0, 60, 0.3);
+    border-radius: 1em;
+}
+
+body.style-colorful .decade-chart-bar,
+body.style-colorful .habit-bar {
+    border-radius: 6px 6px 0 0;
+}
+
+body.style-colorful .habit-bar {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+body.style-colorful .habit-bar-peak {
+    background: var(--accent-bar);
+}
+
+/* --- Footer, loading ------------------------------------------------------- */
+
+body.style-colorful .footer,
+body.style-colorful .footer-link {
+    font-family: 'Outfit', 'Roboto', sans-serif;
+}
+
+/* --- Reduced motion (§8) --------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .style-layer {
+        transition: none;
+    }
+
+    body.style-colorful .btn,
+    body.style-colorful .btn:hover:not(:disabled) {
+        transition: none;
+        transform: none;
+    }
+}

@@ -230,6 +230,7 @@ type WrapperrVersion struct {
 	ClientKey                    string            `json:"client_key"`
 	WrapperrConfigured           bool              `json:"wrapperr_configured"`
 	WinterTheme                  bool              `json:"winter_theme"`
+	WrappedStyle                 string            `json:"wrapped_style"`
 	BasicAuth                    bool              `json:"basic_auth"`
 	PlexPublicURL                string            `json:"plex_public_url,omitempty"`
 	UserSession                  bool              `json:"user_session"`

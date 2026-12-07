@@ -328,7 +328,8 @@ function apply_version_result_settings(result, options) {
         application_name = result.application_name;
     }
 
-    // Set the theme option
+    // Set the look and the theme option
+    applyWrappedStyle(result.wrapped_style);
     winter_theme = result.winter_theme;
     if(winter_theme) {
         document.getElementById('snowflakes').style.display = "block";

@@ -34,6 +34,32 @@ have different jobs:
 A new page belongs to one of the two surfaces and uses that surface's
 stylesheet. Don't add a third stylesheet or a CSS framework.
 
+### 1.1 Looks of the wrapped surface
+
+The public pages have more than one **look**, picked by the admin under
+Settings ("Look of the wrapped pages", `wrapped_style`). The server sends
+the choice in the version reply, and `applyWrappedStyle()` (`functions.js`)
+puts `style-<name>` on the body and loads the look's overlay stylesheet.
+
+| Look | Stylesheet | What it is |
+|---|---|---|
+| `classic` (default) | `wrapped.css` only | Everything in this guide: the flat, warm palette. |
+| `colorful` | `wrapped-colorful.css` on top | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. |
+
+- **Classic is the reference.** The rest of this guide describes it. Layout,
+  markup, copy and behaviour are the same in every look. A look only changes
+  colour, type and shape.
+- An overlay is scoped under `body.style-<name>`, so it can't change the
+  classic look, and it is not loaded unless it is picked. It may use its own
+  colours and font (that's the point of a look), but it must keep the
+  contrast rules of 2.4 for body text and stay readable at 390px.
+- New wrapped components must work in every look. When you add one with
+  fixed colours, check it in each look (`wrapped_style` in Settings).
+- A new look is: a name in `models.NormalizeWrappedStyle`, an entry in
+  `wrappedStyleSheets` and `wrappedStyleLayers` handling in `functions.js`,
+  its overlay stylesheet, an option in the Settings page, and a row above.
+  The admin surface has no looks.
+
 ---
 
 ## 2. Colour
@@ -136,7 +162,8 @@ So:
 - **One family: Roboto**, regular (400), from Google Fonts (`<link>` in each
   HTML page; allowed by the CSP in `middlewares/headers.go`). The fallback is
   `sans-serif`. Don't add other families. The only exception is the
-  snowflake glyphs, which use Arial.
+  snowflake glyphs, which use Arial. The colorful look (1.1) uses Outfit instead,
+  loaded only with that look.
 - Only weight 400 is loaded. Bold is the browser's synthetic bold, used
   for headings and `<b>`. Don't use other weights.
 - Everything is **centre-aligned** except inside list rows (see 5.9).
