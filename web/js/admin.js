@@ -499,9 +499,9 @@ function loadAdminPage() {
 
     // What each tile says about its page: {text, ok}, or nothing.
     var status = {
-        "/tautulli": {text: tautulliReady ? "Set up" : "Needs setup", ok: tautulliReady},
-        "/settings": {text: settingsReady ? "Set up" : "Needs setup", ok: settingsReady},
-        "/customization": {text: customizationReady ? "Set up" : "Needs setup", ok: customizationReady},
+        "/tautulli": {text: "Needs setup", ok: tautulliReady},
+        "/settings": {text: "Needs setup", ok: settingsReady},
+        "/customization": {text: "Needs setup", ok: customizationReady},
         "/caching": allReady ? null : {text: "Set up the pages above first", ok: false},
         "/logs": use_logs ? null : {text: "Logging is off (see Settings)", ok: false}
     };
@@ -516,8 +516,9 @@ function loadAdminPage() {
         var state = status[page.path];
         var inner = '<span class="admin-tile-title"><img src="' + escapeHtml(assetUrl(page.icon)) + '" alt="">' + escapeHtml(page.title) + '</span>';
         inner += '<p>' + escapeHtml(page.description) + '</p>';
-        if(state) {
-            inner += '<span class="badge admin-tile-status ' + (state.ok ? 'badge-ok' : 'badge-warn') + '">' + escapeHtml(state.text) + '</span>';
+        // Only what needs attention gets a badge; a finished page stays quiet.
+        if(state && !state.ok) {
+            inner += '<span class="badge admin-tile-status badge-warn">' + escapeHtml(state.text) + '</span>';
         }
         if(disabled[page.path]) {
             html += '<div class="admin-tile is-disabled">' + inner + '</div>';
