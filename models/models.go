@@ -335,6 +335,16 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsStreakSubtitle               string `json:"get_user_activity_stats_streak_subtitle"`
 	GetUserActivityStatsStreakTitleOne               string `json:"get_user_activity_stats_streak_title_one"`
 	GetUserActivityStatsStreakSubtitleOne            string `json:"get_user_activity_stats_streak_subtitle_one"`
+	GetUserActivityStatsTimeTitle                    string `json:"get_user_activity_stats_time_title"`
+	GetUserActivityStatsTimeSubtitle                 string `json:"get_user_activity_stats_time_subtitle"`
+	GetUserActivityStatsTimeSubsubtitle              string `json:"get_user_activity_stats_time_subsubtitle"`
+	GetUserActivityStatsTimeMovies                   string `json:"get_user_activity_stats_time_movies"`
+	GetUserActivityStatsTimeShows                    string `json:"get_user_activity_stats_time_shows"`
+	GetUserActivityStatsTimeMusic                    string `json:"get_user_activity_stats_time_music"`
+	GetUserActivityStatsClockTitle                   string `json:"get_user_activity_stats_clock_title"`
+	GetUserActivityStatsClockSubtitle                string `json:"get_user_activity_stats_clock_subtitle"`
+	GetUserActivityStatsClockMovie                   string `json:"get_user_activity_stats_clock_movie"`
+	GetUserActivityStatsClockShow                    string `json:"get_user_activity_stats_clock_show"`
 	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
 	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
 	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
@@ -588,6 +598,14 @@ type WrapperrActivityStats struct {
 
 	// Seconds watched per hour of the day (24 values) and per weekday
 	// (7 values, Monday first), in the configured time zone.
+	// Seconds per medium, and the hour-of-day split for movies and episodes,
+	// so the page can tell "movie o'clock" from "show o'clock".
+	MovieDuration     int   `json:"movie_duration"`
+	ShowDuration      int   `json:"show_duration"`
+	MusicDuration     int   `json:"music_duration"`
+	MovieHourDuration []int `json:"movie_hour_duration"`
+	ShowHourDuration  []int `json:"show_hour_duration"`
+
 	HourDuration     []int `json:"hour_duration"`
 	WeekdayDuration  []int `json:"weekday_duration"`
 	FavouriteWeekday int   `json:"favourite_weekday"`

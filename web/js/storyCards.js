@@ -7,11 +7,22 @@
 //
 // Adding a card is adding an entry here and a builder that returns its HTML.
 
+// The time, clock and habits cards all read the user's activity numbers.
+function hasActivity() {
+    var activity = results.user.user_activity;
+    return functions.get_user_activity_stats && activity && !activity.error && activity.data.total_plays > 0;
+}
+
 var storyCards = [
     {
         id: "intro",
         enabled: function() { return true; },
         build: function() { return load_introduction(); }
+    },
+    {
+        id: "time",
+        enabled: function() { return hasActivity(); },
+        build: function() { return loadTime(); }
     },
     {
         id: "movies",
@@ -29,11 +40,13 @@ var storyCards = [
         build: function() { return load_music(); }
     },
     {
+        id: "clock",
+        enabled: function() { return hasActivity(); },
+        build: function() { return loadClock(); }
+    },
+    {
         id: "habits",
-        enabled: function() {
-            var activity = results.user.user_activity;
-            return functions.get_user_activity_stats && activity && !activity.error && activity.data.total_plays > 0;
-        },
+        enabled: function() { return hasActivity(); },
         build: function() { return loadActivity(); }
     },
     {

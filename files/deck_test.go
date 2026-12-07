@@ -34,10 +34,10 @@ func TestNormalizeDeckFromOldSwitches(t *testing.T) {
 
 	NormalizeDeck(&customize)
 
-	if got := deckIDs(customize.Deck); got != "intro,movies,shows,music,habits,requests,server,outro" {
+	if got := deckIDs(customize.Deck); got != "intro,time,movies,shows,music,clock,habits,requests,server,outro" {
 		t.Fatalf("deck = %s, want the default order", got)
 	}
-	for id, want := range map[string]bool{"intro": true, "movies": true, "shows": false, "music": true, "habits": false, "requests": true, "server": true, "outro": true} {
+	for id, want := range map[string]bool{"intro": true, "time": false, "movies": true, "shows": false, "music": true, "clock": false, "habits": false, "requests": true, "server": true, "outro": true} {
 		if got := deckCard(customize.Deck, id).Enabled; got != want {
 			t.Errorf("card %s enabled = %v, want %v", id, got, want)
 		}
@@ -66,8 +66,8 @@ func TestNormalizeDeckKeepsOrderAndRepairs(t *testing.T) {
 
 	NormalizeDeck(&customize)
 
-	if got := deckIDs(customize.Deck); got != "outro,movies,intro,shows,music,habits,requests,server" {
-		t.Fatalf("deck = %s, want the chosen order, unknown and repeated ids dropped, missing ones appended", got)
+	if got := deckIDs(customize.Deck); got != "outro,movies,shows,music,clock,habits,requests,server,intro,time" {
+		t.Fatalf("deck = %s, want the chosen order, unknown and repeated ids dropped, missing ones placed after the card before them", got)
 	}
 	if !deckCard(customize.Deck, "outro").Enabled {
 		t.Error("the first entry of a repeated id should win")

@@ -274,6 +274,8 @@ page itself does not scroll.
   `deckCardLabels` (`customization.js`) and an entry in `storyCards`. A builder that finds nothing returns `""`
   and the card is skipped. A new card is a new entry and builder, in the
   position it should have in the deck.
+- **Stat tiles.** A big value over a short label (`activityTile()`, `.stat-tiles` > `.boks2` > `.stat-tile`), side by side and wrapping.
+  The Time card shows hours per medium and the Clock card the peak hour of movies and of episodes; a tile with no data is left out.
 - **Chrome** (`#story_chrome`): a segmented progress bar (each segment is a
   button that jumps to its card), the card's `h1` as a small uppercase kicker,
   a `NN / MM` counter, and Back / Next buttons at the bottom (`.btn`, so they

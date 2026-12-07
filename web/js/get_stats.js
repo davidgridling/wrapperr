@@ -1409,7 +1409,6 @@ function loadActivity() {
             // A card is left out when its switch is off (older configs have no
             // switches, so only an explicit false hides one) or it has nothing to show.
             [
-                ["personality", function() { return activityPersonalityCard(activity); }],
                 ["busiest_day", function() { return activityBusiestDayCard(activity, spansYears); }],
                 ["weekday", function() { return activityWeekdayCard(activity); }],
                 ["streak", function() { return activityStreakCard(activity, spansYears); }],
@@ -1428,6 +1427,76 @@ function loadActivity() {
             });
         text += "</div>";
 
+    text += "</div>";
+
+    return text;
+}
+
+// TIME and CLOCK: the habits data split into its own cards. Both builders
+// return "" when the reply has no plays (or is from before the split fields
+// existed), and the card is skipped.
+function activityTile(value, label) {
+    return "<div class='status fact-panel stat-tile'>" +
+        "<h3>" + escapeHtml(value) + "</h3>" +
+        "<p>" + escapeHtml(label) + "</p>" +
+    "</div>";
+}
+
+function activityPeakHour(hours) {
+    if(!Array.isArray(hours) || Math.max.apply(null, hours) <= 0) {
+        return -1;
+    }
+    return hours.indexOf(Math.max.apply(null, hours));
+}
+
+function loadTime() {
+    var activity = results.user.user_activity.data;
+
+    var tiles = "";
+    [
+        [activity.movie_duration, functions.get_user_activity_stats_time_movies],
+        [activity.show_duration, functions.get_user_activity_stats_time_shows],
+        [activity.music_duration, functions.get_user_activity_stats_time_music]
+    ].forEach(function(tile) {
+        if(tile[0] > 0) {
+            tiles += "<div class='boks2'>" + activityTile(number_with_spaces(Math.round(tile[0] / 3600)) + " h", tile[1]) + "</div>";
+        }
+    });
+
+    var text = "<div class='boks section' data-color='mango'>";
+        text += "<div class='boks3'><h1>" + ReplaceStandardStrings(functions.get_user_activity_stats_time_title) + "</h1></div>";
+        text += "<div class='boks3'><h2>" + activityText(functions.get_user_activity_stats_time_subtitle, { hours: number_with_spaces(Math.round(activity.total_duration / 3600)) }) + "</h2></div>";
+        text += "<div class='boks3'><p>" + activityText(functions.get_user_activity_stats_time_subsubtitle, { active_days: number_with_spaces(activity.active_days) }) + "</p></div>";
+        if(tiles !== "") {
+            text += "<div class='boks3 stat-tiles'>" + tiles + "</div>";
+        }
+    text += "</div>";
+
+    return text;
+}
+
+function loadClock() {
+    var activity = results.user.user_activity.data;
+
+    var tiles = "";
+    [
+        [activityPeakHour(activity.movie_hour_duration), functions.get_user_activity_stats_clock_movie],
+        [activityPeakHour(activity.show_hour_duration), functions.get_user_activity_stats_clock_show]
+    ].forEach(function(tile) {
+        if(tile[0] >= 0) {
+            tiles += "<div class='boks2'>" + activityTile(activityHour(tile[0]), tile[1]) + "</div>";
+        }
+    });
+
+    var text = "<div class='boks section' data-color='pistach'>";
+        text += "<div class='boks3'><h1>" + ReplaceStandardStrings(functions.get_user_activity_stats_clock_title) + "</h1></div>";
+        text += "<div class='boks3'><h2>" + activityText(functions.get_user_activity_stats_clock_subtitle, { peak_hour: activityHour(activity.peak_hour) }) + "</h2></div>";
+        if(tiles !== "") {
+            text += "<div class='boks3 stat-tiles'>" + tiles + "</div>";
+        }
+        if(functions.get_user_activity_stats_show_personality !== false) {
+            text += "<div class='boks3'><div class='boks2'>" + activityPersonalityCard(activity) + "</div></div>";
+        }
     text += "</div>";
 
     return text;

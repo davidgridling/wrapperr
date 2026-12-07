@@ -268,3 +268,27 @@ func TestActivityStatsMostRewatched(t *testing.T) {
 		t.Errorf("a single play is not a rewatch: %+v", once.MostRewatched)
 	}
 }
+
+// Seconds are split by medium, and movies and episodes get their own hour
+// histogram (the "movie o'clock" and "show o'clock" of the clock card).
+func TestActivityStatsMediumSplit(t *testing.T) {
+	location := testLocation(t, "Europe/Oslo")
+	movie := testPlay(t, location, "2026-03-01 21:00", 120)
+	movie.MediaType = "movie"
+	episode := testPlay(t, location, "2026-03-02 08:00", 45)
+	episode.MediaType = "episode"
+	track := testPlay(t, location, "2026-03-03 12:00", 10)
+	track.MediaType = "track"
+	start, end := yearOf(location, 2026)
+
+	stats := calculateActivityStats([]activityPlay{movie, episode, track}, start, end, location)
+	if stats.MovieDuration != 7200 || stats.ShowDuration != 2700 || stats.MusicDuration != 600 {
+		t.Errorf("durations movie %d show %d music %d, want 7200 2700 600", stats.MovieDuration, stats.ShowDuration, stats.MusicDuration)
+	}
+	if stats.MovieHourDuration[21] != 7200 || stats.ShowHourDuration[8] != 2700 {
+		t.Errorf("hour split movie[21]=%d show[8]=%d, want 7200 and 2700", stats.MovieHourDuration[21], stats.ShowHourDuration[8])
+	}
+	if stats.MovieHourDuration[8] != 0 || stats.ShowHourDuration[21] != 0 {
+		t.Errorf("hours leaked between media: %v %v", stats.MovieHourDuration, stats.ShowHourDuration)
+	}
+}

@@ -56,8 +56,10 @@ type activityPlay struct {
 // month of end, so quiet months show up as zero.
 func calculateActivityStats(plays []activityPlay, start, end time.Time, location *time.Location) models.WrapperrActivityStats {
 	stats := models.WrapperrActivityStats{
-		HourDuration:    make([]int, 24),
-		WeekdayDuration: make([]int, 7),
+		HourDuration:      make([]int, 24),
+		MovieHourDuration: make([]int, 24),
+		ShowHourDuration:  make([]int, 24),
+		WeekdayDuration:   make([]int, 7),
 	}
 
 	type dayTotal struct {
@@ -99,6 +101,16 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 		monthTotal.Plays++
 
 		stats.HourDuration[started.Hour()] += play.Duration
+		switch play.MediaType {
+		case "movie":
+			stats.MovieDuration += play.Duration
+			stats.MovieHourDuration[started.Hour()] += play.Duration
+		case "episode":
+			stats.ShowDuration += play.Duration
+			stats.ShowHourDuration[started.Hour()] += play.Duration
+		case "track":
+			stats.MusicDuration += play.Duration
+		}
 		stats.WeekdayDuration[mondayFirst(started.Weekday())] += play.Duration
 		if started.Weekday() == time.Saturday || started.Weekday() == time.Sunday {
 			weekendDuration += play.Duration

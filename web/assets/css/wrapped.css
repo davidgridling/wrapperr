@@ -703,6 +703,38 @@ hr {
     min-width: 15em;
 }
 
+/* Stat tiles: a big value over a label, side by side (§5.10). */
+.stat-tiles {
+    display: flex;
+    padding: 0 1em;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em;
+}
+
+.stat-tiles .boks2 {
+    flex: 1 1 7em;
+    width: auto;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.stat-tile {
+    min-width: 0;
+    padding: 0.75em 0.5em;
+    text-align: center;
+}
+
+.stat-tile h3 {
+    margin: 0;
+}
+
+.stat-tile p {
+    margin: 0.25em 0 0;
+}
+
 /* Illustrations (§5.10). */
 .illustration {
     display: block;
