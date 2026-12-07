@@ -10,7 +10,7 @@
 
     <link rel="stylesheet" type="text/css" href="../assets/css/admin.css" />
     <link rel="shortcut icon" href="../assets/img/favicons/favicon.ico" />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="../js/adminGlobals.js"></script>
     <script src="../js/functions.js"></script>
     <script src="../js/tautulli.js"></script>
@@ -18,32 +18,29 @@
 
 </head>
 
-<body>
+<body class="admin-bare">
 
-<div class="content">
+<div class="admin-shell">
 
-    <div class="container">
+    <aside class="admin-sidebar" id="admin_sidebar" aria-label="Admin"></aside>
 
-        <div class="sub_container">
-            <h1 id='application_name'>Wrapperr Setup</h1>
+    <main class="admin-main">
+
+        <h1 class="admin-bare-title" id="application_name">Wrapperr</h1>
+
+        <div class="sub_container" id="setup"></div>
+
+        <div class="footer">
+            <div class="footer-elements">
+                <a class="footer-link" href="/">Wrapperr</a> |
+                <a class="footer-link" href="/admin">Admin</a> |
+                <a class="footer-link" id="github_link" href="https://github.com/aunefyren/wrapperr" target="_blank" rel="noopener">GitHub</a>
+            </div>
         </div>
-    
-    </div>
-        
-    <div class="container">
-        <div class="sub_container" id="setup">
-        </div>
-    </div>
-</div>
 
-<div class="footer">
-    <div class="footer-elements">
-        <a class="footer-link" href="/">Wrapperr</a> |
-        <a class="footer-link" href="/admin">Admin</a> |
-        <a class="footer-link" id="github_link" href="https://github.com/aunefyren/wrapperr" target="_blank">GitHub</a>
-    </div>
-</div>
+    </main>
 
+</div>
 
 </body>
 

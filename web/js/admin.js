@@ -5,6 +5,7 @@ function topFunction() {
 
 function login_menu(basic_auth) {
     topFunction();
+    document.body.classList.add('admin-bare');
     var html = '<h2>Admin login</h2>';
     
     html += '<form id="password_login_form" data-submit="log_in" data-basic-auth="' + (basic_auth === true) + '">'
@@ -47,7 +48,7 @@ function login_menu(basic_auth) {
     html += '</div>';
 
     html += '</form>';
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 }
 
 function log_in(basic_auth) {
@@ -109,6 +110,7 @@ function log_in(basic_auth) {
 }
 
 function set_password_form() {
+    document.body.classList.add('admin-bare');
     topFunction();
     var html = '<h2>Create admin</h2>';
     
@@ -138,7 +140,7 @@ function set_password_form() {
     html += '</div>';
 
     html += '</form>';
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 }
 
 function set_password() {
@@ -194,14 +196,12 @@ function set_password() {
 function update_password_form() {
     topFunction();
 
-    var html = '<div class="form-group newline">';
-    html += buttonHtml({label: "Return", icon: "restart.svg", id: "admin_menu_return_button", action: "get_config"});
-    html += '</div>';
+    var html = adminPageHeaderHtml();
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Username and password">';
     html += '</div>';
-    
+
     html += '<form id="update_password_form">'
 
     html += '<div class="form-group newline">';
@@ -238,14 +238,11 @@ function update_password_form() {
     // form above; populated/refreshed by loadMfaSection(). Rendered as its own
     // <form> so it inherits the page's flex centering/spacing.
     html += '<div class="form-group newline">';
-    html += '<hr>';
-    html += '</div>';
-    html += '<div class="form-group newline">';
-    html += '<h3>Multi-factor authentication</h3>';
+    html += '<hr data-title="Multi-factor authentication">';
     html += '</div>';
     html += '<form id="mfa_section"><div class="form-group newline">Loading...</div></form>';
 
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 
     loadMfaSection();
 }
@@ -489,67 +486,48 @@ function update_password() {
 }
 
 function loadAdminPage() {
-
-    var html = `
-    <div class="admin-button-group">
-    <div class="form-group">`;
-    html += buttonHtml({label: "Admin settings", icon: "config.svg", action: "update_password_form"});
-    html += `</div>`;
-
-    html += `<div class="form-group">`;
-    html += buttonHtml({label: "Sign out", icon: "close.svg", id: "plex_signout_button", action: "sign_out"});
-    html += `</div>
-    </div>
-    `;
-
-    html += `<div class="form-group newline">`;
-    html += `<hr>`;
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Tautulli settings", icon: "config.svg", id: "set_tautulli_settings", action: "TautulliPageRedirect"});
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Wrapperr settings", icon: "config.svg", id: "set_wrapperr_settings", action: "SettingsPageRedirect"});
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Wrapperr customization", icon: "config.svg", id: "set_wrapperr_customization", action: "CustomizationPageRedirect"});
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Caching", icon: "download.svg", id: "caching_menu", action: "CachingPageRedirect"});
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Log", icon: "document.svg", id: "log_menu", action: "LogsPageRedirect"});
-    html += `</div>`;
-
-    html += `<div class="form-group newline">`;
-    html += buttonHtml({label: "Users", icon: "users.svg", id: "users_menu", action: "UsersPageRedirect"});
-    html += `</div>`;
-
-    document.getElementById("setup").innerHTML = html;
-
-    if(timezone === '') {
-        document.getElementById("set_wrapperr_settings").classList.add('btn-needs-setup');
-        document.getElementById("caching_menu").disabled = true;
+    // The Account entry of the sidebar opens this page with ?page=account.
+    if(new URLSearchParams(window.location.search).get('page') === 'account') {
+        update_password_form();
+        return;
     }
 
-    if(wrapped_start === '' || wrapped_end === '') {
-        document.getElementById("set_wrapperr_customization").classList.add('btn-needs-setup');
-        document.getElementById("caching_menu").disabled = true;
-    }
+    var tautulliReady = !(tautulli[0].tautulli_ip === '' || tautulli[0].tautulli_apikey === '' || tautulli[0].tautulli_length === '' || tautulli[0].tautulli_port == 0 || tautulli[0].tautulli_length == 0);
+    var settingsReady = timezone !== '';
+    var customizationReady = !(wrapped_start === '' || wrapped_end === '');
+    var allReady = tautulliReady && settingsReady && customizationReady;
 
-    if(tautulli[0].tautulli_ip === '' || tautulli[0].tautulli_apikey === '' || tautulli[0].tautulli_length === '' || tautulli[0].tautulli_port == 0 || tautulli[0].tautulli_length == 0) {
-        document.getElementById("set_tautulli_settings").classList.add('btn-needs-setup');
-        document.getElementById("caching_menu").disabled = true;
-    }
+    // What each tile says about its page: {text, ok}, or nothing.
+    var status = {
+        "/tautulli": {text: tautulliReady ? "Set up" : "Needs setup", ok: tautulliReady},
+        "/settings": {text: settingsReady ? "Set up" : "Needs setup", ok: settingsReady},
+        "/customization": {text: customizationReady ? "Set up" : "Needs setup", ok: customizationReady},
+        "/caching": allReady ? null : {text: "Set up the pages above first", ok: false},
+        "/logs": use_logs ? null : {text: "Logging is off (see Settings)", ok: false}
+    };
+    var disabled = {
+        "/caching": !allReady,
+        "/logs": !use_logs
+    };
 
-    if(!use_logs) {
-        document.getElementById("log_menu").disabled = true;
-    }
+    var html = adminPageHeaderHtml();
+    html += '<div class="admin-tiles">';
+    ADMIN_PAGES.slice(1).forEach(function(page) {
+        var state = status[page.path];
+        var inner = '<span class="admin-tile-title"><img src="' + escapeHtml(assetUrl(page.icon)) + '" alt="">' + escapeHtml(page.title) + '</span>';
+        inner += '<p>' + escapeHtml(page.description) + '</p>';
+        if(state) {
+            inner += '<span class="badge admin-tile-status ' + (state.ok ? 'badge-ok' : 'badge-warn') + '">' + escapeHtml(state.text) + '</span>';
+        }
+        if(disabled[page.path]) {
+            html += '<div class="admin-tile is-disabled">' + inner + '</div>';
+        } else {
+            html += '<a class="admin-tile" href="' + escapeHtml((root || '') + '/admin' + page.path) + '">' + inner + '</a>';
+        }
+    });
+    html += '</div>';
+
+    adminRender(html, false);
 }
 
 registerActions({

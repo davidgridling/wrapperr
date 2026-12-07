@@ -5,6 +5,10 @@ function loadAdminPage() {
 
     html += '<form id="wrapperr_settings_form">'
 
+    html += '<div class="form-group newline">';
+    html += '<hr data-title="Wrapped period">';
+    html += '</div>';
+
     var wrapped_start_obj = new Date(wrapped_start);
     var temp_date = wrapped_start_obj.toLocaleString("sv-SE", {
         year: "numeric",
@@ -16,7 +20,7 @@ function loadAdminPage() {
     }).replace(" ", "T");
 
     html += '<div class="form-group newline">';
-    html += '<div class="warning">!<br>The more unique days in the wrapped period, the more Tautulli API calls. It is recommended to enable "Cache results for later use" to prevent long load times.</div>';
+    html += '<div class="warning">The more unique days in the wrapped period, the more Tautulli API calls. It is recommended to enable "Cache results for later use" to prevent long load times.</div>';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -65,7 +69,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Server">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -134,11 +138,11 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Caching">';
     html += '</div>';
 	
     html += '<div class="form-group newline">';
-	html += '<div class="warning">!<br>Have this enabled to ensure short load times for users. Especially if the wrapped period is long.</div>';
+	html += '<div class="warning">Have this enabled to ensure short load times for users. Especially if the wrapped period is long.</div>';
     html += '</div>';
 
     html += '<div class="form-group newline">';
@@ -172,7 +176,7 @@ function loadAdminPage() {
 
     html += '</form>';
 
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 
     getTimezones();
 

@@ -2,12 +2,15 @@ function loadAdminPage() {
 
     topFunction();
 
-    var html = '<div>';
-    html += adminPageHeaderHtml();
+    var html = adminPageHeaderHtml();
 
     html += '<form id="set_tautulli_form">'
 
     for(var i = 0; i < tautulli.length; i++) {
+
+        html += '<div class="form-group newline">';
+        html += '<hr data-title="Tautulli server ' + (i + 1) + '">';
+        html += '</div>';
 
         if(tautulli.length > 1) {
             html += '<div class="form-group newline">';
@@ -77,11 +80,11 @@ function loadAdminPage() {
         html += '</div>';
         html += adminFormMessageHtml('test_connection_' + i + '_message');
 
-        html += '<div class="form-group newline">';
-        html += '<hr>';
-        html += '</div>';
-
     }
+
+    html += '<div class="form-group newline">';
+    html += '<hr>';
+    html += '</div>';
 
     html += '<div class="form-group newline">';
     html += buttonHtml({label: "Add Tautulli server", icon: "plus.svg", id: "add_tautulli_server", action: "additional_tautulli_server", type: "button"});
@@ -92,7 +95,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<div class="warning">!<br>If you changed any server names you must clear the cache for Wrapperr to function.</div>';
+    html += '<div class="warning">If you changed any server names you must clear the cache for Wrapperr to function.</div>';
     html += '</div>';
 
     html += '<div class="form-group" title="Clear the cache now to include the newest settings.">';
@@ -113,9 +116,7 @@ function loadAdminPage() {
 
     html += '</form>';
 
-    html += '</div>';
-
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 }
 
 function additional_tautulli_server() {

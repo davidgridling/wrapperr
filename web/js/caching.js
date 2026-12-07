@@ -53,7 +53,7 @@ function loadAdminPage() {
         </form>
     `;
 
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
 }
 
 // add_to_cache_log adds a line to the caching log. state: "error", "success"

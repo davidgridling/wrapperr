@@ -38,7 +38,7 @@ function loadAdminPage() {
         </form>
     `;
 
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
     get_log();
 
 }

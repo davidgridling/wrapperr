@@ -43,7 +43,7 @@ function loadAdminPage() {
         </div>
     `;
 
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
     getUsers();
 }
 

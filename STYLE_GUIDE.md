@@ -29,7 +29,7 @@ have different jobs:
 | Surface | Pages | Stylesheet | Job |
 |---|---|---|---|
 | **Wrapped** (public) | front page `/`, wrapped page, share links | `web/assets/css/wrapped.css` | Show the user's year. Big type, lots of air, colour changes per section. |
-| **Admin** | `/admin`, `/admin/tautulli`, `/admin/settings`, `/admin/customization`, `/admin/caching`, `/admin/logs`, `/admin/users` | `web/assets/css/admin.css` | Set up the server. One dense panel of form fields on a green page. |
+| **Admin** | `/admin`, `/admin/tautulli`, `/admin/settings`, `/admin/customization`, `/admin/caching`, `/admin/logs`, `/admin/users` | `web/assets/css/admin.css` | Set up the server. A sidebar and cards on a light page (dark when the system is dark). |
 
 A new page belongs to one of the two surfaces and uses that surface's
 stylesheet. Don't add a third stylesheet or a CSS framework.
@@ -63,7 +63,7 @@ lists them (`modules/themes.go`), sends the chosen one in the version reply
   colours or shapes a theme may want to change, give it a `--theme-*` variable
   with the classic value as the fallback in `theme-base.css`, and list it in
   the themes README and in `_template/theme.css`.
-- The admin surface has no themes.
+- The admin surface has no themes. It has a light and a dark scheme that follow the system (2.5).
 
 ---
 
@@ -87,12 +87,15 @@ to one goes into the other too.
 | `--orangered` | `#F3722C` | Wrapped movies section. |
 | `--orangeyellow` | `#F8961E` | Wrapped shows section. |
 | `--mango` | `#F9844A` | Wrapped music section. Front-page background (behind the optional winter photo). |
-| `--pistach` | `#90BE6D` | Admin page background. Wrapped server-wide section. |
+| `--pistach` | `#90BE6D` | Wrapped server-wide section. |
 | `--green` | `#43AA8B` | Success, active, "test passed". |
-| `--blue` | `#277DA1` | Border of the admin info box. Customization group "singular". |
-| `--lightblue` | `#71d2fc` | Fill of the admin info box. |
-| `--queenblue` | `#577590` | Customization group "plural" (the default `.form_block`). |
-| `--cadetblue` | `#4D908E` | Customization group "none". |
+| `--blue` | `#277DA1` | Wrapped chart colour. |
+| `--lightblue` | `#71d2fc` | Wrapped chart peak. |
+| `--queenblue` | `#577590` | Wrapped chart bars. |
+| `--cadetblue` | `#4D908E` | Spare. |
+
+The admin pages use the tokens of 2.5, not these (only `--yellow`, `--green`,
+`--red`, `--blue` and `--black` are shared).
 
 Two fixed colour sets are allowed outside the tokens because they mean one
 specific thing:
@@ -113,7 +116,7 @@ specific thing:
 - **Green/red mean success/failure.** Use them for state only (badges, button
   result, log lines). Don't use red for decoration. On wrapped pages, red is
   also the intro section colour. That's a section colour, not a state.
-- Page background per surface: admin = `--pistach`; front page = `--mango`
+- Page background per surface: admin = `--bg` (2.5); front page = `--mango`
   under `#background_image` (blurred 8px, winter photo when the winter theme
   is on); wrapped page = the section colour (2.3).
 
@@ -148,7 +151,7 @@ Measured (WCAG ratio):
 | `--black` on `--lightblue` | 10.4 | ✅ Info box |
 | `--white` on bare section colour (red 3.2, orangered 2.6, mango 2.2, orangeyellow 2.0, pistach 1.9) | ≤3.2 | ⚠️ Large headings **with** the text shadow only |
 | `--white` on gold / silver / bronze | 1.9 / 1.6 / 2.8 | ❌ Use `--black` |
-| `--red` on admin panel | 1.9 | ❌ Never as text colour on a panel |
+| Admin tokens (2.5), every text/background pair in light and dark | ≥ 5.4 | ✅ Checked; keep it when adding tokens |
 
 So:
 
@@ -159,6 +162,29 @@ So:
 - Text on yellow, white, light blue or medal colours is `--black`.
 - State text (errors) goes on a light surface or in a badge, not as red
   text on a dark panel.
+
+### 2.5 Admin tokens
+
+The admin surface has its own tokens in `admin.css`, set on `:root` with a
+dark override in `@media (prefers-color-scheme: dark)`. Use the token, never a
+hex value, so both schemes keep working.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#f3f4f6` | `#14171a` | Page background. |
+| `--surface` | `#ffffff` | `#1d2125` | Cards, sidebar, inputs, tables. |
+| `--surface-2` | `#f7f8fa` | `#252a2f` | Table header, nested groups, hover. |
+| `--border` / `--border-strong` | `#dde1e6` / `#c3c9d0` | `#343a40` / `#4a525a` | Card and table lines / input borders. |
+| `--text` / `--muted` | `#1b1f24` / `#59636e` | `#eceff2` / `#a3acb5` | Text / secondary text. |
+| `--accent` (`--yellow`) | `#F9C74F` | same | Primary button, active page marker. Text on it is `--on-accent` (`--black`). |
+| `--accent-soft` | 28% yellow | 20% yellow | Active sidebar link, server badge. |
+| `--focus` | `#1a6f95` | `#71d2fc` | Focus ring, links, checkboxes. |
+| `--danger` / `--danger-bg` | `#b3262b` / `#fdeceb` | `#ff8a8d` / `#3a2021` | Errors, inactive, needs setup. |
+| `--success` / `--success-bg` | `#14694f` / `#e3f4ee` | `#6fd3b3` / `#17302a` | Success, active. |
+| `--info-bg` | `#e7f2f7` | `#182a33` | Notices. |
+
+Icons are black SVGs. On the dark scheme the ones outside a yellow button get
+`filter: var(--icon-filter)` (invert).
 
 ---
 
@@ -190,15 +216,18 @@ So:
 
 ### Admin scale (`admin.css`)
 
+Roboto 400 / 500 / 700, sizes in `rem`, body 1rem on a 1.5 line height.
+
 | Element | Size | Weight | Notes |
 |---|---|---|---|
-| `h1` | 3em | bold | Page title: `"<application name> Setup"`. One per page. |
-| `h2` | browser default (1.5em) | bold | Form title: "Admin login", "Create admin". |
-| `h3` | 1.5em | bold | Section title inside a page, e.g. "Multi-factor authentication". |
-| `label` | 1em | normal | Above its field. |
-| `.form-control` | 1.1em | normal | Inputs, selects, buttons. |
-| Button label (`.btn-label`) | 1.25em | normal | `--black`. |
-| `.form-note` | 1.25em | normal | A line of explanation inside a form ("MFA is enabled..."). |
+| Brand (`.admin-brand-name`) | 1.35rem | bold | Application name in the sidebar. |
+| `h2` | 1.5rem | bold | Page title (`.admin-page-head`), and form titles: "Admin login", "Create admin". |
+| Card title (`.admin-card-title`, an `h3`) | 1.05rem | 500 | Names a card. |
+| `label` | 0.9rem | 500 | Above its field. |
+| `.form-control` | 1rem | normal | Inputs, selects. |
+| Button label (`.btn-label`) | 1rem | 500 | `--on-accent`. |
+| `.form-note`, `.warning` | 0.9rem / 0.95rem | normal | A line of explanation; a notice. |
+| Table header | 0.8rem | 500 | Capitals, `--muted`. |
 
 ### Emphasis in sentences
 
@@ -249,56 +278,71 @@ framing words, and don't use italics, colour or capitals for emphasis.
 ### 4.2 Admin pages
 
 ```
-┌──────────────────────── body (--pistach) ─────────────────────────────┐
-│ ┌─ .content panel, 90% wide, 0.25em yellow border ──────────────────┐ │
-│ │                h1  Wrapperr Setup                                 │ │
-│ │                [ Return ]                                         │ │
-│ │ ───────────────────────── hr ──────────────────────────────────── │ │
-│ │     label          label          label                           │ │
-│ │   [ input ]      [ input ]      [ input ]     ← .form-group, 18em  │ │
-│ │                 label   label                                     │ │
-│ │                  [✓]     [✓]                  ← checkboxes        │ │
-│ │ ───────────────────────── hr ──────────────────────────────────── │ │
-│ │              [ ✓ Save ]                       ← primary action    │ │
-│ └───────────────────────────────────────────────────────────────────┘ │
-│                     ( Wrapperr | Admin | GitHub )                     │
-└────────────────────────────────────────────────────────────────────────┘
+┌─ sidebar 16rem ─┐ ┌─ main (max 62rem) ────────────────────────────────┐
+│ Wrapperr        │ │ Settings                      ← .admin-page-head  │
+│ ADMIN           │ │ The wrapped period, time zone…                    │
+│ ▸ Overview      │ │ ┌─ .admin-card ────────────────────────────────┐ │
+│   Tautulli      │ │ │ Wrapped period                ← card title   │ │
+│   Settings  ◂   │ │ │ label        label        label              │ │
+│   Customization │ │ │ [ input ]    [ input ]    [ input ]          │ │
+│   Caching       │ │ └──────────────────────────────────────────────┘ │
+│   Log           │ │ ┌─ card ───────────────────────────────────────┐ │
+│   Users         │ │ │ …                          [ ✓ Save ]        │ │
+│   Account       │ │ └──────────────────────────────────────────────┘ │
+│ ─────────────── │ │            ( Wrapperr | Admin | GitHub )          │
+│ ✕ Sign out      │ └───────────────────────────────────────────────────┘
+└─────────────────┘
 ```
 
-- One `.content` panel per page. Inside it: the `h1`, then the page body in
-  `#setup` (built by the page's JS).
-- Every sub-page starts with a **Return** button back to `/admin`,
-  then an `<hr>`: `adminPageHeaderHtml()` in `adminFunctions.js`.
-- Fields are `.form-group` blocks that flow inline (up to three per row on
-  desktop, one per row on mobile). A `.form-group.newline` forces its own
-  row. Use it for `<hr>`, notices, errors and buttons.
-- Group related fields between `<hr>` separators (each in a
-  `.form-group.newline`). The rule separates topics. Don't use it as decoration.
-- The page's **primary action** (Save, `done.svg`) is the last element, with
-  its result line (`adminFormMessageHtml(id)`) just above it. Put any "clear
-  cache now" checkboxes for that save above those.
-- The landing page `/admin` is a menu: "Admin settings" and "Sign out" side
-  by side in `.admin-button-group`, an `<hr>`, then one button per sub-page.
+- Every page has the shell: the **sidebar** (`#admin_sidebar`, built by
+  `adminShowShell()`: brand, one link per page of `ADMIN_PAGES`, Sign out) and
+  `main` with the page in `#setup`. The current page's link is
+  `.is-active`. Before sign-in (login, first-time setup) the body has
+  `.admin-bare`: no sidebar, a centred card. Pages add a page by adding it to
+  `ADMIN_PAGES` and to the `/admin/...` routes.
+- On screens up to 768px the sidebar is a bar on top: brand and Sign out on one
+  row, the page links scrolling sideways under them.
+- A page starts with `adminPageHeaderHtml()`: its title and one line about it
+  (from `ADMIN_PAGES`). No Return button; the sidebar is the way back.
+- The page is a stack of **cards** (`.admin-card`). A card is built by
+  `adminRender(html)` from the parts of the page that are separated by a rule:
+  `<div class="form-group newline"><hr data-title="Posters"></div>`. The rule's
+  `data-title` is the title of the card after it; a first card gets its title
+  from a rule at the top of the form. Group related fields in a card; start a
+  new card for a new topic. A page without rules gets one card. A page that
+  lays itself out, like the overview, calls `adminRender(html, false)`.
+- In a card, fields are `.form-group` blocks in a grid (columns of at least
+  15rem: up to three per row on desktop, one on mobile). A
+  `.form-group.newline` and anything that is not a field (notice, table,
+  message) takes the whole row.
+- The page's **primary action** (Save, `done.svg`) is the last element, in the
+  last card, with its result line (`adminFormMessageHtml(id)`) just above it.
+  Put any "clear cache now" checkboxes for that save above those.
+- The **overview** (`/admin`) is a grid of tiles (`.admin-tile`): icon and
+  title, a line about the page, and a badge when the page needs setup
+  (`.badge-warn`) or can't be used yet (`.is-disabled`, not a link).
+- The **account** page (admin username, password, MFA) is `/admin?page=account`.
 
 ### 4.3 Spacing and shape
 
-- Spacing is in `em`, in steps of `0.25em`; `0.5em` is the usual gap
-  (form-group padding, panel padding, button margin).
+- Spacing is in `em` (wrapped) or `rem` (admin), in steps of `0.25`; `0.5` is
+  the usual gap (form-group padding, panel padding, button margin).
 - Corner radius, two values per surface. **Wrapped:** `0.5em` for everything
   (panels, buttons, inputs, notices, messages, chart frame). **Admin:**
-  `0.5em` for containers (main panel, footer, info box, customization
-  groups) and `0.25em` for controls (inputs, buttons, badges, tables, modal,
-  messages). Images keep their own: `4px` poster thumbnails, `8px` big
-  posters, `1.5em` the spinner square. Don't add new radius values.
-- Panel shadow: `0 2px 2px 0 rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.19)`.
-  Posters: `0 2px 4px rgba(0,0,0,.2)` (thumb), `0 4px 8px rgba(0,0,0,.3)` (big).
-  No other shadows.
+  `0.75rem` for containers (cards, tiles, modal) and `0.5rem` for controls
+  (inputs, buttons, tables, notices, messages); badges are pills. Images keep
+  their own: `4px` poster thumbnails, `8px` big posters. Don't add new radius
+  values.
+- Shadow. **Wrapped:** panel `0 2px 2px 0 rgba(0,0,0,.2), 0 1px 1px 0
+  rgba(0,0,0,.19)`; posters `0 2px 4px rgba(0,0,0,.2)` (thumb), `0 4px 8px
+  rgba(0,0,0,.3)` (big); no other shadows. **Admin:** `--shadow` on cards and
+  tiles, and the modal's own; nothing else.
 
 ### 4.4 Responsive
 
 - Every page must work at **390px wide** with no horizontal scroll, as well
   as at desktop width. Widths are fixed `em` values capped by
-  `max-width: 100%`, and flex rows wrap.
+  `max-width: 100%`, and flex rows wrap (admin: grid columns that wrap).
 - The only breakpoint is `@media (max-width: 768px)` in `wrapped.css`
   (smaller posters). Add rules to that block instead of creating new
   breakpoints.
@@ -309,18 +353,20 @@ framing words, and don't use italics, colour or capitals for emphasis.
 
 ### 5.1 Panel
 
-The main container on both surfaces.
+The main container of each surface.
 
-| | Wrapped `.status` | Admin `.content` |
+| | Wrapped `.status` | Admin `.admin-card` |
 |---|---|---|
-| Fill | `rgba(charcoal, 0.75)` | same |
-| Border | `0.12em solid var(--yellow)` | `0.25em solid var(--yellow)` |
-| Radius | `0.5em` | `0.5em` |
-| Text | `--white` | `--white` |
+| Fill | `rgba(charcoal, 0.75)` | `--surface` |
+| Border | `0.12em solid var(--yellow)` | `1px solid var(--border)` |
+| Radius | `0.5em` | `0.75rem` |
+| Text | `--white` | `--text` |
 
-The see-through fill takes on the page colour (brown on mango, olive on
-pistach, maroon on red). That's intended. Nested surfaces inside a panel
-(tables, user list, modal) use solid `--charcoal` with a 1px yellow border.
+On the wrapped pages the see-through fill takes on the page colour (brown on
+mango, olive on pistach, maroon on red). That's intended. Nested surfaces
+inside a wrapped panel (tables, user list, modal) use solid `--charcoal` with a
+1px yellow border. In the admin, nested surfaces (optional groups, table header)
+use `--surface-2`.
 
 ### 5.2 Button
 
@@ -335,17 +381,17 @@ buttonHtml({label: "Save", icon: "done.svg", id: "save_button", action: "save", 
 
 - Yellow fill, black label, no border, an icon to the **left** of the label
   (`.btn_logo`, 1em, 0.5em gap). Every button has an icon.
-- Width: full `.form-control` width (admin 18em capped at the panel width,
-  wrapped 100% of its column). The wrapped **sort toggle** is the one compact
-  variant: `className: "btn-compact"`.
+- Width: admin buttons fit their label; wrapped buttons are 100% of their
+  column. The wrapped **sort toggle** is the one compact variant:
+  `className: "btn-compact"`.
 - **Disabled:** set only the `disabled` property (`setButtonEnabled(id, on)`);
   `.btn:disabled` dims it to 50%. Disable a button while its request is
   running. Don't set `style.opacity`.
-- **Result button** (Tautulli "Test connection"): `.btn-neutral` (`--grey`)
-  while idle, then `.btn-success` (`--green`) or `.btn-failure` (`--red`),
-  with the reason in a form message under it.
-- **Needs setup:** on the admin menu, a page that still has to be filled in
-  gets `.btn-needs-setup` (dashed `--red` border).
+- **Result button** (Tautulli "Test connection"): `.btn-neutral` (white with a
+  border) while idle, then `.btn-success` (green) or `.btn-failure` (red) with
+  white text, with the reason in a form message under it.
+- **Needs setup:** on the admin overview, a tile whose page still has to be
+  filled in shows a `.badge-warn` "Needs setup".
 - **Icon-only** buttons (`iconButtonHtml()`, class `.icon-btn`) are allowed
   only in table rows (yellow 2em square) and in the share-link bar (bare
   icon). `title` is required and doubles as the `aria-label`.
@@ -386,56 +432,66 @@ viewBox) and a row in this table.
 </div>
 ```
 
-- The label sits **above** the field, centred, ends with a colon, and has a
+- The label sits **above** the field, ends with a colon, and has a
   `title` with the longer explanation. Optional fields add ` (Optional)`.
-  Fields that need a restart add `(requires restart)`.
-- Inputs: white fill, no border, centred text, admin 18em / wrapped 100%.
+  Fields that need a restart add `(requires restart)`. Admin labels are left
+  aligned, wrapped ones centred.
+- Inputs: admin `--surface` fill, 1px `--border-strong`, left aligned, the
+  full width of their grid column, a `--focus` ring on focus; wrapped: white
+  fill, no border, centred text, 100%.
 - Multi-line text: `<textarea class="form-control">` (add `.textarea-tall`
   for the 5-line front-page texts).
-- Checkboxes: inside the label, under the text, scaled 1.5×.
+- Checkboxes: admin shows the box in front of the label text (also when the
+  box follows the label in the markup); wrapped forms don't have any.
 - The result of a form goes in a **form message** (5.5) above the submit
   button, set with `showFormMessage(id, text, state)`.
 
 ### 5.5 Notices
 
-- **Admin info box** (`.warning` in `admin.css`): `--lightblue` fill, 2px
-  `--blue` border, black text, max 25em, centred, starting with `!<br>`.
-  Put it directly above the setting it is about.
+- **Admin notice** (`.warning` in `admin.css`): `--info-bg` fill, a 0.3rem
+  `--focus` bar on the left, left aligned text, the width of the card. Put it
+  directly above the setting it is about. No "!" in the text.
 - **Wrapped note** (`.warning` in `wrapped.css`): small yellow box with black
   0.75em text, for short notes inside a panel.
 - **Form message** (`.form-message`, both stylesheets): the result of an
-  action. A `--white` box with black text and a 0.3em left bar: `--red`
-  for errors (`.form-message-error`), `--green` for success
-  (`.form-message-success`). It's hidden while empty. Always set it with
+  action. Wrapped: a `--white` box with black text and a 0.3em left bar. Admin:
+  `--surface-2` with a 0.3rem left bar. `--red`/`--danger` for errors
+  (`.form-message-error`, tinted), `--green`/`--success` for success
+  (`.form-message-success`, tinted). It's hidden while empty. Always set it with
   `showFormMessage()`, which uses `textContent`.
 
-### 5.6 Tables (admin logs, caching)
+### 5.6 Tables (admin)
 
-A real `<table class="data-table">` inside a `.table-scroll` box (1px yellow
-border, max 15em high, scrolls both ways; `.table-scroll-tall` drops the
-height limit). Cells are solid `--charcoal`, 1px yellow borders, white text,
-0.25em padding. Header cells are centred and data cells right-aligned
-(`.data-table-centered` centres them, as on the users page). Column widths
-go in CSS per table (`.log-table th:nth-child(1)`), not in `style=`. Log
-lines with a state get `.cache-line-error` / `.cache-line-success`. Never
-build a table out of `div`s with fixed widths.
+A real `<table class="data-table">` inside a `.table-scroll` box (1px
+`--border`, rounded, max 18rem high, scrolls both ways; `.table-scroll-tall`
+drops the height limit). Cells are transparent on `--surface` with a bottom
+line, left aligned (`.data-table-centered` centres them, as on the users
+page); the header row is `--surface-2`, small capitals in `--muted`, and stays
+at the top while scrolling. Rows tint on hover. Column widths go in CSS per
+table (`.log-table th:nth-child(1)`), not in `style=`. Log lines are
+monospace; ones with a state get `.cache-line-error` / `.cache-line-success`
+(tinted with a bar on the left). Never build a table out of `div`s with fixed
+widths.
 
 ### 5.7 Badges
 
-Small, inline, `0.25em` radius, `0.15em 0.5em` padding:
+Small, inline, pill-shaped (`.badge`):
 
-- Server name: `.tautulli-server-badge`, yellow with black text.
-- State: `.user-active-true` (`--green`) / `.user-active-false` (`--red`).
+- Server name: `.tautulli-server-badge`, `--accent-soft` with `--text`.
+- State: `.badge-ok` / `.user-active-true` (`--success` on `--success-bg`),
+  `.badge-warn` / `.user-active-false` (`--danger` on `--danger-bg`).
 
-### 5.8 Collapsible group and modal (admin)
+### 5.8 Optional group and modal (admin)
 
-- Customization groups (`.form_block`) collapse with
-  `.form_hidden` (2.5em high, 50% opacity) ↔ `.form_shown`, 1s transition,
-  toggled by a `tweak.svg` "Custom text" button under them. The group colour
-  tells you the case: `.form_block-plural` (`--queenblue`, also the default),
-  `.form_block-singular` (`--blue`), `.form_block-none` (`--cadetblue`).
-- Modal (`.modal`): 40% black overlay, a solid `--charcoal` box with a
-  yellow border, and a close cross at top right (a `<button class="close">`
+- A group of rarely changed fields (`.form_block`, the customization "Custom
+  text" groups) is hidden (`.form_hidden`, `display: none`) and shown
+  (`.form_shown`) by a `tweak.svg` "Custom text" button under it. The block is
+  a `--surface-2` box with a border, with its fields in the card's grid. The
+  three cases of a section's text are `.form_block-plural` (several),
+  `.form_block-singular` (one) and `.form_block-none` (none); a caption on the
+  group says which.
+- Modal (`.modal`): 55% black overlay, a `--surface` box with a border and the
+  large shadow, and a close cross at top right (a `<button class="close">`
   with `aria-label`).
 
 ### 5.9 Top list (wrapped)
@@ -602,8 +658,8 @@ Every UI change must meet these:
   `assetUrl`, `buttonHtml`, `iconButtonHtml`, `showFormMessage`,
   `setButtonEnabled`, `shareLinkHtml`/`showShareLink`, `pageText`/
   `setPageText` (both surfaces);
-  `adminPageHeaderHtml`, `adminFormMessageHtml`, `showAdminPageError`
-  (admin).
+  `adminPageHeaderHtml`, `adminShowShell`, `adminRender`,
+  `adminFormMessageHtml`, `showAdminPageError` (admin).
 - Untrusted text goes through `escapeHtml()` or `textContent`, and handlers
   use `data-action` (see `CONTRIBUTING.md`).
 

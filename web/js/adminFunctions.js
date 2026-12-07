@@ -1,11 +1,160 @@
-// adminPageHeaderHtml is the top of every admin sub-page (STYLE_GUIDE.md §4.2):
-// the Return button, then a rule.
+// The application name shown in the sidebar.
+var adminBrandName = 'Wrapperr';
+
+// The pages of the admin, in the order of the sidebar. "path" is the part
+// after /admin; "account" is shown on the overview page as ?page=account.
+var ADMIN_PAGES = [
+    {path: "", title: "Overview", description: "Set up Wrapperr and keep an eye on it.", icon: "about.svg"},
+    {path: "/tautulli", title: "Tautulli", description: "The Tautulli servers Wrapperr gets the watch history from.", icon: "synchronize.svg"},
+    {path: "/settings", title: "Settings", description: "The wrapped period, time zone, sign-in and caching.", icon: "config.svg"},
+    {path: "/customization", title: "Customization", description: "The look and the wording of the wrapped pages, and which statistics they show.", icon: "tweak.svg"},
+    {path: "/caching", title: "Caching", description: "Download the watch history ahead of time so the wrapped pages load fast.", icon: "download.svg"},
+    {path: "/logs", title: "Log", description: "What Wrapperr has been doing.", icon: "document.svg"},
+    {path: "/users", title: "Users", description: "The people Wrapperr knows from Tautulli.", icon: "users.svg"},
+    {path: "?page=account", title: "Account", description: "The admin username, password and multi-factor authentication.", icon: "for-you.svg"}
+];
+
+// adminPageIndex finds the entry of ADMIN_PAGES for the page being shown.
+function adminPageIndex() {
+    var path = window.location.pathname.replace(/\/+$/, '');
+    var account = new URLSearchParams(window.location.search).get('page') === 'account';
+    var index = ADMIN_PAGES.length - 1;
+    if(!account) {
+        index = 0;
+        for(var i = 1; i < ADMIN_PAGES.length - 1; i++) {
+            if(path.endsWith('/admin' + ADMIN_PAGES[i].path)) {
+                index = i;
+            }
+        }
+    }
+    return index;
+}
+
+// adminShowShell shows the sidebar (it is hidden until someone has signed in)
+// and marks the current page. Safe to call more than once.
+function adminShowShell() {
+    document.body.classList.remove('admin-bare');
+
+    var sidebar = document.getElementById('admin_sidebar');
+    if(!sidebar) {
+        return;
+    }
+
+    var current = adminPageIndex();
+    var brand = adminBrandName;
+
+    var html = '<div class="admin-brand"><span class="admin-brand-name" id="admin_brand_name">' + escapeHtml(brand) + '</span><span class="admin-brand-sub">Admin</span></div>';
+    html += '<nav class="admin-nav" aria-label="Admin pages">';
+    ADMIN_PAGES.forEach(function(page, index) {
+        html += '<a class="admin-nav-link' + (index === current ? ' is-active' : '') + '"' + (index === current ? ' aria-current="page"' : '') +
+            ' href="' + escapeHtml((root || '') + '/admin' + page.path) + '">' +
+            '<img src="' + escapeHtml(assetUrl(page.icon)) + '" alt="">' + escapeHtml(page.title) + '</a>';
+    });
+    html += '</nav>';
+    html += '<div class="admin-nav-foot"><button type="button" class="admin-nav-link" data-action="sign_out">' +
+        '<img src="' + escapeHtml(assetUrl('close.svg')) + '" alt="">Sign out</button></div>';
+    sidebar.innerHTML = html;
+}
+
+// adminPageHeaderHtml is the top of every admin page (STYLE_GUIDE.md: Admin
+// layout): its title and a line about it. It also shows the sidebar, since a
+// page only gets this far once the admin is signed in.
 function adminPageHeaderHtml() {
-    var html = '<div class="form-group newline">';
-    html += buttonHtml({label: "Return", icon: "restart.svg", id: "admin_menu_return_button", action: "AdminPageRedirect"});
-    html += '</div>';
-    html += '<div class="form-group newline"><hr></div>';
-    return html;
+    adminShowShell();
+    var page = ADMIN_PAGES[adminPageIndex()];
+    return '<div class="admin-page-head"><h2>' + escapeHtml(page.title) + '</h2><p>' + escapeHtml(page.description) + '</p></div>';
+}
+
+// adminRender puts a page's markup in the page and groups it into cards
+// (unless cards is false, for a page that lays itself out).
+function adminRender(html, cards) {
+    var setup = document.getElementById('setup');
+    setup.innerHTML = html;
+    if(cards !== false) {
+        adminSections(setup);
+    }
+}
+
+// adminSections turns the parts of a page that are separated by an <hr> group
+// (<div class="form-group newline"><hr data-title="Posters"></div>) into
+// cards. The data-title of the rule becomes the title of the part after it.
+// A page without such rules gets one card around its content (the page header
+// stays outside).
+function adminSections(setup) {
+    var splitForms = false;
+    setup.querySelectorAll('form').forEach(function(form) {
+        if(adminSplitIntoCards(form)) {
+            splitForms = true;
+        }
+    });
+
+    if(adminSplitIntoCards(setup) || splitForms) {
+        return;
+    }
+
+    // The header goes first, whatever order the page built its markup in.
+    var head = setup.querySelector(':scope > .admin-page-head');
+    if(head) {
+        setup.insertBefore(head, setup.firstChild);
+    }
+
+    var content = Array.from(setup.children).filter(function(child) {
+        return !child.classList.contains('admin-page-head') && !child.classList.contains('modal');
+    });
+    if(content.length > 0) {
+        var card = document.createElement('div');
+        card.className = 'admin-card';
+        setup.insertBefore(card, content[0]);
+        content.forEach(function(child) { card.appendChild(child); });
+    }
+}
+
+// adminRuleGroup tells whether an element is a group holding only a rule.
+function adminRuleGroup(element) {
+    return element.classList.contains('newline') && element.children.length === 1 && element.firstElementChild.tagName === 'HR' && element.textContent.trim() === '';
+}
+
+// adminSplitIntoCards wraps the children of container between rules in cards.
+// Returns false, changing nothing, when the container has no rules.
+function adminSplitIntoCards(container) {
+    var children = Array.from(container.children);
+    if(!children.some(adminRuleGroup)) {
+        return false;
+    }
+
+    var segments = [];
+    var current = {title: '', items: []};
+    children.forEach(function(child) {
+        if(adminRuleGroup(child)) {
+            segments.push(current);
+            current = {title: child.firstElementChild.getAttribute('data-title') || '', items: []};
+            child.remove();
+        } else {
+            current.items.push(child);
+        }
+    });
+    segments.push(current);
+
+    // The page header is not part of a card.
+    var head = container.querySelector(':scope > .admin-page-head');
+
+    segments.forEach(function(segment) {
+        var items = segment.items.filter(function(item) { return item !== head; });
+        if(items.length === 0) {
+            return;
+        }
+        var card = document.createElement('section');
+        card.className = 'admin-card';
+        if(segment.title !== '') {
+            var title = document.createElement('h3');
+            title.className = 'admin-card-title';
+            title.textContent = segment.title;
+            card.appendChild(title);
+        }
+        container.insertBefore(card, items[0]);
+        items.forEach(function(item) { card.appendChild(item); });
+    });
+    return true;
 }
 
 // adminFormMessageHtml is the result line above a page's primary button (§7).
@@ -20,7 +169,7 @@ function showAdminPageError(text) {
     html += '<div class="form-group newline">';
     html += buttonHtml({label: "Reload", icon: "synchronize.svg", id: "admin_page_reload", action: "reload_page"});
     html += '</div>';
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
     showFormMessage("admin_page_error", text, "error");
 }
 
@@ -46,8 +195,9 @@ function get_wrapper_version() {
                 document.getElementById('github_link').textContent = 'GitHub (' + result.wrapperr_version + ')';
 
                 if(result.application_name && result.application_name !== '') {
-                    document.getElementById('application_name').textContent = result.application_name + ' Setup';
-                    document.title = result.application_name;
+                    document.getElementById('application_name').textContent = result.application_name;
+                    document.title = result.application_name + ' admin';
+                    adminBrandName = result.application_name;
                 }
 
                 if(result.wrapperr_root != "") {
@@ -65,7 +215,7 @@ function get_wrapper_version() {
         } else if(this.readyState == 4 && this.status !== 200) {
             var html = '<h2>' + this.status + ' Error</h2>';
             html += '<p>The API did not respond correctly.</p>';
-            document.getElementById("setup").innerHTML = html;
+            adminRender(html);
         }
     };
     xhttp.withCredentials = true;

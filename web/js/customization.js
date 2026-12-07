@@ -72,7 +72,9 @@ function loadAdminPage() {
 
     html += '<form id="wrapperr_customization_form">'
 
-    html += '<h3>Look of the wrapped pages</h3>';
+    html += '<div class="form-group newline">';
+    html += '<hr data-title="Look">';
+    html += '</div>';
     html += '<div class="form-note">How the front page, the wrapped page and share links look. Add your own in web/assets/themes.</div>';
     html += '<div class="table-scroll table-scroll-tall">';
     html += '<table class="data-table theme-table"><tbody id="theme_table_body">';
@@ -81,7 +83,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Top lists">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -103,7 +105,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="List size and names">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -121,7 +123,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Posters">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -139,15 +141,15 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Custom text">';
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<div class="warning">!<br>You can use string variables within the custom text.<br><a href="https://github.com/aunefyren/wrapperr/wiki/Wrapperr-customization" target="_blank">Read more here</a>.</div>';
+    html += '<div class="warning">You can use string variables within the custom text.<br><a href="https://github.com/aunefyren/wrapperr/wiki/Wrapperr-customization" target="_blank">Read more here</a>.</div>';
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Front page">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -166,7 +168,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Statistics intro">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -180,7 +182,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Movies">';
     html += '</div>';
 
     html += '<div class="form-group newline">';
@@ -424,7 +426,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Shows">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -633,7 +635,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Music">';
     html += '</div>';
 
     html += '<div class="form-group newline">';
@@ -757,7 +759,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Habits">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -787,7 +789,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Server-wide statistics">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -914,7 +916,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Outro">';
     html += '</div>';
 
     html += '<div class="form-group">';
@@ -928,7 +930,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<hr>';
+    html += '<hr data-title="Language">';
     html += '</div>';
 
     html += '<div class="form_hidden" id="wrapperr_language">';
@@ -1053,7 +1055,7 @@ function loadAdminPage() {
     html += '</div>';
 
     html += '<div class="form-group newline">';
-    html += '<div class="warning">!<br>Many of the settings here need a clean cache to be applied.</div>';
+    html += '<div class="warning">Many of the settings here need a clean cache to be applied.</div>';
     html += '</div>';
 
     html += '<div class="form-group" title="Clear the cache now to include the newest settings.">';
@@ -1075,7 +1077,7 @@ function loadAdminPage() {
     html += '</form>';
 
     // Place content from config
-    document.getElementById("setup").innerHTML = html;
+    adminRender(html);
     getThemes();
 
     document.getElementById("wrapperr_front_page_title").value = wrapperr_front_page_title;

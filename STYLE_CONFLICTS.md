@@ -90,7 +90,8 @@ result/error line. Caching log lines use `.cache-line-error` /
 ### C5. Return button uses the trash icon — ✅ Solved (visual, §5.3)
 Every admin sub-page's "Return" used `trash.svg`.
 **Resolution:** `adminPageHeaderHtml()` (`adminFunctions.js`) builds the
-Return button + rule for every sub-page with `restart.svg`. The admin
+Return button + rule for every sub-page with `restart.svg`. (Later replaced: the admin has a sidebar and no Return
+button, see STYLE_GUIDE.md 4.2.) The admin
 settings sub-view in `admin.js` uses `restart.svg` too.
 
 ### C6. Share-link icons differ between pages — ✅ Solved (visual, §5.3, §5.13)
