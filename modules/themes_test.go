@@ -218,7 +218,7 @@ func TestShippedThemes(t *testing.T) {
 	chdirRepoRoot(t)
 
 	themes := LoadThemes("web", "docs/themes-examples")
-	if got := strings.Join(themeIDs(themes), ","); got != "classic,cinephile,colorful,pulse,winter" {
+	if got := strings.Join(themeIDs(themes), ","); got != "classic,cinephile,colorful,pulse,winter,wrapped-2026" {
 		t.Fatalf("themes = %s, want classic and the shipped and example themes", got)
 	}
 
