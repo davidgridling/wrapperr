@@ -748,6 +748,21 @@ a.admin-tile:hover {
     font-size: 0.85rem;
 }
 
+/* A log line can be one long unbroken string (a URL, a token error): it wraps
+   instead of widening the table, and the date and time stay on one line. */
+.log-table td:nth-child(1), .log-table td:nth-child(2) {
+    white-space: nowrap;
+}
+
+.log-table td:nth-child(3) {
+    overflow-wrap: anywhere;
+}
+
+.log-scroll {
+    max-height: 60vh;
+    margin-bottom: 1rem;
+}
+
 .cacher-table th:nth-child(1) {
     width: 20%;
 }
@@ -759,6 +774,24 @@ a.admin-tile:hover {
 
 .users-table th {
     letter-spacing: 0;
+}
+
+/* Nine columns do not fit the usual page width: this page gets more room, and
+   the long cells (email, server names) shrink instead of pushing the last
+   columns out of view. */
+.admin-main > .sub_container:has(.users-table) {
+    max-width: 80rem;
+}
+
+.users-table td:nth-child(4) {
+    overflow-wrap: anywhere;
+}
+
+.users-table .tautulli-server-badge {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
 }
 
 .cache-line-error td, td.cache-line-error {
