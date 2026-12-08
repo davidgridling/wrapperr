@@ -34,6 +34,8 @@ body.story #search_results > .story-slide {
     box-sizing: border-box;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* A tall card still scrolls, but without a bar over the progress bar. */
+    scrollbar-width: none;
     scroll-snap-align: none;
     scroll-snap-stop: normal;
     outline: none;
@@ -209,4 +211,8 @@ body.story #search_results > .story-slide > :last-child {
     .story-seg::before {
         transition: none;
     }
+}
+
+body.story #search_results > .story-slide::-webkit-scrollbar {
+    display: none;
 }
