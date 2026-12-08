@@ -80,7 +80,7 @@ Open http://localhost:18282, search `kari`.
 |---|---|---|
 | F1 | Hostile data (A6) | no alert dialogs, no script run, titles shown as text |
 | F2 | A title such as `Cash $& Co` or `Foo <b>x</b>` | shown exactly as written |
-| F3 | `curl -i -X POST localhost:18282/api/admin/get/config` without a session | 401, no config in the reply |
+| F3 | `curl -i -X POST localhost:18282/api/get/config` without a session | 401, no config in the reply |
 | F4 | Response headers | strict Content-Security-Policy present |
 
 ## Known limits (not defects; planned for v4)
