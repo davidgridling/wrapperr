@@ -140,7 +140,6 @@ func ApiSetConfig(context *gin.Context) {
 			files.NormalizeDeck(&config.WrapperrCustomize)
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
 			files.FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &defaults.WrapperrCustomizeActivity)
-			files.FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &defaults.WrapperrCustomizeSeerr)
 			if config_payload.WrappedStyle != "" {
 				config.WrappedStyle = modules.FindTheme(config_payload.WrappedStyle).ID
 			}

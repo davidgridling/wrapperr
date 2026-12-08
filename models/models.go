@@ -36,129 +36,37 @@ type WrapperrCustomize struct {
 	// The cards of the wrapped page, in order (files.NormalizeDeck).
 	Deck []WrapperrDeckCard `json:"deck"`
 
-	WrapperrFrontPageTitle                      string `json:"wrapperr_front_page_title"`
-	WrapperrFrontPageSubtitle                   string `json:"wrapperr_front_page_subtitle"`
-	WrapperrFrontPageSearchTitle                string `json:"wrapperr_front_page_search_title"`
-	StatsIntroTitle                             string `json:"stats_intro_title"`
-	StatsIntroSubtitle                          string `json:"stats_intro_subtitle"`
-	StatsOutroTitle                             string `json:"stats_outro_title"`
-	StatsOutroSubtitle                          string `json:"stats_outro_subtitle"`
-	StatsOrderByPlays                           bool   `json:"stats_order_by_plays"`
-	StatsOrderByDuration                        bool   `json:"stats_order_by_duration"`
-	StatsTopListLength                          int    `json:"stats_top_list_length"`
-	EnablePosters                               bool   `json:"enable_posters"`
-	PosterCacheMaxAgeDays                       int    `json:"poster_cache_max_age_days"`
-	ObfuscateOtherUsers                         string `json:"obfuscate_other_users"`
-	GetUserMovieStats                           bool   `json:"get_user_movie_stats"`
-	GetUserMovieStatsTitle                      string `json:"get_user_movie_stats_title"`
-	GetUserMovieStatsSubtitle                   string `json:"get_user_movie_stats_subtitle"`
-	GetUserMovieStatsSubsubtitle                string `json:"get_user_movie_stats_subsubtitle"`
-	GetUserMovieStatsSubtitleOne                string `json:"get_user_movie_stats_subtitle_one"`
-	GetUserMovieStatsSubsubtitleOne             string `json:"get_user_movie_stats_subsubtitle_one"`
-	GetUserMovieStatsSubtitleNone               string `json:"get_user_movie_stats_subtitle_none"`
-	GetUserMovieStatsSubsubtitleNone            string `json:"get_user_movie_stats_subsubtitle_none"`
-	GetUserMovieStatsTopMovie                   string `json:"get_user_movie_stats_top_movie"`
-	GetUserMovieStatsTopMoviePlural             string `json:"get_user_movie_stats_top_movie_plural"`
-	GetUserMovieStatsMovieCompletionTitle       string `json:"get_user_movie_stats_movie_completion_title"`
-	GetUserMovieStatsMovieCompletionTitlePlural string `json:"get_user_movie_stats_movie_completion_title_plural"`
-	GetUserMovieStatsMovieCompletionSubtitle    string `json:"get_user_movie_stats_movie_completion_subtitle"`
-	GetUserMovieStatsPauseTitle                 string `json:"get_user_movie_stats_pause_title"`
-	GetUserMovieStatsPauseSubtitle              string `json:"get_user_movie_stats_pause_subtitle"`
-	GetUserMovieStatsPauseTitleOne              string `json:"get_user_movie_stats_pause_title_one"`
-	GetUserMovieStatsPauseSubtitleOne           string `json:"get_user_movie_stats_pause_subtitle_one"`
-	GetUserMovieStatsPauseTitleNone             string `json:"get_user_movie_stats_pause_title_none"`
-	GetUserMovieStatsPauseSubtitleNone          string `json:"get_user_movie_stats_pause_subtitle_none"`
-	GetUserMovieStatsOldestTitle                string `json:"get_user_movie_stats_oldest_title"`
-	GetUserMovieStatsOldestSubtitle             string `json:"get_user_movie_stats_oldest_subtitle"`
-	GetUserMovieStatsOldestSubtitlePre1950      string `json:"get_user_movie_stats_oldest_subtitle_pre_1950"`
-	GetUserMovieStatsOldestSubtitlePre1975      string `json:"get_user_movie_stats_oldest_subtitle_pre_1975"`
-	GetUserMovieStatsOldestSubtitlePre2000      string `json:"get_user_movie_stats_oldest_subtitle_pre_2000"`
-	GetUserMovieStatsSpentTitle                 string `json:"get_user_movie_stats_spent_title"`
-	GetUserMovieStatsBirthDecade                bool   `json:"get_user_movie_stats_birth_decade"`
-	GetUserMovieStatsBirthDecadeTitle           string `json:"get_user_movie_stats_birth_decade_title"`
-	GetUserMovieStatsBirthDecadeSubtitle        string `json:"get_user_movie_stats_birth_decade_subtitle"`
-	GetUserMovieStatsBirthDecadeTitleRecent     string `json:"get_user_movie_stats_birth_decade_title_recent"`
-	GetUserMovieStatsBirthDecadeSubtitleRecent  string `json:"get_user_movie_stats_birth_decade_subtitle_recent"`
-	GetUserMovieStatsBirthDecadeTitleAncient    string `json:"get_user_movie_stats_birth_decade_title_ancient"`
-	GetUserMovieStatsBirthDecadeSubtitleAncient string `json:"get_user_movie_stats_birth_decade_subtitle_ancient"`
-	GetUserMovieStatsBirthDecadeTitleError      string `json:"get_user_movie_stats_birth_decade_title_error"`
-	GetUserMovieStatsBirthDecadeSubtitleError   string `json:"get_user_movie_stats_birth_decade_subtitle_error"`
-	GetUserMovieStatsBirthDecadeChartTitle      string `json:"get_user_movie_stats_birth_decade_chart_title"`
-	GetUserMovieStatsBirthDecadeChartLegend     string `json:"get_user_movie_stats_birth_decade_chart_legend"`
-	GetUserShowStats                            bool   `json:"get_user_show_stats"`
-	GetUserShowBuddy                            bool   `json:"get_user_show_stats_buddy"`
-	GetUserShowStatsTitle                       string `json:"get_user_show_stats_title"`
-	GetUserShowStatsSubtitle                    string `json:"get_user_show_stats_subtitle"`
-	GetUserShowStatsSubsubtitle                 string `json:"get_user_show_stats_subsubtitle"`
-	GetUserShowStatsSubtitleOne                 string `json:"get_user_show_stats_subtitle_one"`
-	GetUserShowStatsSubsubtitleOne              string `json:"get_user_show_stats_subsubtitle_one"`
-	GetUserShowStatsSubtitleNone                string `json:"get_user_show_stats_subtitle_none"`
-	GetUserShowStatsSubsubtitleNone             string `json:"get_user_show_stats_subsubtitle_none"`
-	GetUserShowStatsTopShow                     string `json:"get_user_show_stats_top_show"`
-	GetUserShowStatsTopShowPlural               string `json:"get_user_show_stats_top_show_plural"`
-	GetUserShowStatsSpentTitle                  string `json:"get_user_show_stats_spent_title"`
-	GetUserShowStatsMostPlayedTitle             string `json:"get_user_show_stats_most_played_title"`
-	GetUserShowStatsMostPlayedSubtitle          string `json:"get_user_show_stats_most_played_subtitle"`
-	GetUserShowStatsBuddyTitle                  string `json:"get_user_show_stats_buddy_title"`
-	GetUserShowStatsBuddySubtitle               string `json:"get_user_show_stats_buddy_subtitle"`
-	GetUserShowStatsBuddyTitleNone              string `json:"get_user_show_stats_buddy_title_none"`
-	GetUserShowStatsBuddySubtitleNone           string `json:"get_user_show_stats_buddy_subtitle_none"`
-	GetUserShowStatsBirthDecade                 bool   `json:"get_user_show_stats_birth_decade"`
-	GetUserShowStatsBirthDecadeTitle            string `json:"get_user_show_stats_birth_decade_title"`
-	GetUserShowStatsBirthDecadeSubtitle         string `json:"get_user_show_stats_birth_decade_subtitle"`
-	GetUserShowStatsBirthDecadeTitleRecent      string `json:"get_user_show_stats_birth_decade_title_recent"`
-	GetUserShowStatsBirthDecadeSubtitleRecent   string `json:"get_user_show_stats_birth_decade_subtitle_recent"`
-	GetUserShowStatsBirthDecadeTitleAncient     string `json:"get_user_show_stats_birth_decade_title_ancient"`
-	GetUserShowStatsBirthDecadeSubtitleAncient  string `json:"get_user_show_stats_birth_decade_subtitle_ancient"`
-	GetUserShowStatsBirthDecadeTitleError       string `json:"get_user_show_stats_birth_decade_title_error"`
-	GetUserShowStatsBirthDecadeSubtitleError    string `json:"get_user_show_stats_birth_decade_subtitle_error"`
-	GetUserShowStatsBirthDecadeChartTitle       string `json:"get_user_show_stats_birth_decade_chart_title"`
-	GetUserShowStatsBirthDecadeChartLegend      string `json:"get_user_show_stats_birth_decade_chart_legend"`
-	GetUserMusicStats                           bool   `json:"get_user_music_stats"`
-	GetUserMusicStatsTitle                      string `json:"get_user_music_stats_title"`
-	GetUserMusicStatsSubtitle                   string `json:"get_user_music_stats_subtitle"`
-	GetUserMusicStatsSubsubtitle                string `json:"get_user_music_stats_subsubtitle"`
-	GetUserMusicStatsSubtitleOne                string `json:"get_user_music_stats_subtitle_one"`
-	GetUserMusicStatsSubsubtitleOne             string `json:"get_user_music_stats_subsubtitle_one"`
-	GetUserMusicStatsSubtitleNone               string `json:"get_user_music_stats_subtitle_none"`
-	GetUserMusicStatsSubsubtitleNone            string `json:"get_user_music_stats_subsubtitle_none"`
-	GetUserMusicStatsTopTrack                   string `json:"get_user_music_stats_top_track"`
-	GetUserMusicStatsTopTrackPlural             string `json:"get_user_music_stats_top_track_plural"`
-	GetUserMusicStatsTopAlbumPlural             string `json:"get_user_music_stats_top_album_plural"`
-	GetUserMusicStatsTopArtistPlural            string `json:"get_user_music_stats_top_artist_plural"`
-	GetUserMusicStatsSpentTitle                 string `json:"get_user_music_stats_spent_title"`
-	GetUserMusicStatsSpentSubtitle              string `json:"get_user_music_stats_spent_subtitle"`
-	GetUserMusicStatsOldestAlbumTitle           string `json:"get_user_music_stats_oldest_album_title"`
-	GetUserMusicStatsOldestAlbumSubtitle        string `json:"get_user_music_stats_oldest_album_subtitle"`
-	GetYearStatsTitle                           string `json:"get_year_stats_title"`
-	GetYearStatsSubtitle                        string `json:"get_year_stats_subtitle"`
-	GetYearStatsSubsubtitle                     string `json:"get_year_stats_subsubtitle"`
-	GetYearStatsMovies                          bool   `json:"get_year_stats_movies"`
-	GetYearStatsMoviesTitle                     string `json:"get_year_stats_movies_title"`
-	GetYearStatsShows                           bool   `json:"get_year_stats_shows"`
-	GetYearStatsShowsTitle                      string `json:"get_year_stats_shows_title"`
-	GetYearStatsMusic                           bool   `json:"get_year_stats_music"`
-	GetYearStatsMusicTitle                      string `json:"get_year_stats_music_title"`
-	GetYearStatsLeaderboard                     bool   `json:"get_year_stats_leaderboard"`
-	GetYearStatsLeaderboardNumbers              bool   `json:"get_year_stats_leaderboard_numbers"`
-	GetYearStatsLeaderboardTitle                string `json:"get_year_stats_leaderboard_title"`
-	GetYearStatsMoviesDurationTitle             string `json:"get_year_stats_movies_duration_title"`
-	GetYearStatsShowsDurationTitle              string `json:"get_year_stats_shows_duration_title"`
-	GetYearStatsMusicDurationTitle              string `json:"get_year_stats_music_duration_title"`
-	GetYearStatsDurationSumTitle                string `json:"get_year_stats_duration_sum_title"`
-	WrapperrAnd                                 string `json:"wrapperr_and"`
-	WrapperrPlay                                string `json:"wrapperr_play"`
-	WrapperrPlayPlural                          string `json:"wrapperr_play_plural"`
-	WrapperrDay                                 string `json:"wrapperr_day"`
-	WrapperrDayPlural                           string `json:"wrapperr_day_plural"`
-	WrapperrHour                                string `json:"wrapperr_hour"`
-	WrapperrHourPlural                          string `json:"wrapperr_hour_plural"`
-	WrapperrMinute                              string `json:"wrapperr_minute"`
-	WrapperrMinutePlural                        string `json:"wrapperr_minute_plural"`
-	WrapperrSecond                              string `json:"wrapperr_second"`
-	WrapperrSecondPlural                        string `json:"wrapperr_second_plural"`
-	WrapperrSortPlays                           string `json:"wrapperr_sort_plays"`
-	WrapperrSortDuration                        string `json:"wrapperr_sort_duration"`
+	WrapperrFrontPageTitle         string `json:"wrapperr_front_page_title"`
+	WrapperrFrontPageSubtitle      string `json:"wrapperr_front_page_subtitle"`
+	WrapperrFrontPageSearchTitle   string `json:"wrapperr_front_page_search_title"`
+	StatsIntroTitle                string `json:"stats_intro_title"`
+	StatsIntroSubtitle             string `json:"stats_intro_subtitle"`
+	StatsTopListLength             int    `json:"stats_top_list_length"`
+	EnablePosters                  bool   `json:"enable_posters"`
+	PosterCacheMaxAgeDays          int    `json:"poster_cache_max_age_days"`
+	ObfuscateOtherUsers            string `json:"obfuscate_other_users"`
+	GetUserMovieStats              bool   `json:"get_user_movie_stats"`
+	GetUserMovieStatsBirthDecade   bool   `json:"get_user_movie_stats_birth_decade"`
+	GetUserShowStats               bool   `json:"get_user_show_stats"`
+	GetUserShowBuddy               bool   `json:"get_user_show_stats_buddy"`
+	GetUserShowStatsBirthDecade    bool   `json:"get_user_show_stats_birth_decade"`
+	GetUserMusicStats              bool   `json:"get_user_music_stats"`
+	GetYearStatsMovies             bool   `json:"get_year_stats_movies"`
+	GetYearStatsShows              bool   `json:"get_year_stats_shows"`
+	GetYearStatsMusic              bool   `json:"get_year_stats_music"`
+	GetYearStatsLeaderboard        bool   `json:"get_year_stats_leaderboard"`
+	GetYearStatsLeaderboardNumbers bool   `json:"get_year_stats_leaderboard_numbers"`
+	WrapperrAnd                    string `json:"wrapperr_and"`
+	WrapperrPlay                   string `json:"wrapperr_play"`
+	WrapperrPlayPlural             string `json:"wrapperr_play_plural"`
+	WrapperrDay                    string `json:"wrapperr_day"`
+	WrapperrDayPlural              string `json:"wrapperr_day_plural"`
+	WrapperrHour                   string `json:"wrapperr_hour"`
+	WrapperrHourPlural             string `json:"wrapperr_hour_plural"`
+	WrapperrMinute                 string `json:"wrapperr_minute"`
+	WrapperrMinutePlural           string `json:"wrapperr_minute_plural"`
+	WrapperrSecond                 string `json:"wrapperr_second"`
+	WrapperrSecondPlural           string `json:"wrapperr_second_plural"`
 
 	// Wording of the front page, the share-link box and the wrapped page's
 	// buttons and errors (STYLE_GUIDE.md §6). Listed in pageTextFields.
@@ -288,7 +196,6 @@ type WrapperrCustomize struct {
 	WrapperrShareCardStreakValue     string `json:"wrapperr_share_card_streak_value"`
 
 	WrapperrCustomizeActivity
-	WrapperrCustomizeSeerr
 }
 
 // pageTextFields maps the JSON name of each page-text field to the field.
@@ -491,18 +398,6 @@ type WrapperrVersion struct {
 // WrapperrCustomize, so its fields sit flat in the JSON like all the others.
 type WrapperrCustomizeActivity struct {
 	GetUserActivityStats                             bool   `json:"get_user_activity_stats"`
-	GetUserActivityStatsShowPersonality              bool   `json:"get_user_activity_stats_show_personality"`
-	GetUserActivityStatsShowBusiestDay               bool   `json:"get_user_activity_stats_show_busiest_day"`
-	GetUserActivityStatsShowWeekday                  bool   `json:"get_user_activity_stats_show_weekday"`
-	GetUserActivityStatsShowStreak                   bool   `json:"get_user_activity_stats_show_streak"`
-	GetUserActivityStatsShowSitting                  bool   `json:"get_user_activity_stats_show_sitting"`
-	GetUserActivityStatsShowRewatched                bool   `json:"get_user_activity_stats_show_rewatched"`
-	GetUserActivityStatsShowFirstLast                bool   `json:"get_user_activity_stats_show_first_last"`
-	GetUserActivityStatsShowMonths                   bool   `json:"get_user_activity_stats_show_months"`
-	GetUserActivityStatsTitle                        string `json:"get_user_activity_stats_title"`
-	GetUserActivityStatsSubtitle                     string `json:"get_user_activity_stats_subtitle"`
-	GetUserActivityStatsSubsubtitle                  string `json:"get_user_activity_stats_subsubtitle"`
-	GetUserActivityStatsPersonalityTitle             string `json:"get_user_activity_stats_personality_title"`
 	GetUserActivityStatsPersonalityNightOwl          string `json:"get_user_activity_stats_personality_night_owl"`
 	GetUserActivityStatsPersonalityNightOwlSubtitle  string `json:"get_user_activity_stats_personality_night_owl_subtitle"`
 	GetUserActivityStatsPersonalityEarlyBird         string `json:"get_user_activity_stats_personality_early_bird"`
@@ -513,38 +408,10 @@ type WrapperrCustomizeActivity struct {
 	GetUserActivityStatsPersonalityPrimeTimeSubtitle string `json:"get_user_activity_stats_personality_prime_time_subtitle"`
 	GetUserActivityStatsPersonalityWeekend           string `json:"get_user_activity_stats_personality_weekend"`
 	GetUserActivityStatsPersonalityWeekendSubtitle   string `json:"get_user_activity_stats_personality_weekend_subtitle"`
-	GetUserActivityStatsBusiestDayTitle              string `json:"get_user_activity_stats_busiest_day_title"`
-	GetUserActivityStatsBusiestDaySubtitle           string `json:"get_user_activity_stats_busiest_day_subtitle"`
-	GetUserActivityStatsWeekdayTitle                 string `json:"get_user_activity_stats_weekday_title"`
-	GetUserActivityStatsWeekdaySubtitle              string `json:"get_user_activity_stats_weekday_subtitle"`
-	GetUserActivityStatsStreakTitle                  string `json:"get_user_activity_stats_streak_title"`
-	GetUserActivityStatsStreakSubtitle               string `json:"get_user_activity_stats_streak_subtitle"`
-	GetUserActivityStatsStreakTitleOne               string `json:"get_user_activity_stats_streak_title_one"`
-	GetUserActivityStatsStreakSubtitleOne            string `json:"get_user_activity_stats_streak_subtitle_one"`
-	GetUserActivityStatsTimeTitle                    string `json:"get_user_activity_stats_time_title"`
-	GetUserActivityStatsTimeSubtitle                 string `json:"get_user_activity_stats_time_subtitle"`
-	GetUserActivityStatsTimeSubsubtitle              string `json:"get_user_activity_stats_time_subsubtitle"`
-	GetUserActivityStatsTimeMovies                   string `json:"get_user_activity_stats_time_movies"`
-	GetUserActivityStatsTimeShows                    string `json:"get_user_activity_stats_time_shows"`
-	GetUserActivityStatsTimeMusic                    string `json:"get_user_activity_stats_time_music"`
-	GetUserActivityStatsClockTitle                   string `json:"get_user_activity_stats_clock_title"`
-	GetUserActivityStatsClockSubtitle                string `json:"get_user_activity_stats_clock_subtitle"`
 	GetUserActivityStatsClockMovie                   string `json:"get_user_activity_stats_clock_movie"`
 	GetUserActivityStatsClockShow                    string `json:"get_user_activity_stats_clock_show"`
-	GetUserActivityStatsRank                         string `json:"get_user_activity_stats_rank"`
-	GetUserActivityStatsEgoTitle                     string `json:"get_user_activity_stats_ego_title"`
-	GetUserActivityStatsEgoSubtitle                  string `json:"get_user_activity_stats_ego_subtitle"`
-	GetUserActivityStatsEgoGenres                    string `json:"get_user_activity_stats_ego_genres"`
-	GetUserActivityStatsEgoFinished                  string `json:"get_user_activity_stats_ego_finished"`
 	GetUserActivityStatsEgoPending                   string `json:"get_user_activity_stats_ego_pending"`
 	GetUserActivityStatsHiddenGem                    string `json:"get_user_activity_stats_hidden_gem"`
-	GetUserActivityStatsMonthsTitle                  string `json:"get_user_activity_stats_months_title"`
-	GetUserActivityStatsSittingTitle                 string `json:"get_user_activity_stats_sitting_title"`
-	GetUserActivityStatsSittingSubtitle              string `json:"get_user_activity_stats_sitting_subtitle"`
-	GetUserActivityStatsFirstLastTitle               string `json:"get_user_activity_stats_first_last_title"`
-	GetUserActivityStatsFirstLastSubtitle            string `json:"get_user_activity_stats_first_last_subtitle"`
-	GetUserActivityStatsRewatchedTitle               string `json:"get_user_activity_stats_rewatched_title"`
-	GetUserActivityStatsRewatchedSubtitle            string `json:"get_user_activity_stats_rewatched_subtitle"`
 }
 
 type WrapperrFunctions struct {

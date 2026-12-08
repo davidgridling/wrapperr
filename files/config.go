@@ -8,7 +8,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"sync"
 
@@ -408,8 +407,6 @@ func CreateConfigFile() error {
 	config.WrappedDynamicDays = 0
 	config.WrapperrCustomize.StatsTopListLength = 10
 	config.WrapperrCustomize.ObfuscateOtherUsers = "obfuscate"
-	config.WrapperrCustomize.StatsOrderByDuration = true
-	config.WrapperrCustomize.StatsOrderByPlays = true
 	config.WrapperrCustomize.GetUserMovieStats = true
 	config.WrapperrCustomize.GetUserShowStats = true
 	config.WrapperrCustomize.GetUserShowBuddy = true
@@ -567,15 +564,6 @@ func loadConfigFromDisk() (config models.WrapperrConfig, err error) {
 		config.WrapperrVersion = wrapperr_version_parameter
 	}
 
-	// A config saved before the Seerr cards had switches reads them as off, which
-	// would hide every card. Missing means on.
-	if !cardTogglesSaved(file, "seerr_stats_show_overview") {
-		config.WrapperrCustomize.WrapperrCustomizeSeerr.EnableAllCards()
-	}
-	if !cardTogglesSaved(file, "get_user_activity_stats_show_personality") {
-		config.WrapperrCustomize.WrapperrCustomizeActivity.EnableAllCards()
-	}
-
 	// The deck lists the cards of the wrapped page in order. A config from
 	// before it existed gets one built from the old switches.
 	NormalizeDeck(&config.WrapperrCustomize)
@@ -702,364 +690,7 @@ func VerifyNonEmptyCustomValues(config models.WrapperrConfig, config_default mod
 		config.WrapperrCustomize.StatsIntroSubtitle = config_default.WrapperrCustomize.StatsIntroSubtitle
 	}
 
-	if config.WrapperrCustomize.StatsOutroTitle == "" {
-		config.WrapperrCustomize.StatsOutroTitle = config_default.WrapperrCustomize.StatsOutroTitle
-	}
-
-	if config.WrapperrCustomize.StatsOutroSubtitle == "" {
-		config.WrapperrCustomize.StatsOutroSubtitle = config_default.WrapperrCustomize.StatsOutroSubtitle
-	}
-
-	if !config.WrapperrCustomize.StatsOrderByDuration && !config.WrapperrCustomize.StatsOrderByPlays {
-		config.WrapperrCustomize.StatsOrderByDuration = true
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsTitle = config_default.WrapperrCustomize.GetUserMovieStatsTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubtitle = config_default.WrapperrCustomize.GetUserMovieStatsSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubsubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubsubtitle = config_default.WrapperrCustomize.GetUserMovieStatsSubsubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubtitleOne == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubtitleOne = config_default.WrapperrCustomize.GetUserMovieStatsSubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubsubtitleOne == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubsubtitleOne = config_default.WrapperrCustomize.GetUserMovieStatsSubsubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubtitleNone == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubtitleNone = config_default.WrapperrCustomize.GetUserMovieStatsSubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSubsubtitleNone == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSubsubtitleNone = config_default.WrapperrCustomize.GetUserMovieStatsSubsubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsTopMovie == "" {
-		config.WrapperrCustomize.GetUserMovieStatsTopMovie = config_default.WrapperrCustomize.GetUserMovieStatsTopMovie
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsTopMoviePlural == "" {
-		config.WrapperrCustomize.GetUserMovieStatsTopMoviePlural = config_default.WrapperrCustomize.GetUserMovieStatsTopMoviePlural
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitle = config_default.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitlePlural == "" {
-		config.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitlePlural = config_default.WrapperrCustomize.GetUserMovieStatsMovieCompletionTitlePlural
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsMovieCompletionSubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsMovieCompletionSubtitle = config_default.WrapperrCustomize.GetUserMovieStatsMovieCompletionSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseTitle = config_default.WrapperrCustomize.GetUserMovieStatsPauseTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseSubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseSubtitle = config_default.WrapperrCustomize.GetUserMovieStatsPauseSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseTitleOne == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseTitleOne = config_default.WrapperrCustomize.GetUserMovieStatsPauseTitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseSubtitleOne == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseSubtitleOne = config_default.WrapperrCustomize.GetUserMovieStatsPauseSubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseTitleNone == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseTitleNone = config_default.WrapperrCustomize.GetUserMovieStatsPauseTitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsPauseSubtitleNone == "" {
-		config.WrapperrCustomize.GetUserMovieStatsPauseSubtitleNone = config_default.WrapperrCustomize.GetUserMovieStatsPauseSubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsOldestTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsOldestTitle = config_default.WrapperrCustomize.GetUserMovieStatsOldestTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsOldestSubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsOldestSubtitle = config_default.WrapperrCustomize.GetUserMovieStatsOldestSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1950 == "" {
-		config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1950 = config_default.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1950
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1975 == "" {
-		config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1975 = config_default.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre1975
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre2000 == "" {
-		config.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre2000 = config_default.WrapperrCustomize.GetUserMovieStatsOldestSubtitlePre2000
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsSpentTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsSpentTitle = config_default.WrapperrCustomize.GetUserMovieStatsSpentTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitle = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitle = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleRecent == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleRecent = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleRecent
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleRecent == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleRecent = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleRecent
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleAncient == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleAncient = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleAncient
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleAncient == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleAncient = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleAncient
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleError == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleError = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeTitleError
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleError == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleError = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeSubtitleError
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartTitle == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartTitle = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartLegend == "" {
-		config.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartLegend = config_default.WrapperrCustomize.GetUserMovieStatsBirthDecadeChartLegend
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsTitle = config_default.WrapperrCustomize.GetUserShowStatsTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubtitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubtitle = config_default.WrapperrCustomize.GetUserShowStatsSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubsubtitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubsubtitle = config_default.WrapperrCustomize.GetUserShowStatsSubsubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubtitleOne == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubtitleOne = config_default.WrapperrCustomize.GetUserShowStatsSubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubsubtitleOne == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubsubtitleOne = config_default.WrapperrCustomize.GetUserShowStatsSubsubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubtitleNone == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubtitleNone = config_default.WrapperrCustomize.GetUserShowStatsSubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSubsubtitleNone == "" {
-		config.WrapperrCustomize.GetUserShowStatsSubsubtitleNone = config_default.WrapperrCustomize.GetUserShowStatsSubsubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsTopShow == "" {
-		config.WrapperrCustomize.GetUserShowStatsTopShow = config_default.WrapperrCustomize.GetUserShowStatsTopShow
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsTopShowPlural == "" {
-		config.WrapperrCustomize.GetUserShowStatsTopShowPlural = config_default.WrapperrCustomize.GetUserShowStatsTopShowPlural
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsSpentTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsSpentTitle = config_default.WrapperrCustomize.GetUserShowStatsSpentTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsMostPlayedTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsMostPlayedTitle = config_default.WrapperrCustomize.GetUserShowStatsMostPlayedTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsMostPlayedSubtitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsMostPlayedSubtitle = config_default.WrapperrCustomize.GetUserShowStatsMostPlayedSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBuddyTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsBuddyTitle = config_default.WrapperrCustomize.GetUserShowStatsBuddyTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBuddySubtitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsBuddySubtitle = config_default.WrapperrCustomize.GetUserShowStatsBuddySubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBuddyTitleNone == "" {
-		config.WrapperrCustomize.GetUserShowStatsBuddyTitleNone = config_default.WrapperrCustomize.GetUserShowStatsBuddyTitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBuddySubtitleNone == "" {
-		config.WrapperrCustomize.GetUserShowStatsBuddySubtitleNone = config_default.WrapperrCustomize.GetUserShowStatsBuddySubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitle = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitle = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleRecent == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleRecent = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleRecent
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleRecent == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleRecent = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleRecent
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleAncient == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleAncient = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleAncient
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleAncient == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleAncient = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleAncient
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleError == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleError = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeTitleError
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleError == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleError = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeSubtitleError
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeChartTitle == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeChartTitle = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeChartTitle
-	}
-
-	if config.WrapperrCustomize.GetUserShowStatsBirthDecadeChartLegend == "" {
-		config.WrapperrCustomize.GetUserShowStatsBirthDecadeChartLegend = config_default.WrapperrCustomize.GetUserShowStatsBirthDecadeChartLegend
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsTitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsTitle = config_default.WrapperrCustomize.GetUserMusicStatsTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubtitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubtitle = config_default.WrapperrCustomize.GetUserMusicStatsSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubsubtitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubsubtitle = config_default.WrapperrCustomize.GetUserMusicStatsSubsubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubtitleOne == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubtitleOne = config_default.WrapperrCustomize.GetUserMusicStatsSubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubsubtitleOne == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubsubtitleOne = config_default.WrapperrCustomize.GetUserMusicStatsSubsubtitleOne
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubtitleNone == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubtitleNone = config_default.WrapperrCustomize.GetUserMusicStatsSubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSubsubtitleNone == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSubsubtitleNone = config_default.WrapperrCustomize.GetUserMusicStatsSubsubtitleNone
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsTopTrack == "" {
-		config.WrapperrCustomize.GetUserMusicStatsTopTrack = config_default.WrapperrCustomize.GetUserMusicStatsTopTrack
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsTopTrackPlural == "" {
-		config.WrapperrCustomize.GetUserMusicStatsTopTrackPlural = config_default.WrapperrCustomize.GetUserMusicStatsTopTrackPlural
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsTopAlbumPlural == "" {
-		config.WrapperrCustomize.GetUserMusicStatsTopAlbumPlural = config_default.WrapperrCustomize.GetUserMusicStatsTopAlbumPlural
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsTopArtistPlural == "" {
-		config.WrapperrCustomize.GetUserMusicStatsTopArtistPlural = config_default.WrapperrCustomize.GetUserMusicStatsTopArtistPlural
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSpentTitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSpentTitle = config_default.WrapperrCustomize.GetUserMusicStatsSpentTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsSpentSubtitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsSpentSubtitle = config_default.WrapperrCustomize.GetUserMusicStatsSpentSubtitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsOldestAlbumTitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsOldestAlbumTitle = config_default.WrapperrCustomize.GetUserMusicStatsOldestAlbumTitle
-	}
-
-	if config.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle == "" {
-		config.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle = config_default.WrapperrCustomize.GetUserMusicStatsOldestAlbumSubtitle
-	}
-
 	FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &config_default.WrapperrCustomize.WrapperrCustomizeActivity)
-	FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &config_default.WrapperrCustomize.WrapperrCustomizeSeerr)
-
-	if config.WrapperrCustomize.GetYearStatsTitle == "" {
-		config.WrapperrCustomize.GetYearStatsTitle = config_default.WrapperrCustomize.GetYearStatsTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsSubtitle == "" {
-		config.WrapperrCustomize.GetYearStatsSubtitle = config_default.WrapperrCustomize.GetYearStatsSubtitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsSubsubtitle == "" {
-		config.WrapperrCustomize.GetYearStatsSubsubtitle = config_default.WrapperrCustomize.GetYearStatsSubsubtitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsMoviesTitle == "" {
-		config.WrapperrCustomize.GetYearStatsMoviesTitle = config_default.WrapperrCustomize.GetYearStatsMoviesTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsShowsTitle == "" {
-		config.WrapperrCustomize.GetYearStatsShowsTitle = config_default.WrapperrCustomize.GetYearStatsShowsTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsMusicTitle == "" {
-		config.WrapperrCustomize.GetYearStatsMusicTitle = config_default.WrapperrCustomize.GetYearStatsMusicTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsLeaderboardTitle == "" {
-		config.WrapperrCustomize.GetYearStatsLeaderboardTitle = config_default.WrapperrCustomize.GetYearStatsLeaderboardTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsMoviesDurationTitle == "" {
-		config.WrapperrCustomize.GetYearStatsMoviesDurationTitle = config_default.WrapperrCustomize.GetYearStatsMoviesDurationTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsShowsDurationTitle == "" {
-		config.WrapperrCustomize.GetYearStatsShowsDurationTitle = config_default.WrapperrCustomize.GetYearStatsShowsDurationTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsMusicDurationTitle == "" {
-		config.WrapperrCustomize.GetYearStatsMusicDurationTitle = config_default.WrapperrCustomize.GetYearStatsMusicDurationTitle
-	}
-
-	if config.WrapperrCustomize.GetYearStatsDurationSumTitle == "" {
-		config.WrapperrCustomize.GetYearStatsDurationSumTitle = config_default.WrapperrCustomize.GetYearStatsDurationSumTitle
-	}
 
 	if config.WrapperrCustomize.WrapperrAnd == "" {
 		config.WrapperrCustomize.WrapperrAnd = config_default.WrapperrCustomize.WrapperrAnd
@@ -1105,14 +736,6 @@ func VerifyNonEmptyCustomValues(config models.WrapperrConfig, config_default mod
 		config.WrapperrCustomize.WrapperrSecondPlural = config_default.WrapperrCustomize.WrapperrSecondPlural
 	}
 
-	if config.WrapperrCustomize.WrapperrSortPlays == "" {
-		config.WrapperrCustomize.WrapperrSortPlays = config_default.WrapperrCustomize.WrapperrSortPlays
-	}
-
-	if config.WrapperrCustomize.WrapperrSortDuration == "" {
-		config.WrapperrCustomize.WrapperrSortDuration = config_default.WrapperrCustomize.WrapperrSortDuration
-	}
-
 	config.WrapperrCustomize.FillEmptyPageText(config_default.WrapperrCustomize)
 
 	return config, nil
@@ -1152,40 +775,10 @@ func GetTimezones() (timezones models.Timezones, err error) {
 	return
 }
 
-// cardTogglesSaved reports whether the config JSON has a card switch (key is
-// the first one of a section).
-func cardTogglesSaved(data []byte, key string) bool {
-	var raw struct {
-		Customize map[string]json.RawMessage `json:"wrapperr_customize"`
-	}
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return true
-	}
-	_, saved := raw.Customize[key]
-	return saved
-}
-
-// FillSeerrDefaults replaces every empty text of the Seerr section with its
-// default. Every field of the struct is a text, so it walks them by reflection
-// instead of listing each one.
-func FillSeerrDefaults(seerr, defaults *models.WrapperrCustomizeSeerr) {
-	value := reflect.ValueOf(seerr).Elem()
-	fallback := reflect.ValueOf(defaults).Elem()
-	for i := 0; i < value.NumField(); i++ {
-		if value.Field(i).Kind() == reflect.String && value.Field(i).String() == "" {
-			value.Field(i).SetString(fallback.Field(i).String())
-		}
-	}
-}
-
 // FillActivityDefaults replaces every empty text of the activity section with
 // its default.
 func FillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) {
 	texts := []struct{ value, fallback *string }{
-		{&activity.GetUserActivityStatsTitle, &defaults.GetUserActivityStatsTitle},
-		{&activity.GetUserActivityStatsSubtitle, &defaults.GetUserActivityStatsSubtitle},
-		{&activity.GetUserActivityStatsSubsubtitle, &defaults.GetUserActivityStatsSubsubtitle},
-		{&activity.GetUserActivityStatsPersonalityTitle, &defaults.GetUserActivityStatsPersonalityTitle},
 		{&activity.GetUserActivityStatsPersonalityNightOwl, &defaults.GetUserActivityStatsPersonalityNightOwl},
 		{&activity.GetUserActivityStatsPersonalityNightOwlSubtitle, &defaults.GetUserActivityStatsPersonalityNightOwlSubtitle},
 		{&activity.GetUserActivityStatsPersonalityEarlyBird, &defaults.GetUserActivityStatsPersonalityEarlyBird},
@@ -1196,38 +789,10 @@ func FillActivityDefaults(activity, defaults *models.WrapperrCustomizeActivity) 
 		{&activity.GetUserActivityStatsPersonalityPrimeTimeSubtitle, &defaults.GetUserActivityStatsPersonalityPrimeTimeSubtitle},
 		{&activity.GetUserActivityStatsPersonalityWeekend, &defaults.GetUserActivityStatsPersonalityWeekend},
 		{&activity.GetUserActivityStatsPersonalityWeekendSubtitle, &defaults.GetUserActivityStatsPersonalityWeekendSubtitle},
-		{&activity.GetUserActivityStatsBusiestDayTitle, &defaults.GetUserActivityStatsBusiestDayTitle},
-		{&activity.GetUserActivityStatsBusiestDaySubtitle, &defaults.GetUserActivityStatsBusiestDaySubtitle},
-		{&activity.GetUserActivityStatsWeekdayTitle, &defaults.GetUserActivityStatsWeekdayTitle},
-		{&activity.GetUserActivityStatsWeekdaySubtitle, &defaults.GetUserActivityStatsWeekdaySubtitle},
-		{&activity.GetUserActivityStatsStreakTitle, &defaults.GetUserActivityStatsStreakTitle},
-		{&activity.GetUserActivityStatsStreakSubtitle, &defaults.GetUserActivityStatsStreakSubtitle},
-		{&activity.GetUserActivityStatsStreakTitleOne, &defaults.GetUserActivityStatsStreakTitleOne},
-		{&activity.GetUserActivityStatsStreakSubtitleOne, &defaults.GetUserActivityStatsStreakSubtitleOne},
-		{&activity.GetUserActivityStatsTimeTitle, &defaults.GetUserActivityStatsTimeTitle},
-		{&activity.GetUserActivityStatsTimeSubtitle, &defaults.GetUserActivityStatsTimeSubtitle},
-		{&activity.GetUserActivityStatsTimeSubsubtitle, &defaults.GetUserActivityStatsTimeSubsubtitle},
-		{&activity.GetUserActivityStatsTimeMovies, &defaults.GetUserActivityStatsTimeMovies},
-		{&activity.GetUserActivityStatsTimeShows, &defaults.GetUserActivityStatsTimeShows},
-		{&activity.GetUserActivityStatsTimeMusic, &defaults.GetUserActivityStatsTimeMusic},
-		{&activity.GetUserActivityStatsClockTitle, &defaults.GetUserActivityStatsClockTitle},
-		{&activity.GetUserActivityStatsClockSubtitle, &defaults.GetUserActivityStatsClockSubtitle},
 		{&activity.GetUserActivityStatsClockMovie, &defaults.GetUserActivityStatsClockMovie},
 		{&activity.GetUserActivityStatsClockShow, &defaults.GetUserActivityStatsClockShow},
-		{&activity.GetUserActivityStatsRank, &defaults.GetUserActivityStatsRank},
-		{&activity.GetUserActivityStatsEgoTitle, &defaults.GetUserActivityStatsEgoTitle},
-		{&activity.GetUserActivityStatsEgoSubtitle, &defaults.GetUserActivityStatsEgoSubtitle},
-		{&activity.GetUserActivityStatsEgoGenres, &defaults.GetUserActivityStatsEgoGenres},
-		{&activity.GetUserActivityStatsEgoFinished, &defaults.GetUserActivityStatsEgoFinished},
 		{&activity.GetUserActivityStatsEgoPending, &defaults.GetUserActivityStatsEgoPending},
 		{&activity.GetUserActivityStatsHiddenGem, &defaults.GetUserActivityStatsHiddenGem},
-		{&activity.GetUserActivityStatsMonthsTitle, &defaults.GetUserActivityStatsMonthsTitle},
-		{&activity.GetUserActivityStatsSittingTitle, &defaults.GetUserActivityStatsSittingTitle},
-		{&activity.GetUserActivityStatsSittingSubtitle, &defaults.GetUserActivityStatsSittingSubtitle},
-		{&activity.GetUserActivityStatsFirstLastTitle, &defaults.GetUserActivityStatsFirstLastTitle},
-		{&activity.GetUserActivityStatsFirstLastSubtitle, &defaults.GetUserActivityStatsFirstLastSubtitle},
-		{&activity.GetUserActivityStatsRewatchedTitle, &defaults.GetUserActivityStatsRewatchedTitle},
-		{&activity.GetUserActivityStatsRewatchedSubtitle, &defaults.GetUserActivityStatsRewatchedSubtitle},
 	}
 
 	for _, text := range texts {
