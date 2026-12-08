@@ -175,6 +175,8 @@ type WrapperrCustomize struct {
 	WrapperrCardServerGemValue       string `json:"wrapperr_card_server_gem_value"`
 	WrapperrCardServerRank           string `json:"wrapperr_card_server_rank"`
 	WrapperrCardServerRankValue      string `json:"wrapperr_card_server_rank_value"`
+	WrapperrCardServerGrowth string `json:"wrapperr_card_server_growth"`
+	WrapperrCardServerGrowthValue string `json:"wrapperr_card_server_growth_value"`
 	WrapperrCardRequestsGenre string `json:"wrapperr_card_requests_genre"`
 	WrapperrCardRequestsGenreValue string `json:"wrapperr_card_requests_genre_value"`
 	WrapperrCardEgoNames string `json:"wrapperr_card_ego_names"`
@@ -317,6 +319,8 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_card_server_gem_value":       &c.WrapperrCardServerGemValue,
 		"wrapperr_card_server_rank":            &c.WrapperrCardServerRank,
 		"wrapperr_card_server_rank_value":      &c.WrapperrCardServerRankValue,
+		"wrapperr_card_server_growth": &c.WrapperrCardServerGrowth,
+		"wrapperr_card_server_growth_value": &c.WrapperrCardServerGrowthValue,
 		"wrapperr_card_ego_names": &c.WrapperrCardEgoNames,
 		"wrapperr_card_ego_prediction": &c.WrapperrCardEgoPrediction,
 		"wrapperr_card_ego_prediction_value": &c.WrapperrCardEgoPredictionValue,
@@ -529,6 +533,10 @@ type WrapperrStatisticsReply struct {
 				// server, and that time in seconds; 0 when nothing was watched.
 				BusiestWeekday         int `json:"busiest_weekday"`
 				BusiestWeekdayDuration int `json:"busiest_weekday_duration"`
+
+				// Titles added to the libraries during the period. Absent
+				// until the background fetch has finished.
+				LibraryGrowth *WrapperrLibraryGrowth `json:"library_growth,omitempty"`
 			} `json:"data"`
 			Message string `json:"message"`
 			Error   bool   `json:"error"`
@@ -819,4 +827,9 @@ type WrapperrTheme struct {
 type WrapperrHiddenGem struct {
 	Title string `json:"title"`
 	Plays int    `json:"plays"`
+}
+
+type WrapperrLibraryGrowth struct {
+	Movies int `json:"movies"`
+	Shows  int `json:"shows"`
 }

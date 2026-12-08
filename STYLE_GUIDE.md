@@ -309,12 +309,18 @@ page itself does not scroll.
   - *Clock:* the percentage is of watching time, not of plays, and the weekend
     warrior has no hour window. The "vampire" persona does not exist.
   - *Habits:* the weekday caption gives the hours on those days (the design: plays).
-  - *Alter ego:* the name is the template "The {genre} Gremlin" for every genre.
-    "The abandoner" and "Prediction for 2027" are not built (the data does not
-    exist yet); "The rewatcher" and "Finished" are there.
-  - *Requests:* "Average wait" and "Top genre asked for" are left out (no data),
-    "Slowest delivery" replaces the first, and "Crowd pleaser" counts plays.
-  - *Server:* "Busiest night" and "Library growth" are left out (no data).
+  - *Alter ego:* the persona name comes from the editable genre list
+    (`wrapperr_card_ego_names`, "Genre=Name|..."), else "The {genre} Gremlin".
+    "The abandoner" needs the Tautulli metadata cache and a show with at least 5
+    episodes; "Prediction for next year" is this year's top genre, hours and
+    weekday carried forward (no trend).
+  - *Requests:* "Average wait" is left out (the data has no request-to-available time).
+    "Slowest delivery" replaces it, "Crowd pleaser" counts plays, and "Top genre asked
+    for" reads the genres Seerr returns for each request.
+  - *Server:* "Busiest night" is "Busiest day here" (a weekday, not a night). "Library
+    growth" counts titles Tautulli lists as recently added during the period; it is
+    fetched in the background, so the tile appears on a later visit, and it counts
+    at most 4 000 movies and 4 000 shows per server.
   - *Summary:* the preview and the saved PNG (`shareCard.js`) show the same data
     (`shareCardData()`) in the design's summary layout.
   - *Posters:* the Music feature has no poster (the server does not offer

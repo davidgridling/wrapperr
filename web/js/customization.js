@@ -121,6 +121,8 @@ var pageTextFields = [
     {key: "wrapperr_card_server_gem_value", label: "Server row value: hidden gem ({title})"},
     {key: "wrapperr_card_server_rank", label: "Server tile: rank"},
     {key: "wrapperr_card_server_rank_value", label: "Server tile value: rank ({rank})"},
+    {key: "wrapperr_card_server_growth", label: "Server tile: library growth"},
+    {key: "wrapperr_card_server_growth_value", label: "Server tile value: library growth ({movies}, {shows})"},
     {key: "wrapperr_card_ego_names", label: "Alter ego: names per genre (Genre=Name, separated by |; other genres use the name above)"},
     {key: "wrapperr_card_ego_prediction", label: "Alter ego tile: prediction label ({next_year})"},
     {key: "wrapperr_card_ego_prediction_value", label: "Alter ego tile value: prediction ({genre}, {hours}, {weekday})"},

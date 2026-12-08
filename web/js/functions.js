@@ -373,6 +373,8 @@ var pageTextDefaults = {
     "wrapperr_card_server_gem_value": "{title}, only you watched it",
     "wrapperr_card_server_rank": "Your rank",
     "wrapperr_card_server_rank_value": "#{rank} on the server by hours watched",
+    "wrapperr_card_server_growth": "Library growth",
+    "wrapperr_card_server_growth_value": "+{movies} movies, +{shows} shows this year",
     "wrapperr_card_ego_names": "Drama=The Drama Queen|Comedy=The Class Clown|Crime=The Armchair Detective|Thriller=The Edge-of-Seat Regular|Horror=The Lights-On Survivor|Science Fiction=The Starship Stowaway|Sci-Fi & Fantasy=The Starship Stowaway|Fantasy=The Dragon Whisperer|Action=The Explosion Enthusiast|Adventure=The Map Collector|Animation=The Cartoon Connoisseur|Documentary=The Fact Hoarder|Romance=The Hopeless Romantic|Mystery=The Plot-Twist Hunter|Family=The Couch Captain|Music=The Encore Enthusiast|War=The History Buff|Western=The Lone Rider|Reality=The Guilty Pleasure Pro",
     "wrapperr_card_ego_prediction": "Prediction for {next_year}",
     "wrapperr_card_ego_prediction_value": "More {genre}, about {hours} hours of it, mostly on {weekday}s.",

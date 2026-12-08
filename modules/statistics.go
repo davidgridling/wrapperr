@@ -1440,6 +1440,11 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		wrapperr_reply.YearStats.YearUsers.Data.UserCount = len(wrapperr_year_user)
 		wrapperr_reply.YearStats.YearUsers.Data.HiddenGem = findHiddenGem(wrapperr_data, user_id, start_loop_date.Unix(), end_loop_date.Unix())
 		wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekday, wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekdayDuration = busiestWeekday(wrapperr_data, start_loop_date.Unix(), end_loop_date.Unix(), location)
+		if !config.WrapperrCustomize.DeckEnabled("server") {
+			// The libraries are only asked about for a card that shows them.
+		} else if growth, known := LibraryGrowthCached(config.TautulliConfig, start_loop_date.Unix(), end_loop_date.Unix()); known {
+			wrapperr_reply.YearStats.YearUsers.Data.LibraryGrowth = &growth
+		}
 		count := 0
 		for _, entry := range wrapperr_year_user {
 			if count >= top_list_limit && top_list_limit != 0 {

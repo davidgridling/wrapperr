@@ -92,6 +92,15 @@ func (t *tautulliServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"genres":              []string{genres[key%len(genres)], genres[(key/7)%len(genres)]},
 			"grandchildren_count": 3 + key%30,
 		})
+	case "get_recently_added":
+		// 250 titles added one day apart, newest first, whatever the kind.
+		start, _ := strconv.Atoi(q.Get("start"))
+		count, _ := strconv.Atoi(q.Get("count"))
+		list := []map[string]any{}
+		for i := start; i < start+count && i < 250; i++ {
+			list = append(list, map[string]any{"added_at": strconv.FormatInt(time.Now().Add(-time.Duration(i)*24*time.Hour).Unix(), 10)})
+		}
+		tautulliOK(w, map[string]any{"recently_added": list})
 	case "pms_image_proxy":
 		servePoster(w, q.Get("img")+"|"+q.Get("rating_key"))
 	default:

@@ -533,6 +533,10 @@ function cardServer() {
     if(users.busiest_weekday_duration > 0) {
         serverTiles.push({ label: cardPlain("server_weekday"), value: cardPlain("server_weekday_value", { weekday: activityWeekday(users.busiest_weekday, 'long') }) });
     }
+    var growth = users.library_growth;
+    if(growth && (growth.movies > 0 || growth.shows > 0)) {
+        serverTiles.push({ label: cardPlain("server_growth"), value: cardPlain("server_growth_value", { movies: number_with_spaces(growth.movies), shows: number_with_spaces(growth.shows) }) });
+    }
     html += cardTiles(serverTiles, 1);
     if(users.user_rank > 0 && users.user_count > 1) {
         html += cardTiles([{ label: cardPlain("server_rank"), value: cardPlain("server_rank_value", { rank: users.user_rank }) }], 1);
