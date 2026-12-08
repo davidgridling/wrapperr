@@ -175,6 +175,13 @@ type WrapperrCustomize struct {
 	WrapperrCardServerGemValue       string `json:"wrapperr_card_server_gem_value"`
 	WrapperrCardServerRank           string `json:"wrapperr_card_server_rank"`
 	WrapperrCardServerRankValue      string `json:"wrapperr_card_server_rank_value"`
+	WrapperrCardEgoNames string `json:"wrapperr_card_ego_names"`
+	WrapperrCardEgoPrediction string `json:"wrapperr_card_ego_prediction"`
+	WrapperrCardEgoPredictionValue string `json:"wrapperr_card_ego_prediction_value"`
+	WrapperrCardEgoAbandoner string `json:"wrapperr_card_ego_abandoner"`
+	WrapperrCardEgoAbandonerValue string `json:"wrapperr_card_ego_abandoner_value"`
+	WrapperrCardServerWeekday string `json:"wrapperr_card_server_weekday"`
+	WrapperrCardServerWeekdayValue string `json:"wrapperr_card_server_weekday_value"`
 	WrapperrShareLinkTitle           string `json:"wrapperr_share_link_title"`
 	WrapperrShareLinkCopy            string `json:"wrapperr_share_link_copy"`
 	WrapperrShareLinkOpen            string `json:"wrapperr_share_link_open"`
@@ -306,6 +313,13 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_card_server_gem_value":       &c.WrapperrCardServerGemValue,
 		"wrapperr_card_server_rank":            &c.WrapperrCardServerRank,
 		"wrapperr_card_server_rank_value":      &c.WrapperrCardServerRankValue,
+		"wrapperr_card_ego_names": &c.WrapperrCardEgoNames,
+		"wrapperr_card_ego_prediction": &c.WrapperrCardEgoPrediction,
+		"wrapperr_card_ego_prediction_value": &c.WrapperrCardEgoPredictionValue,
+		"wrapperr_card_ego_abandoner": &c.WrapperrCardEgoAbandoner,
+		"wrapperr_card_ego_abandoner_value": &c.WrapperrCardEgoAbandonerValue,
+		"wrapperr_card_server_weekday": &c.WrapperrCardServerWeekday,
+		"wrapperr_card_server_weekday_value": &c.WrapperrCardServerWeekdayValue,
 		"wrapperr_share_link_title":            &c.WrapperrShareLinkTitle,
 		"wrapperr_share_link_copy":             &c.WrapperrShareLinkCopy,
 		"wrapperr_share_link_open":             &c.WrapperrShareLinkOpen,
@@ -506,6 +520,11 @@ type WrapperrStatisticsReply struct {
 
 				// The viewer's most played title that nobody else played.
 				HiddenGem WrapperrHiddenGem `json:"hidden_gem"`
+
+				// The weekday (0 is Monday) with the most watch time on the
+				// server, and that time in seconds; 0 when nothing was watched.
+				BusiestWeekday         int `json:"busiest_weekday"`
+				BusiestWeekdayDuration int `json:"busiest_weekday_duration"`
 			} `json:"data"`
 			Message string `json:"message"`
 			Error   bool   `json:"error"`
@@ -718,6 +737,11 @@ type WrapperrActivityGenre struct {
 type WrapperrActivityFinished struct {
 	Count  int      `json:"count"`
 	Titles []string `json:"titles"`
+
+	// Shows started and then left alone: under a fifth of the episodes
+	// watched, and not played for the last month of the period.
+	Abandoned       int      `json:"abandoned"`
+	AbandonedTitles []string `json:"abandoned_titles"`
 }
 
 // WrapperrActivityBinge is the most episodes of one show in one calendar day.

@@ -70,7 +70,7 @@ function shareCardData() {
         var personality = activityPersonalities[activity.personality] || activityPersonalities.prime_time;
         data.tiles.push({ label: pageText('wrapperr_share_card_habit'), value: functions[personality.name] });
         if(activity.genres && activity.genres.length > 0) {
-            data.tiles.push({ label: cardPlainText('kicker_ego'), value: cardPlainText('ego_name', { genre: activity.genres[0].genre }) });
+            data.tiles.push({ label: cardPlainText('kicker_ego'), value: egoName(activity.genres[0].genre) });
         }
         data.tiles.push({ label: cardPlainText('share_top_day'), value: cardPlainText('habits_big', { weekday: activityWeekday(activity.favourite_weekday, 'long') }) });
         if(activity.top_binge && activity.top_binge.title) {

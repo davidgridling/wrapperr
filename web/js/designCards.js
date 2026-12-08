@@ -37,6 +37,19 @@ function ReplaceStandardStringsPlain(text) {
     return div.textContent;
 }
 
+// The alter ego of a genre, in plain text: the name the admin gave that genre
+// ("Genre=Name|Genre=Name" in wrapperr_card_ego_names), else the template.
+function egoName(genre) {
+    var names = pageText("wrapperr_card_ego_names").split("|");
+    for(var i = 0; i < names.length; i++) {
+        var pair = names[i].split("=");
+        if(pair.length >= 2 && pair[0].trim().toLowerCase() === String(genre).toLowerCase() && pair[1].trim() !== "") {
+            return pair.slice(1).join("=").trim();
+        }
+    }
+    return cardPlainText("ego_name", { genre: genre });
+}
+
 function cardHours(seconds) {
     return number_with_spaces(Math.round(seconds / 3600));
 }
@@ -416,7 +429,7 @@ function cardEgo() {
     if(genres.length > 0) {
         html += cardHero({
             lead: cardPlain("ego_lead"),
-            big: cardPlain("ego_name", { genre: genres[0].genre }),
+            big: escapeHtml(egoName(genres[0].genre)),
             bigClass: "card-big-name",
             caption: cardPlain("ego_caption", { percent: Math.round(genres[0].share * 100), genre: genres[0].genre }),
             quip: activity.genres_complete ? cardPlain("ego_quip") : escapeHtml(functions.get_user_activity_stats_ego_pending)
@@ -432,6 +445,16 @@ function cardEgo() {
     var finished = activity.finished_shows;
     if(finished && finished.count > 0) {
         tiles.push({ label: cardPlain("ego_finished"), value: cardPlain("ego_finished_value", { count: finished.count, titles: finished.titles.join(", ") }) });
+    }
+    if(finished && finished.abandoned > 0) {
+        tiles.push({ label: cardPlain("ego_abandoner"), value: cardPlain("ego_abandoner_value", { count: finished.abandoned, title: finished.abandoned_titles[0] }) });
+    }
+    if(genres.length > 0) {
+        tiles.push({ label: cardPlain("ego_prediction", { next_year: parseInt(results.date.slice(0, 4), 10) + 1 }), value: cardPlain("ego_prediction_value", {
+            genre: genres[0].genre,
+            hours: cardHours(activity.total_duration),
+            weekday: activityWeekday(activity.favourite_weekday, 'long')
+        }) });
     }
     html += cardTiles(tiles, 1);
     return html + cardClose();
@@ -503,6 +526,11 @@ function cardServer() {
     html += cardRows(rows);
     html += cardSpacer();
 
+    var serverTiles = [];
+    if(users.busiest_weekday_duration > 0) {
+        serverTiles.push({ label: cardPlain("server_weekday"), value: cardPlain("server_weekday_value", { weekday: activityWeekday(users.busiest_weekday, 'long') }) });
+    }
+    html += cardTiles(serverTiles, 1);
     if(users.user_rank > 0 && users.user_count > 1) {
         html += cardTiles([{ label: cardPlain("server_rank"), value: cardPlain("server_rank_value", { rank: users.user_rank }) }], 1);
     }

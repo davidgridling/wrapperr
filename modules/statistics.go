@@ -1439,6 +1439,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		}
 		wrapperr_reply.YearStats.YearUsers.Data.UserCount = len(wrapperr_year_user)
 		wrapperr_reply.YearStats.YearUsers.Data.HiddenGem = findHiddenGem(wrapperr_data, user_id, start_loop_date.Unix(), end_loop_date.Unix())
+		wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekday, wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekdayDuration = busiestWeekday(wrapperr_data, start_loop_date.Unix(), end_loop_date.Unix(), location)
 		count := 0
 		for _, entry := range wrapperr_year_user {
 			if count >= top_list_limit && top_list_limit != 0 {

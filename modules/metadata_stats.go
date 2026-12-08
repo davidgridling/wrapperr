@@ -25,8 +25,10 @@ func alterEgoStats(plays []activityPlay, lookup metadataLookup) (genres []models
 		movie     bool
 		name      string
 		episodes  map[int]bool
+		lastSeen  int
 	}
 	var order []*title
+	latest := 0
 	byKey := map[string]*title{}
 
 	for _, play := range plays {
@@ -49,6 +51,12 @@ func alterEgoStats(plays []activityPlay, lookup metadataLookup) (genres []models
 			order = append(order, entry)
 		}
 		entry.seconds += play.Duration
+		if play.Date > entry.lastSeen {
+			entry.lastSeen = play.Date
+		}
+		if play.Date > latest {
+			latest = play.Date
+		}
 		if !movie && play.RatingKey != 0 {
 			entry.episodes[play.RatingKey] = true
 		}
@@ -75,6 +83,22 @@ func alterEgoStats(plays []activityPlay, lookup metadataLookup) (genres []models
 			if len(finished.Titles) < 3 {
 				finished.Titles = append(finished.Titles, entry.name)
 			}
+		}
+	}
+
+	// Abandoned: a show with a known length, under a fifth of it watched and
+	// untouched for the last 30 days of what the user played.
+	for _, entry := range order {
+		if entry.movie || latest-entry.lastSeen < 30*24*3600 {
+			continue
+		}
+		meta, ok := lookup(entry.serverKey, entry.ratingKey)
+		if !ok || meta.Episodes < 5 || len(entry.episodes) == 0 || len(entry.episodes)*5 >= meta.Episodes {
+			continue
+		}
+		finished.Abandoned++
+		if len(finished.AbandonedTitles) < 3 {
+			finished.AbandonedTitles = append(finished.AbandonedTitles, entry.name)
 		}
 	}
 

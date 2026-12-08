@@ -21,3 +21,22 @@ func TestAlterEgoShareIsOfWatchTimeAndSurvivesZeroDuration(t *testing.T) {
 		t.Fatalf("genres = %+v, want none", genres)
 	}
 }
+
+func TestAlterEgoAbandonedShows(t *testing.T) {
+	lookup := func(serverKey string, ratingKey int) (files.TitleMetadata, bool) {
+		return files.TitleMetadata{Genres: []string{"Drama"}, Episodes: 20}, true
+	}
+	day := 24 * 3600
+	plays := []activityPlay{
+		// Two of 20 episodes, long before the last play of the period.
+		{MediaType: "episode", RatingKey: 1, ShowKey: 9, Show: "Left", ServerKey: "s", Duration: 100, Date: 1000},
+		{MediaType: "episode", RatingKey: 2, ShowKey: 9, Show: "Left", ServerKey: "s", Duration: 100, Date: 1000 + day},
+		// A show still being watched pushes the "now" forward.
+		{MediaType: "episode", RatingKey: 11, ShowKey: 8, Show: "Current", ServerKey: "s", Duration: 100, Date: 1000 + 60*day},
+	}
+	_, _, finished, _ := alterEgoStats(plays, lookup)
+	// "Current" has one of 20 episodes but is the latest play, so only Left counts.
+	if finished.Abandoned != 1 || finished.AbandonedTitles[0] != "Left" {
+		t.Fatalf("abandoned = %d %v, want only Left", finished.Abandoned, finished.AbandonedTitles)
+	}
+}

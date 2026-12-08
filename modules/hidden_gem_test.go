@@ -2,6 +2,7 @@ package modules
 
 import (
 	"testing"
+	"time"
 
 	"github.com/aunefyren/wrapperr/models"
 )
@@ -42,5 +43,22 @@ func TestHiddenGemIgnoresPlaysOutsideThePeriod(t *testing.T) {
 	}}}
 	if gem := findHiddenGem(days, 1, 100, 1000); gem.Title != "Mine" {
 		t.Fatalf("gem = %+v, want Mine", gem)
+	}
+}
+
+func TestBusiestWeekday(t *testing.T) {
+	// 2024-01-01 is a Monday, 2024-01-03 a Wednesday.
+	monday := int(time.Date(2024, 1, 1, 12, 0, 0, 0, time.UTC).Unix())
+	wednesday := int(time.Date(2024, 1, 3, 12, 0, 0, 0, time.UTC).Unix())
+	days := []models.WrapperrDay{{Data: []models.TautulliEntry{
+		{MediaType: "movie", Date: monday, Duration: 100},
+		{MediaType: "episode", Date: wednesday, Duration: 300},
+		{MediaType: "track", Date: monday, Duration: 9999},
+	}}}
+	if weekday, seconds := busiestWeekday(days, 0, 1<<62, time.UTC); weekday != 2 || seconds != 300 {
+		t.Fatalf("got %d, %d; want 2, 300", weekday, seconds)
+	}
+	if _, seconds := busiestWeekday(days, 0, 1, time.UTC); seconds != 0 {
+		t.Fatalf("plays outside the period counted: %d", seconds)
 	}
 }
