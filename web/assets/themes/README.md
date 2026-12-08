@@ -56,12 +56,10 @@ examples). They are used by `assets/css/theme-base.css`:
   `-control-radius`, `-button-shadow`, `-button-hover-transform`
 - **Charts:** `--theme-chart-frame`, `--theme-bar`, `--theme-bar-peak`,
   `--theme-bar-radius`
-- **Share card** (the picture from the "Save share card" button, drawn on a
-  canvas, so these are plain colours and not CSS backgrounds):
-  `--theme-share-bg` (one colour, or a comma-separated list for a diagonal
-  gradient), `--theme-share-stripes` (colours of the band on top, or `none`),
-  `--theme-share-accent`, `--theme-share-text`, `--theme-share-muted`,
-  `--theme-share-font` (defaults to `--theme-font`)
+- **Share card** (the picture from the "Save share card" button): it copies the
+  summary on the last card, with fixed colours. Only `--theme-share-font`
+  applies (defaults to `--theme-font`); the other `--theme-share-*` variables
+  of older themes are ignored.
 
 For anything the variables can't do, add rules to `theme.css`. Every selector
 must start with `body.style-<id>`; a test fails otherwise, since a theme must

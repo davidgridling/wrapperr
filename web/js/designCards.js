@@ -16,13 +16,18 @@ function cardText(key, values) {
     return activityText(pageText("wrapperr_card_" + key), values || {});
 }
 
-// Plain text of a card string (no bold around the values), escaped.
-function cardPlain(key, values) {
+// Plain text of a card string (no bold around the values), not escaped: for the
+// canvas of the share card. Escape it before it goes into HTML (cardPlain).
+function cardPlainText(key, values) {
     var text = pageText("wrapperr_card_" + key);
     Object.keys(values || {}).forEach(function(name) {
         text = text.replaceAll('{' + name + '}', String(values[name]));
     });
-    return escapeHtml(ReplaceStandardStringsPlain(text));
+    return ReplaceStandardStringsPlain(text);
+}
+
+function cardPlain(key, values) {
+    return escapeHtml(cardPlainText(key, values));
 }
 
 // The standard strings ({user}, {year} ...) in text that is escaped afterwards.
@@ -506,9 +511,6 @@ function cardServer() {
 
 function cardOutro() {
     var data = shareCardData();
-    var activity = functions.get_user_activity_stats && results.user.user_activity && !results.user.user_activity.error ? results.user.user_activity.data : null;
-    var users = results.year_stats && !results.year_stats.error ? results.year_stats.year_users.data : null;
-    var title = pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name);
 
     var html = cardOpen("outro", "charcoal");
 
@@ -516,7 +518,7 @@ function cardOutro() {
     var summary = "<div class='card-summary'><div class='card-summary-stripes' aria-hidden='true'>";
     for(var i = 0; i < 8; i++) { summary += "<span></span>"; }
     summary += "</div><div class='card-summary-body'>";
-    summary += "<div class='card-summary-head'><span class='card-summary-title'>" + escapeHtml(title) + "</span><span class='card-summary-brand'>" + cardPlain("share_brand") + "</span></div>";
+    summary += "<div class='card-summary-head'><span class='card-summary-title'>" + escapeHtml(data.title) + "</span><span class='card-summary-brand'>" + escapeHtml(data.brand) + "</span></div>";
     if(data.hours) {
         summary += "<p class='card-summary-big'>" + escapeHtml(data.hours.value) + "</p>";
     }
@@ -530,25 +532,8 @@ function cardOutro() {
     });
     summary += "</div>";
 
-    var tiles = [];
-    if(activity) {
-        var personality = activityPersonalities[activity.personality] || activityPersonalities.prime_time;
-        tiles.push({ label: escapeHtml(pageText('wrapperr_share_card_habit')), value: escapeHtml(functions[personality.name]) });
-        if(activity.genres && activity.genres.length > 0) {
-            tiles.push({ label: cardPlain("kicker_ego"), value: cardPlain("ego_name", { genre: activity.genres[0].genre }) });
-        }
-        tiles.push({ label: cardPlain("share_top_day"), value: cardPlain("habits_big", { weekday: activityWeekday(activity.favourite_weekday, 'long') }) });
-        if(activity.top_binge && activity.top_binge.title) {
-            tiles.push({ label: cardPlain("shows_binge"), value: cardPlain("share_binge_value", { episodes: activity.top_binge.episodes, title: activity.top_binge.title }) });
-        }
-    }
-    if(results.seerr && results.seerr.available && results.seerr.total > 0) {
-        tiles.push({ label: cardPlain("kicker_requests"), value: escapeHtml(results.seerr.total) });
-    }
-    if(users && users.user_rank > 0 && users.user_count > 1) {
-        tiles.push({ label: cardPlain("server_rank"), value: "#" + users.user_rank });
-    }
-    summary += cardTiles(tiles.slice(0, 6), 2).replace("class='card-tiles'", "class='card-tiles card-summary-tiles'");
+    var tiles = data.tiles.map(function(tile) { return { label: escapeHtml(tile.label), value: escapeHtml(tile.value) }; });
+    summary += cardTiles(tiles, 2).replace("class='card-tiles'", "class='card-tiles card-summary-tiles'");
     summary += "</div></div>";
     html += summary;
     html += cardSpacer();

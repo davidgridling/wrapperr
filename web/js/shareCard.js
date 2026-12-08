@@ -1,76 +1,45 @@
 // The share card: a picture of the user's highlights to post somewhere. It is
 // drawn on a canvas in the browser from the statistics already on the page, so
-// nothing is sent to the server and no extra permission is needed.
+// nothing is sent to the server and no extra permission is needed. It is the
+// same summary the last card of the deck shows (designCards.js, cardOutro): the
+// colours are fixed like that card's, and only the font follows the theme.
 
 var SHARE_CARD_WIDTH = 1080;
 var SHARE_CARD_HEIGHT = 1350;
 
-// The look of the classic card: the flat palette of STYLE_GUIDE.md §2.1, with
-// a stripe in the colours of the page's sections. A theme changes any of it
-// with the --theme-share-* variables (see shareCardStyle).
-var SHARE_CARD_DEFAULTS = {
-    background: ['#414141'],
-    stripes: ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B', '#577590'],
-    accent: '#F9C74F',
-    text: '#f1f1f1',
-    muted: '#d3d3d3',
-    font: 'Roboto, sans-serif'
+var SHARE_CARD_COLOURS = {
+    paper: '#F4EFE6',
+    ink: '#121016',
+    brand: '#5E5850',
+    stripes: ['#FFB22E', '#6E1A2A', '#2A1740', '#0F1A3A', '#0F5257', '#FF6B4A', '#FF8FD0', '#9FE8B8'],
+    lists: [
+        { background: '#6E1A2A', accent: '#FFB22E', text: '#F4EFE6' },
+        { background: '#2A1740', accent: '#FF8A6B', text: '#F4EFE6' }
+    ],
+    tiles: [
+        { background: '#9DB2FF', text: '#121016', accent: '#121016' },
+        { background: '#FF6B4A', text: '#121016', accent: '#121016' },
+        { background: '#0F5257', text: '#F4EFE6', accent: '#7FE0D0' },
+        { background: '#FF8FD0', text: '#121016', accent: '#121016' },
+        { background: '#FFB22E', text: '#121016', accent: '#121016' },
+        { background: '#9FE8B8', text: '#121016', accent: '#121016' }
+    ]
 };
 
-// Splits "a, rgba(1, 2, 3, 0.5), b" at the commas outside parentheses.
-function shareCardList(value) {
-    var items = [];
-    var depth = 0;
-    var current = '';
-    for(var i = 0; i < value.length; i++) {
-        var character = value[i];
-        if(character === '(') { depth++; }
-        if(character === ')') { depth--; }
-        if(character === ',' && depth === 0) {
-            items.push(current.trim());
-            current = '';
-        } else {
-            current += character;
-        }
-    }
-    items.push(current.trim());
-    return items.filter(function(item) { return item !== ''; });
-}
+var SHARE_CARD_MONO = "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace";
 
-// The look of the card: the --theme-share-* variables of the active theme
-// (themes/README.md), and the defaults above for what it does not set.
-//   --theme-share-bg       one colour, or several for a diagonal gradient
-//   --theme-share-stripes  the colours of the band on top; "none" for no band
-//   --theme-share-accent, --theme-share-text, --theme-share-muted
-//   --theme-share-font     falls back to --theme-font
+// The font of the card: --theme-share-font, else the theme's font.
 function shareCardStyle() {
     var computed = window.getComputedStyle(document.body);
     var read = function(name) { return computed.getPropertyValue(name).trim(); };
-
-    var style = {};
-    Object.keys(SHARE_CARD_DEFAULTS).forEach(function(key) { style[key] = SHARE_CARD_DEFAULTS[key]; });
-
-    var background = shareCardList(read('--theme-share-bg'));
-    if(background.length > 0) { style.background = background; }
-    var stripes = read('--theme-share-stripes');
-    if(stripes === 'none') {
-        style.stripes = [];
-    } else if(stripes !== '') {
-        style.stripes = shareCardList(stripes);
-    }
-    style.accent = read('--theme-share-accent') || style.accent;
-    style.text = read('--theme-share-text') || style.text;
-    style.muted = read('--theme-share-muted') || style.muted;
-    style.font = read('--theme-share-font') || read('--theme-font') || style.font;
-
-    return style;
+    return { font: read('--theme-share-font') || read('--theme-font') || 'Roboto, sans-serif' };
 }
 
 // What the card shows, leaving out what the page does not show: the hours
 // watched, up to two top-five lists (movies, shows) and a few tiles.
 function shareCardData() {
     var user = results.user;
-    var data = { hours: null, lists: [], tiles: [] };
+    var data = { title: pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name), brand: cardPlainText('share_brand'), hours: null, lists: [], tiles: [] };
 
     var seconds = 0;
     var movies = functions.get_user_movie_stats && !user.user_movies.error ? user.user_movies.data : null;
@@ -96,17 +65,26 @@ function shareCardData() {
         });
     }
 
-    if(music && music.artists_duration && music.artists_duration.length > 0) {
-        data.tiles.push({ label: pageText('wrapperr_share_card_artist'), value: music.artists_duration[0].grandparent_title });
-    }
     var activity = functions.get_user_activity_stats && user.user_activity && !user.user_activity.error ? user.user_activity.data : null;
     if(activity && activity.total_plays > 0) {
         var personality = activityPersonalities[activity.personality] || activityPersonalities.prime_time;
         data.tiles.push({ label: pageText('wrapperr_share_card_habit'), value: functions[personality.name] });
-        if(activity.longest_streak && activity.longest_streak.days > 1) {
-            data.tiles.push({ label: pageText('wrapperr_share_card_streak'), value: pageText('wrapperr_share_card_streak_value').replaceAll('{days}', activity.longest_streak.days) });
+        if(activity.genres && activity.genres.length > 0) {
+            data.tiles.push({ label: cardPlainText('kicker_ego'), value: cardPlainText('ego_name', { genre: activity.genres[0].genre }) });
+        }
+        data.tiles.push({ label: cardPlainText('share_top_day'), value: cardPlainText('habits_big', { weekday: activityWeekday(activity.favourite_weekday, 'long') }) });
+        if(activity.top_binge && activity.top_binge.title) {
+            data.tiles.push({ label: cardPlainText('shows_binge'), value: cardPlainText('share_binge_value', { episodes: activity.top_binge.episodes, title: activity.top_binge.title }) });
         }
     }
+    if(results.seerr && results.seerr.available && results.seerr.total > 0) {
+        data.tiles.push({ label: cardPlainText('kicker_requests'), value: String(results.seerr.total) });
+    }
+    var users = results.year_stats && !results.year_stats.error ? results.year_stats.year_users.data : null;
+    if(users && users.user_rank > 0 && users.user_count > 1) {
+        data.tiles.push({ label: cardPlainText('server_rank'), value: '#' + users.user_rank });
+    }
+    data.tiles = data.tiles.slice(0, 6);
 
     return data;
 }
@@ -134,91 +112,101 @@ function shareCardText(context, text, weight, size, minSize, maxWidth, font) {
     return shareCardFit(context, text, maxWidth);
 }
 
+function shareCardRound(context, x, y, width, height, radius) {
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.arcTo(x + width, y, x + width, y + height, radius);
+    context.arcTo(x + width, y + height, x, y + height, radius);
+    context.arcTo(x, y + height, x, y, radius);
+    context.arcTo(x, y, x + width, y, radius);
+    context.closePath();
+}
+
+// The label of a list or tile: small mono capitals.
+function shareCardLabel(context, text, x, y, maxWidth, colour, size) {
+    context.fillStyle = colour;
+    context.font = '700 ' + size + 'px ' + SHARE_CARD_MONO;
+    context.fillText(shareCardFit(context, text.toUpperCase(), maxWidth), x, y);
+}
+
 function drawShareCard(data, style) {
+    var colours = SHARE_CARD_COLOURS;
     var canvas = document.createElement('canvas');
     canvas.width = SHARE_CARD_WIDTH;
     canvas.height = SHARE_CARD_HEIGHT;
     var context = canvas.getContext('2d');
-    var margin = 90;
-    var textWidth = SHARE_CARD_WIDTH - margin * 2;
     var font = style.font;
+    var margin = 60;
+    var inner = SHARE_CARD_WIDTH - margin * 2;
+    context.textBaseline = 'alphabetic';
 
-    if(style.background.length > 1) {
-        var gradient = context.createLinearGradient(0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
-        style.background.forEach(function(colour, index) {
-            gradient.addColorStop(index / (style.background.length - 1), colour);
-        });
-        context.fillStyle = gradient;
-    } else {
-        context.fillStyle = style.background[0];
-    }
+    context.fillStyle = colours.paper;
     context.fillRect(0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
 
-    var stripe = SHARE_CARD_WIDTH / Math.max(style.stripes.length, 1);
-    style.stripes.forEach(function(colour, index) {
+    var stripe = SHARE_CARD_WIDTH / colours.stripes.length;
+    colours.stripes.forEach(function(colour, index) {
         context.fillStyle = colour;
-        context.fillRect(Math.floor(index * stripe), 0, Math.ceil(stripe), 40);
+        context.fillRect(Math.floor(index * stripe), 0, Math.ceil(stripe), 22);
     });
 
-    context.textBaseline = 'alphabetic';
-    context.fillStyle = style.text;
-    var title = pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name);
-    context.fillText(shareCardText(context, title, 700, 72, 48, textWidth, font), margin, 170);
+    // Title left, brand right.
+    context.font = '700 24px ' + SHARE_CARD_MONO;
+    var brand = data.brand.toUpperCase();
+    var brandWidth = context.measureText(brand).width;
+    context.fillStyle = colours.brand;
+    context.fillText(brand, SHARE_CARD_WIDTH - margin - brandWidth, 130);
+    context.fillStyle = colours.ink;
+    context.fillText(shareCardText(context, data.title, 800, 58, 36, inner - brandWidth - 30, font), margin, 130);
 
-    var y = 250;
-
-    // The hours watched, big.
+    var y = 150;
     if(data.hours) {
-        context.fillStyle = style.accent;
-        context.fillText(shareCardText(context, data.hours.value, 700, 220, 120, textWidth, font), margin, y + 190);
-        context.fillStyle = style.muted;
-        context.font = '400 38px ' + font;
-        context.fillText(shareCardFit(context, data.hours.label, textWidth), margin, y + 250);
-        y += 330;
+        context.fillStyle = colours.ink;
+        context.fillText(shareCardText(context, data.hours.value, 800, 230, 120, inner, font), margin, y + 210);
+        y += 250;
     }
 
-    // Top five lists side by side.
+    // The two top-five lists, side by side in their own colours.
     if(data.lists.length > 0) {
-        var gap = 60;
-        var columnWidth = (textWidth - gap * (data.lists.length - 1)) / data.lists.length;
-        data.lists.forEach(function(list, column) {
-            var x = margin + column * (columnWidth + gap);
-            context.fillStyle = style.muted;
-            context.font = '400 32px ' + font;
-            context.fillText(shareCardFit(context, list.label, columnWidth), x, y);
-            list.items.forEach(function(item, row) {
-                var line = y + 62 + row * 62;
-                context.fillStyle = style.accent;
-                context.font = '700 36px ' + font;
-                context.fillText(String(row + 1), x, line);
-                context.fillStyle = style.text;
-                context.fillText(shareCardText(context, item, 700, 36, 28, columnWidth - 50, font), x + 50, line);
+        var gap = 24;
+        var listWidth = (inner - gap) / 2;
+        var listHeight = 64 + 5 * 58 + 20;
+        data.lists.slice(0, 2).forEach(function(list, column) {
+            var look = colours.lists[column];
+            var x = margin + column * (listWidth + gap);
+            context.fillStyle = look.background;
+            shareCardRound(context, x, y, listWidth, listHeight, 40);
+            context.fill();
+            shareCardLabel(context, list.label, x + 36, y + 56, listWidth - 72, look.accent, 24);
+            list.items.slice(0, 5).forEach(function(item, row) {
+                var line = y + 120 + row * 58;
+                context.fillStyle = look.accent;
+                context.font = '700 24px ' + SHARE_CARD_MONO;
+                context.fillText(String(row + 1).padStart(2, '0'), x + 36, line);
+                context.fillStyle = look.text;
+                context.fillText(shareCardText(context, item, 700, 32, 24, listWidth - 72 - 56, font), x + 36 + 56, line);
             });
         });
-        y += 62 * 5 + 110;
+        y += listHeight + 24;
     }
 
-    // Tiles, up to three across, in the space that is left above the footer.
-    var tiles = data.tiles.slice(0, 3);
-    if(tiles.length > 0) {
-        var tileGap = 30;
-        var tileWidth = (textWidth - tileGap * (tiles.length - 1)) / tiles.length;
-        var tileTop = Math.min(y, SHARE_CARD_HEIGHT - 340);
-        tiles.forEach(function(tile, index) {
-            var x = margin + index * (tileWidth + tileGap);
-            context.fillStyle = style.accent;
-            context.fillRect(x, tileTop, tileWidth, 8);
-            context.fillStyle = style.muted;
-            context.font = '400 28px ' + font;
-            context.fillText(shareCardFit(context, tile.label, tileWidth), x, tileTop + 54);
-            context.fillStyle = style.text;
-            context.fillText(shareCardText(context, tile.value, 700, 44, 28, tileWidth, font), x, tileTop + 114);
+    // Tiles, two across, each in its own colour, in the space that is left.
+    var rows = Math.ceil(data.tiles.length / 2);
+    if(rows > 0) {
+        var tileGap = 20;
+        var tileWidth = (inner - tileGap) / 2;
+        var tileHeight = Math.min(150, (SHARE_CARD_HEIGHT - margin - y - tileGap * (rows - 1)) / rows);
+        data.tiles.forEach(function(tile, index) {
+            var look = colours.tiles[index];
+            var x = margin + (index % 2) * (tileWidth + tileGap);
+            var top = y + Math.floor(index / 2) * (tileHeight + tileGap);
+            context.fillStyle = look.background;
+            shareCardRound(context, x, top, tileWidth, tileHeight, 32);
+            context.fill();
+            shareCardLabel(context, tile.label, x + 30, top + 46, tileWidth - 60, look.accent, 22);
+            context.fillStyle = look.text;
+            context.fillText(shareCardText(context, tile.value, 800, 40, 26, tileWidth - 60, font), x + 30, top + tileHeight - 30);
         });
     }
-
-    context.fillStyle = style.muted;
-    context.font = '400 32px ' + font;
-    context.fillText(window.location.host, margin, SHARE_CARD_HEIGHT - 70);
 
     return canvas;
 }
@@ -238,7 +226,7 @@ function saveShareCard() {
 
     // The font may not be loaded yet if the card is made right away.
     var style = shareCardStyle();
-    var fonts = document.fonts ? Promise.all([document.fonts.load('700 62px ' + style.font), document.fonts.load('400 34px ' + style.font)]) : Promise.resolve();
+    var fonts = document.fonts ? Promise.all([document.fonts.load('700 62px ' + style.font), document.fonts.load('800 62px ' + style.font), document.fonts.load('700 24px ' + SHARE_CARD_MONO)]) : Promise.resolve();
     fonts.catch(function() {}).then(function() {
         var canvas = drawShareCard(shareCardData(), style);
         canvas.toBlob(function(blob) {

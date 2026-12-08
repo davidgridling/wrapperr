@@ -316,8 +316,8 @@ page itself does not scroll.
   - *Requests:* "Average wait" and "Top genre asked for" are left out (no data),
     "Slowest delivery" replaces the first, and "Crowd pleaser" counts plays.
   - *Server:* "Busiest night" and "Library growth" are left out (no data).
-  - *Summary:* the HTML preview follows the design; the saved PNG
-    (`shareCard.js`) is a simpler layout of the same facts.
+  - *Summary:* the preview and the saved PNG (`shareCard.js`) show the same data
+    (`shareCardData()`) in the design's summary layout.
   - *Posters:* the Music feature has no poster (the server does not offer
     artist pictures).
   - *Binge* is not a card of its own any more: its tiles are on the TV card.
@@ -641,14 +641,13 @@ come from the data. It has no legend: the sentence above it names the peak.
 The "Save share card" button on the last section draws a 1080x1350 PNG of the
 user's highlights on a canvas in the browser (`web/js/shareCard.js`), then opens
 the share sheet on touch devices that can share files, or downloads it. The card is
-a picture, so a theme styles it with `--theme-share-*` variables
-(`themes/README.md`) that the script reads from the page. Without them it is the
-classic card: the flat palette of §2 (charcoal ground, the section colours as a
-stripe, yellow marks, white text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6).
-The layout is a summary: the title, the hours watched in one big number, the
-top five movies and shows side by side, and up to three tiles (top artist,
-watching style, longest streak). A block is left out when the page does not
-show that statistic, and the blocks below move up.
+a picture of the same summary the last card shows (cream card, the stripe, two coloured
+top lists and coloured tiles). Its colours are fixed, like that card's; only the font follows
+the theme (`--theme-share-font`, else `--theme-font`). Its wording is page text (`wrapperr_share_card_*`, §6).
+The layout is the summary: the title and brand, the hours watched in one big number, the
+top five movies and shows side by side, and up to six tiles (watching style, alter ego,
+top day, top binge, requests, rank). A block is left out when the page does not show
+that statistic, and the blocks below move up.
 
 ---
 
