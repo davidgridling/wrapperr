@@ -175,6 +175,8 @@ type WrapperrCustomize struct {
 	WrapperrCardServerGemValue       string `json:"wrapperr_card_server_gem_value"`
 	WrapperrCardServerRank           string `json:"wrapperr_card_server_rank"`
 	WrapperrCardServerRankValue      string `json:"wrapperr_card_server_rank_value"`
+	WrapperrCardRequestsGenre string `json:"wrapperr_card_requests_genre"`
+	WrapperrCardRequestsGenreValue string `json:"wrapperr_card_requests_genre_value"`
 	WrapperrCardEgoNames string `json:"wrapperr_card_ego_names"`
 	WrapperrCardEgoPrediction string `json:"wrapperr_card_ego_prediction"`
 	WrapperrCardEgoPredictionValue string `json:"wrapperr_card_ego_prediction_value"`
@@ -303,6 +305,8 @@ func (c *WrapperrCustomize) pageTextFields() map[string]*string {
 		"wrapperr_card_requests_reality_value": &c.WrapperrCardRequestsRealityValue,
 		"wrapperr_card_requests_fastest":       &c.WrapperrCardRequestsFastest,
 		"wrapperr_card_requests_slowest":       &c.WrapperrCardRequestsSlowest,
+		"wrapperr_card_requests_genre": &c.WrapperrCardRequestsGenre,
+		"wrapperr_card_requests_genre_value": &c.WrapperrCardRequestsGenreValue,
 		"wrapperr_card_requests_crowd":         &c.WrapperrCardRequestsCrowd,
 		"wrapperr_card_requests_crowd_value":   &c.WrapperrCardRequestsCrowdValue,
 		"wrapperr_card_server_caption":         &c.WrapperrCardServerCaption,

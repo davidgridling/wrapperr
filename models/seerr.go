@@ -61,6 +61,9 @@ type SeerrMediaDetails struct {
 	Name         string `json:"name"`         // shows
 	ReleaseDate  string `json:"releaseDate"`  // movies
 	FirstAirDate string `json:"firstAirDate"` // shows
+	Genres       []struct {
+		Name string `json:"name"`
+	} `json:"genres"`
 }
 
 // SeerrTitleStat is a title with one number attached (days, hours, seasons, plays).
@@ -101,5 +104,9 @@ type SeerrStats struct {
 
 	// Approved requests nobody played. Value of LongestUnwatched is days waiting.
 	Unwatched        int            `json:"unwatched"`
+
+	// The genre the user requested most (Value is how many requests).
+	TopGenre SeerrTitleStat `json:"top_genre"`
+
 	LongestUnwatched SeerrTitleStat `json:"longest_unwatched"`
 }

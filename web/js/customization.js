@@ -109,6 +109,8 @@ var pageTextFields = [
     {key: "wrapperr_card_requests_reality_value", label: "Requests tile value: reality ({percent}, {waiting})"},
     {key: "wrapperr_card_requests_fastest", label: "Requests row: fastest"},
     {key: "wrapperr_card_requests_slowest", label: "Requests row: slowest"},
+    {key: "wrapperr_card_requests_genre", label: "Requests row: top genre"},
+    {key: "wrapperr_card_requests_genre_value", label: "Requests row value: top genre ({genre}, {count})"},
     {key: "wrapperr_card_requests_crowd", label: "Requests tile: crowd pleaser"},
     {key: "wrapperr_card_requests_crowd_value", label: "Requests tile value: crowd pleaser ({title}, {plays})"},
     {key: "wrapperr_card_server_caption", label: "Server: caption"},

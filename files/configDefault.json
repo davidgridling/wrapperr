@@ -142,6 +142,8 @@
         "wrapperr_card_requests_reality_value":"You watched {percent}% of your requests. {waiting} are still waiting for you.",
         "wrapperr_card_requests_fastest":"Fastest delivery",
         "wrapperr_card_requests_slowest":"Slowest delivery",
+        "wrapperr_card_requests_genre":"Top genre asked for",
+        "wrapperr_card_requests_genre_value":"{genre}, {count} requests",
         "wrapperr_card_requests_crowd":"Crowd pleaser",
         "wrapperr_card_requests_crowd_value":"You asked for {title}. Others played it {plays} times.",
         "wrapperr_card_server_caption":"hours streamed by everyone on the server.",

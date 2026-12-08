@@ -183,3 +183,24 @@ func TestSeerrComputeStatsSkipsPlaysFromAnOlderShowWithTheSameTitle(t *testing.T
 		t.Fatalf("older show counted: %+v", stats)
 	}
 }
+
+func TestSeerrTopGenre(t *testing.T) {
+	old := seerrGenreLookup
+	defer func() { seerrGenreLookup = old }()
+	seerrGenreLookup = func(mediaType string, tmdbID int) []string {
+		if tmdbID == 3 {
+			return []string{"Comedy"}
+		}
+		return []string{"Drama", "Comedy"}
+	}
+	reqs := []models.SeerrRequest{
+		seerrReq(models.SeerrRequestPending, "movie", 1, "2024-02-01T10:00:00Z", 7),
+		seerrReq(models.SeerrRequestPending, "movie", 2, "2024-02-02T10:00:00Z", 7),
+		seerrReq(models.SeerrRequestPending, "movie", 3, "2024-02-03T10:00:00Z", 7),
+	}
+	resolve := func(mediaType string, tmdbID int) (string, int, error) { return "Title", 2020, nil }
+	stats := seerrComputeStats(reqs, nil, 7, resolve, time.UTC, time.Date(2024, 3, 1, 0, 0, 0, 0, time.UTC))
+	if stats.TopGenre.Title != "Comedy" || stats.TopGenre.Value != 3 {
+		t.Fatalf("top genre = %+v, want Comedy x3", stats.TopGenre)
+	}
+}

@@ -484,6 +484,9 @@ function cardRequests() {
     if(seerr.slowest_watch && seerr.slowest_watch.title) {
         rows.push({ label: cardPlain("requests_slowest"), value: escapeHtml(seerr.slowest_watch.title + ", " + seerrDuration(seerr.slowest_watch.value)) });
     }
+    if(seerr.top_genre && seerr.top_genre.title) {
+        rows.push({ label: cardPlain("requests_genre"), value: cardPlain("requests_genre_value", { genre: seerr.top_genre.title, count: seerr.top_genre.value }) });
+    }
     html += cardRows(rows);
     html += cardSpacer();
 
