@@ -24,6 +24,9 @@ const (
 	metadataPause       = 100 * time.Millisecond
 )
 
+// metadataRetryAfter is how long a title that failed is left alone.
+const metadataRetryAfter = 10 * time.Minute
+
 type metadataWant struct {
 	config    models.TautulliConfig
 	serverKey string
@@ -34,7 +37,7 @@ var (
 	metadataQueue    chan metadataWant
 	metadataQueueMu  sync.Mutex
 	metadataInflight = map[string]bool{}
-	metadataFailed   = map[string]bool{}
+	metadataFailed   = map[string]time.Time{}
 )
 
 // parseTautulliMetadata reads a get_metadata reply. Tautulli sends counts as
@@ -118,7 +121,7 @@ func EnqueueMetadata(wants []metadataWant) {
 
 	for _, want := range wants {
 		key := files.MetadataKey(want.serverKey, want.ratingKey)
-		if want.ratingKey == 0 || metadataInflight[key] || metadataFailed[key] {
+		if want.ratingKey == 0 || metadataInflight[key] || time.Since(metadataFailed[key]) < metadataRetryAfter {
 			continue
 		}
 		select {
@@ -145,8 +148,8 @@ func metadataWorker(queue chan metadataWant) {
 		metadataQueueMu.Lock()
 		delete(metadataInflight, key)
 		if err != nil {
-			// Not asked again until the next start.
-			metadataFailed[key] = true
+			// Not asked again for a while (Tautulli may only be restarting).
+			metadataFailed[key] = time.Now()
 		}
 		metadataQueueMu.Unlock()
 

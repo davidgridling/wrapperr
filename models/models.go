@@ -723,6 +723,7 @@ type WrapperrStatisticsUser struct {
 			} `json:"user_show_birth_decade"`
 			ShowDuration int               `json:"show_duration"`
 			ShowPlays    int               `json:"show_plays"`
+			EpisodeCount int               `json:"episode_count"`
 			ShowBuddy    WrapperrShowBuddy `json:"show_buddy"`
 		} `json:"data"`
 		Message string `json:"message"`

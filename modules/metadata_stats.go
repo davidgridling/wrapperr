@@ -64,9 +64,11 @@ func alterEgoStats(plays []activityPlay, lookup metadataLookup) (genres []models
 			wants = append(wants, metadataWant{serverKey: entry.serverKey, ratingKey: entry.ratingKey})
 			continue
 		}
+		// A title counts once in the total and in each of its genres, so a share
+		// is the part of the watch time spent on titles of that genre.
+		total += entry.seconds
 		for _, genre := range meta.Genres {
 			seconds[genre] += entry.seconds
-			total += entry.seconds
 		}
 		if !entry.movie && meta.Episodes > 0 && len(entry.episodes) >= meta.Episodes {
 			finished.Count++
@@ -77,6 +79,9 @@ func alterEgoStats(plays []activityPlay, lookup metadataLookup) (genres []models
 	}
 
 	for genre, value := range seconds {
+		if value <= 0 || total <= 0 {
+			continue
+		}
 		genres = append(genres, models.WrapperrActivityGenre{Genre: genre, Seconds: value, Share: float64(value) / float64(total)})
 	}
 	// Biggest first; equal times by name so the order is stable.

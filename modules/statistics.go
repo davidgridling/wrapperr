@@ -1078,6 +1078,9 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		}
 		wrapperr_reply.User.UserShows.Data.ShowDuration = episode_duration_sum
 		wrapperr_reply.User.UserShows.Data.ShowPlays = len(wrapperr_user_show)
+		for _, entry := range wrapperr_user_episode {
+			wrapperr_reply.User.UserShows.Data.EpisodeCount += entry.Plays
+		}
 
 		// Find show buddy...
 
@@ -1435,7 +1438,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 		}
 		wrapperr_reply.YearStats.YearUsers.Data.UserCount = len(wrapperr_year_user)
-		wrapperr_reply.YearStats.YearUsers.Data.HiddenGem = findHiddenGem(wrapperr_data, user_id)
+		wrapperr_reply.YearStats.YearUsers.Data.HiddenGem = findHiddenGem(wrapperr_data, user_id, start_loop_date.Unix(), end_loop_date.Unix())
 		count := 0
 		for _, entry := range wrapperr_year_user {
 			if count >= top_list_limit && top_list_limit != 0 {
@@ -1571,14 +1574,17 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			activity.Genres, activity.GenresComplete, activity.FinishedShows, wants = alterEgoStats(activityPlays, func(serverKey string, ratingKey int) (files.TitleMetadata, bool) {
 				return files.GetTitleMetadata(files.MetadataKey(serverKey, ratingKey))
 			})
-			for index := range wants {
+			var known []metadataWant
+			for _, want := range wants {
 				for _, server := range config.TautulliConfig {
-					if files.GetTautulliServerHash(server) == wants[index].serverKey {
-						wants[index].config = server
+					if files.GetTautulliServerHash(server) == want.serverKey {
+						want.config = server
+						known = append(known, want)
+						break
 					}
 				}
 			}
-			EnqueueMetadata(wants)
+			EnqueueMetadata(known)
 		}
 		if activity.TotalPlays > 0 {
 			wrapperr_reply.User.UserActivity.Data = activity

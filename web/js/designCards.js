@@ -231,8 +231,8 @@ function cardShows() {
 
     var html = cardOpen("shows", "orangeyellow");
     html += cardHero({
-        big: number_with_spaces(data.show_plays),
-        caption: cardPlain("shows_caption", { shows: byPlays.length, hours: cardHours(data.show_duration) })
+        big: number_with_spaces(data.episode_count || data.show_plays),
+        caption: cardPlain("shows_caption", { shows: data.show_plays, hours: cardHours(data.show_duration) })
     });
     html += cardFeature({
         poster: cardPoster(top, top.grandparent_title),
@@ -273,7 +273,7 @@ function cardMusic() {
 
     var html = cardOpen("music", "pistach");
     html += cardHero({
-        big: number_with_spaces(tracks.length),
+        big: number_with_spaces(data.track_plays),
         caption: cardPlain("music_caption", { hours: cardHours(data.track_duration) })
     });
     if(top) {

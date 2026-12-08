@@ -21,14 +21,26 @@ func TestFindHiddenGem(t *testing.T) {
 		{UserID: 1, RatingKey: 30, Title: "Song", MediaType: "track", TautulliServerHash: "s"},
 	}}}
 
-	gem := findHiddenGem(days, 1)
+	gem := findHiddenGem(days, 1, 0, 1<<62)
 	if gem.Title != "Solo show" || gem.Plays != 3 {
 		t.Errorf("gem = %+v, want Solo show with 3 plays", gem)
 	}
 
 	// A server with one viewer has no hidden gems: everything would be one.
 	alone := []models.WrapperrDay{{Data: []models.TautulliEntry{movie(1, 11, "Solo movie")}}}
-	if gem := findHiddenGem(alone, 1); gem.Title != "" {
+	if gem := findHiddenGem(alone, 1, 0, 1<<62); gem.Title != "" {
 		t.Errorf("single viewer gave %+v", gem)
+	}
+}
+
+func TestHiddenGemIgnoresPlaysOutsideThePeriod(t *testing.T) {
+	days := []models.WrapperrDay{{Data: []models.TautulliEntry{
+		{UserID: 1, RatingKey: 10, Title: "Mine", MediaType: "movie", TautulliServerHash: "s", Date: 500},
+		// Another user played it, but before the period.
+		{UserID: 2, RatingKey: 10, Title: "Mine", MediaType: "movie", TautulliServerHash: "s", Date: 50},
+		{UserID: 2, RatingKey: 11, Title: "Other", MediaType: "movie", TautulliServerHash: "s", Date: 500},
+	}}}
+	if gem := findHiddenGem(days, 1, 100, 1000); gem.Title != "Mine" {
+		t.Fatalf("gem = %+v, want Mine", gem)
 	}
 }

@@ -8,8 +8,8 @@ import (
 // findHiddenGem returns the title the user played most that nobody else on the
 // server played: a movie, or a show (all its episodes together). It is empty
 // when the server has only one viewer or the user has no such title. Music is
-// left out. Ties go to the title seen first, so the result is stable.
-func findHiddenGem(days []models.WrapperrDay, userID int) models.WrapperrHiddenGem {
+// left out. Only plays from `from` to `to` (Unix seconds, the wrapped period) count. Ties go to the title seen first, so the result is stable.
+func findHiddenGem(days []models.WrapperrDay, userID int, from, to int64) models.WrapperrHiddenGem {
 	type titleUse struct {
 		name   string
 		viewer int // plays by the user
@@ -21,6 +21,9 @@ func findHiddenGem(days []models.WrapperrDay, userID int) models.WrapperrHiddenG
 
 	for _, day := range days {
 		for _, entry := range day.Data {
+			if int64(entry.Date) < from || int64(entry.Date) > to {
+				continue
+			}
 			name, ratingKey := entry.Title, entry.RatingKey
 			switch entry.MediaType {
 			case "movie":

@@ -298,9 +298,8 @@ page itself does not scroll.
     ("Let's go", "See your card"). The label does not change per card.
   - *Intro:* the headline is the editable intro title ("Hey there, ...") and
     not the fixed "Plex Wrapped"; the stripes are the design's.
-  - *Counts:* "movies" is the number of plays (the design counts movies; the top list
-    is cut at the top-list limit, so a distinct count would be wrong), and "shows"
-    is the number of shows in the capped top list.
+  - *Counts:* "movies", "episodes", "shows" and "tracks" are distinct titles the user
+    played in the period (the design does not say which); the lists are cut at the top-list limit.
   - *Time:* the flights joke keeps the design's wording (Vienna to Sydney, 20 h).
     The "marathon" tile says how long the longest sitting was, with no title (the data
     has none).
