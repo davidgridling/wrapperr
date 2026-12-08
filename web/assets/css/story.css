@@ -173,6 +173,34 @@ body.story #search_results > .story-slide > :last-child {
     }
 }
 
+/* On a wide screen the deck is a phone-sized card in the middle of the page
+   (the design is 390 x 844); the chrome sits inside the same frame. */
+@media (min-width: 600px) {
+    body.story #search_results,
+    #story_chrome {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: 390px;
+        height: min(844px, calc(100vh - 2em));
+        transform: translate(-50%, -50%);
+        border-radius: 1.75em;
+        overflow: hidden;
+    }
+
+    #story_chrome {
+        overflow: visible;
+    }
+
+    body.story #search_results {
+        box-shadow: 0 1.5em 4em rgba(0, 0, 0, 0.45);
+    }
+
+    .story-nav {
+        border-radius: 0 0 1.75em 1.75em;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     body.story #search_results > .story-slide.story-slide-active {
         animation: none;
