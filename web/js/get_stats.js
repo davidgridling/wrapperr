@@ -185,7 +185,7 @@ var activityPersonalities = {
 function activityText(template, values) {
     var html = ReplaceStandardStrings(template);
     Object.keys(values).forEach(function(key) {
-        html = html.replaceAll('{' + key + '}', '<b>' + escapeHtml(values[key]) + '</b>');
+        html = html.replaceAll('{' + key + '}', function() { return '<b>' + escapeHtml(values[key]) + '</b>'; });
     });
     return html;
 }
@@ -377,44 +377,44 @@ registerActions({
         if(results.user.friendlyname !== "") {
             username = results.user.friendlyname
         }
-        string = string.replaceAll('{user}', escapeHtml(username))
+        string = string.replaceAll('{user}', function() { return escapeHtml(username); })
     } catch (e) {
         console.log('{user} replace failed')
     }
 
     try {
-        string = string.replaceAll('{username}', escapeHtml(results.user.name))
+        string = string.replaceAll('{username}', function() { return escapeHtml(results.user.name); })
     } catch (e) {
         console.log('{username} replace failed')
     }
 
     try {
-        string = string.replaceAll('{user_id}', escapeHtml(results.user.id))
+        string = string.replaceAll('{user_id}', function() { return escapeHtml(results.user.id); })
     } catch (e) {
         console.log('{user_id} replace failed')
     }
 
     try {
-        string = string.replaceAll('{wrapperr_version}', escapeHtml(wrapperr_version))
+        string = string.replaceAll('{wrapperr_version}', function() { return escapeHtml(wrapperr_version); })
     } catch (e) {
         console.log('{wrapperr_version} replace failed')
     }
 
     try {
-        string = string.replaceAll('{application_name}', escapeHtml(application_name))
+        string = string.replaceAll('{application_name}', function() { return escapeHtml(application_name); })
     } catch (e) {
         console.log('{application_name} replace failed')
     }
 
     try {
         const splits = results.date.split('-');
-        string = string.replaceAll('{current_year}', escapeHtml(splits[0]))
+        string = string.replaceAll('{current_year}', function() { return escapeHtml(splits[0]); })
     } catch (e) {
         console.log('{current_year} replace failed')
     }
 
     try {
-        string = string.replaceAll('{current_date}', escapeHtml(results.date))
+        string = string.replaceAll('{current_date}', function() { return escapeHtml(results.date); })
     } catch (e) {
         console.log('{current_date} replace failed')
     }

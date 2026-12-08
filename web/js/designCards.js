@@ -21,7 +21,7 @@ function cardText(key, values) {
 function cardPlainText(key, values) {
     var text = pageText("wrapperr_card_" + key);
     Object.keys(values || {}).forEach(function(name) {
-        text = text.replaceAll('{' + name + '}', String(values[name]));
+        text = text.replaceAll('{' + name + '}', function() { return String(values[name]); });
     });
     return ReplaceStandardStringsPlain(text);
 }

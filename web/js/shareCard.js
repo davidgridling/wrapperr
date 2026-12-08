@@ -39,7 +39,7 @@ function shareCardStyle() {
 // watched, up to two top-five lists (movies, shows) and a few tiles.
 function shareCardData() {
     var user = results.user;
-    var data = { title: pageText('wrapperr_share_card_title').replaceAll('{username}', results.user.name), brand: cardPlainText('share_brand'), hours: null, lists: [], tiles: [] };
+    var data = { title: pageText('wrapperr_share_card_title').replaceAll('{username}', function() { return results.user.name; }), brand: cardPlainText('share_brand'), hours: null, lists: [], tiles: [] };
 
     var seconds = 0;
     var movies = functions.get_user_movie_stats && !user.user_movies.error ? user.user_movies.data : null;
