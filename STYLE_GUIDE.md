@@ -321,6 +321,11 @@ page itself does not scroll.
     growth" counts titles Tautulli lists as recently added during the period; it is
     fetched in the background, so the tile appears on a later visit, and it counts
     at most 4 000 movies and 4 000 shows per server.
+  - *Server card and the leaderboard setting:* rank, hidden gem, busiest day and library
+    growth are only worked out while "leaderboard" is on (Customization, server-wide
+    statistics). With it off the card shows the totals and top lists only.
+  - *Library growth* counts every library of every server, not only the ones in
+    `tautulli_libraries`.
   - *Summary:* the preview and the saved PNG (`shareCard.js`) show the same data
     (`shareCardData()`) in the design's summary layout.
   - *Posters:* the Music feature has no poster (the server does not offer

@@ -42,6 +42,10 @@ var (
 
 // parseTautulliMetadata reads a get_metadata reply. Tautulli sends counts as
 // numbers or strings, so they are read leniently.
+// errNoMetadata is Tautulli's answer for a title it does not have (deleted from
+// Plex). It is final, unlike a failed request.
+var errNoMetadata = errors.New("Tautulli returned no metadata.")
+
 func parseTautulliMetadata(body []byte) (files.TitleMetadata, error) {
 	var reply struct {
 		Response struct {
@@ -53,7 +57,7 @@ func parseTautulliMetadata(body []byte) (files.TitleMetadata, error) {
 		return files.TitleMetadata{}, err
 	}
 	if reply.Response.Result != "success" || len(reply.Response.Data) == 0 {
-		return files.TitleMetadata{}, errors.New("Tautulli returned no metadata.")
+		return files.TitleMetadata{}, errNoMetadata
 	}
 
 	data := reply.Response.Data
@@ -138,6 +142,10 @@ func metadataWorker(queue chan metadataWant) {
 		key := files.MetadataKey(want.serverKey, want.ratingKey)
 
 		meta, err := fetchTautulliMetadata(want.config, want.ratingKey)
+		if errors.Is(err, errNoMetadata) {
+			// Remembered as a title without genres, so it stops counting as missing.
+			meta, err = files.TitleMetadata{Genres: []string{}, Fetched: time.Now().Unix()}, nil
+		}
 		if err == nil {
 			err = files.StoreTitleMetadata(key, meta)
 		}

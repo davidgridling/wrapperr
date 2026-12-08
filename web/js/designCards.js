@@ -19,11 +19,13 @@ function cardText(key, values) {
 // Plain text of a card string (no bold around the values), not escaped: for the
 // canvas of the share card. Escape it before it goes into HTML (cardPlain).
 function cardPlainText(key, values) {
-    var text = pageText("wrapperr_card_" + key);
+    // The standard strings go in first, and the values after: a title is data,
+    // so it is never parsed as markup or searched for {placeholders}.
+    var text = ReplaceStandardStringsPlain(pageText("wrapperr_card_" + key));
     Object.keys(values || {}).forEach(function(name) {
         text = text.replaceAll('{' + name + '}', function() { return String(values[name]); });
     });
-    return ReplaceStandardStringsPlain(text);
+    return text;
 }
 
 function cardPlain(key, values) {

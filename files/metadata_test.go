@@ -1,6 +1,9 @@
 package files
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestTitleMetadataRoundTrip(t *testing.T) {
 	if err := SetConfigDir(t.TempDir()); err != nil {
@@ -28,5 +31,25 @@ func TestTitleMetadataRoundTrip(t *testing.T) {
 	}
 	if _, ok := GetTitleMetadata(key); ok {
 		t.Error("cleared cache still has the title")
+	}
+}
+
+func TestMetadataOlderThanAMonthIsAskedAgain(t *testing.T) {
+	if err := SetConfigDir(t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	fresh := time.Now().Unix()
+	old := time.Now().Unix() - metadataMaxAgeSeconds - 10
+	if err := StoreTitleMetadata("s:1", TitleMetadata{Genres: []string{"Drama"}, Fetched: fresh}); err != nil {
+		t.Fatal(err)
+	}
+	if err := StoreTitleMetadata("s:2", TitleMetadata{Genres: []string{"Drama"}, Fetched: old}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := GetTitleMetadata("s:1"); !ok {
+		t.Error("a fresh entry was treated as missing")
+	}
+	if _, ok := GetTitleMetadata("s:2"); ok {
+		t.Error("an entry older than 30 days was still used")
 	}
 }

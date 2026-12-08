@@ -103,7 +103,7 @@ type SeerrStats struct {
 	SlowestWatch SeerrTitleStat `json:"slowest_watch"`
 
 	// Approved requests nobody played. Value of LongestUnwatched is days waiting.
-	Unwatched        int            `json:"unwatched"`
+	Unwatched int `json:"unwatched"`
 
 	// The genre the user requested most (Value is how many requests).
 	TopGenre SeerrTitleStat `json:"top_genre"`

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+	"time"
 )
 
 var metadataPath, _ = filepath.Abs("./config/metadata.json")
@@ -18,6 +19,9 @@ type TitleMetadata struct {
 	Episodes int      `json:"episodes"`
 	Fetched  int64    `json:"fetched"`
 }
+
+// metadataMaxAgeSeconds is how long cached metadata is used (30 days).
+const metadataMaxAgeSeconds = 30 * 24 * 3600
 
 var (
 	metadataMutex  sync.Mutex
@@ -54,6 +58,11 @@ func GetTitleMetadata(key string) (TitleMetadata, bool) {
 	defer metadataMutex.Unlock()
 	loadMetadataLocked()
 	value, ok := metadataStore[key]
+	// Episode counts and genres change while a show airs: after a month the
+	// title is asked for again.
+	if ok && value.Fetched > 0 && time.Now().Unix()-value.Fetched > metadataMaxAgeSeconds {
+		return TitleMetadata{}, false
+	}
 	return value, ok
 }
 

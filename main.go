@@ -110,6 +110,12 @@ func main() {
 	}
 	log.Println("Flags parsed.")
 
+	// A theme that is no longer built in (Winter, Pulse, Cinephile) falls back to
+	// Colorful; say so, since the admin page then shows Colorful selected.
+	if config.WrappedStyle != "" && modules.FindTheme(config.WrappedStyle).ID != config.WrappedStyle {
+		log.Println("WARNING: the saved look '" + config.WrappedStyle + "' is not installed, so Colorful is used. Copy it to config/themes/ (examples are in docs/themes-examples/) or pick another look on the Customization page.")
+	}
+
 	// Initialize poster directories if posters are enabled
 	if config.WrapperrCustomize.EnablePosters {
 		log.Println("Initializing poster directories...")

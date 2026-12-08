@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/aunefyren/wrapperr/files"
@@ -54,5 +55,12 @@ func TestAlterEgoStats(t *testing.T) {
 	_, complete, finished, wants = alterEgoStats(plays, lookup)
 	if complete || len(wants) != 1 || wants[0].ratingKey != 99 || finished.Count != 0 {
 		t.Errorf("complete %v wants %v finished %+v", complete, wants, finished)
+	}
+}
+
+func TestNoMetadataIsAFinalAnswer(t *testing.T) {
+	_, err := parseTautulliMetadata([]byte(`{"response":{"result":"success","data":{}}}`))
+	if !errors.Is(err, errNoMetadata) {
+		t.Fatalf("err = %v, want errNoMetadata", err)
 	}
 }
