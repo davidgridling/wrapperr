@@ -4,7 +4,7 @@ This document lists symptoms of Wrapperr, their possible causes and the correcti
 
 ## Before you start
 
-Read the last lines of the log on the admin page **Logs**, or open `config/wrapperr.log`. The text after `Error:` usually gives the cause.
+Read the last lines of the log on the admin page **Log**, or open `config/wrapperr.log`. The text after `Error:` usually gives the cause.
 
 ## Start problems
 
@@ -14,7 +14,7 @@ Read the last lines of the log on the admin page **Logs**, or open `config/wrapp
 | Wrapperr stops and writes `Failed to load configuration file.` | `config/config.json` is not valid JSON. | Restore `config.json` from a backup. If you have no backup, move the file away and start again. |
 | Wrapperr stops and writes `Failed to parse input flags.` | A flag value is not valid, for example in `--trustedproxies`. | Correct the value. Start Wrapperr again. |
 | The port is in use. | Another process uses the port. | Stop the other process, or start Wrapperr with `--port <number>`. |
-| The log shows `Failed to set time zone from config.` | The time zone name is not valid. | Select a valid time zone on the page **Wrapperr Settings**. |
+| The log shows `Failed to set time zone from config.` | The time zone name is not valid. | Select a valid time zone on the page **Settings**. |
 | The pages show no style or no script. | The directory `web` is not in the working directory. | Start Wrapperr from the directory that holds `web`. |
 | Wrapperr uses HTTP, but you expect HTTPS. | `config/cert.pem` or `config/key.pem` is missing. | Put both files in the config directory. Restart Wrapperr. |
 
@@ -44,7 +44,7 @@ Read the last lines of the log on the admin page **Logs**, or open `config/wrapp
 | The user is not found. | Without Plex Auth, the name does not match a Tautulli user. | Enter the Plex user name or the e-mail address of the user. |
 | The first load takes minutes. | The cache is empty. | Fill the cache on the page **Caching**. |
 | The server answers with status `429`. | The client made more than 30 statistics requests in a minute. | Wait one minute. |
-| New watch history does not show. | The cache holds the old data for the day. | Clear the cache on the page **Caching**. The current day is always downloaded again. |
+| New watch history does not show. | The cache holds the old data for the day. | Clear the cache on the page **Settings**. The current day is always downloaded again. |
 | The statistics show wrong days. | The time zone is wrong. | Select the correct time zone. Clear the cache. |
 
 ## Poster problems

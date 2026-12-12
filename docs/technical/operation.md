@@ -74,7 +74,15 @@ Wrapperr downloads each day with one request for each Tautulli server and each l
 
 ## Clear the cache
 
-The configuration request `POST /api/set/config` has the field `clear_cache`. If it is `true`, Wrapperr removes the cached days. The next statistics request downloads them again. TODO: confirm with maintainer – the name of the button on the admin page.
+Use the admin page **Settings** to clear the cache.
+
+**Procedure:**
+1. Open the page **Settings**.
+2. In the section Caching, select **Clear cache now**.
+3. Click **Save**.
+   Result: Wrapperr removes the cached days. The next statistics request downloads them again.
+
+The option **Clear photo cache now** removes all posters. Wrapperr downloads them again when it needs them.
 
 ## Housekeeping
 
@@ -88,7 +96,7 @@ Wrapperr does these tasks at start and then each 24 hours:
 
 Wrapperr writes a log to `config/wrapperr.log`, and to the console if `use_logs` is `true`. The file is readable only by its owner. The log has the client IP addresses and the user names. Each line starts with a time stamp in the configured time zone.
 
-You can read the last lines on the admin page **Logs**.
+You can read the last lines on the admin page **Log**.
 
 Examine the log for these items:
 
@@ -100,7 +108,7 @@ Examine the log for these items:
 | `WARNING: ...` | A setting is obsolete or not valid. |
 | `[Housekeeping] ...` | A message from the cleanup task. |
 
-TODO: confirm with maintainer – does Wrapperr keep the log file at a limited size? The code shows no rotation. Use an external tool to rotate `config/wrapperr.log` if you need one.
+The page **Log** shows the last 200 lines. The code shows no rotation of the file. Use an external tool to rotate `config/wrapperr.log` if you need it.
 
 ## Run behind a reverse proxy
 

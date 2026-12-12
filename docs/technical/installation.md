@@ -75,7 +75,7 @@ If the container starts as root, the entrypoint script changes the owner of `/ap
 7. Click the test button.
    Result: Wrapperr shows that the connection works.
 8. Save the Tautulli server.
-9. Open the page **Wrapperr Settings**.
+9. Open the page **Settings**.
 10. Select the time zone and the timeframe.
 11. Make sure that **Cache results for later use** is on.
 12. Save the settings.
