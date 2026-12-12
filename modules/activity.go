@@ -43,6 +43,9 @@ type activityPlay struct {
 	Title     string // what to call the play, e.g. "Show - Episode"
 	MediaType string // movie, episode or track
 	RatingKey int    // identifies the title; 0 when unknown
+	Show      string // the show an episode belongs to; empty for other media
+	ShowKey   int    // rating key of that show
+	ServerKey string // hash of the Tautulli server the play came from
 }
 
 // calculateActivityStats works out when and how often a user watched: their
@@ -56,8 +59,10 @@ type activityPlay struct {
 // month of end, so quiet months show up as zero.
 func calculateActivityStats(plays []activityPlay, start, end time.Time, location *time.Location) models.WrapperrActivityStats {
 	stats := models.WrapperrActivityStats{
-		HourDuration:    make([]int, 24),
-		WeekdayDuration: make([]int, 7),
+		HourDuration:      make([]int, 24),
+		MovieHourDuration: make([]int, 24),
+		ShowHourDuration:  make([]int, 24),
+		WeekdayDuration:   make([]int, 7),
 	}
 
 	type dayTotal struct {
@@ -99,6 +104,16 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 		monthTotal.Plays++
 
 		stats.HourDuration[started.Hour()] += play.Duration
+		switch play.MediaType {
+		case "movie":
+			stats.MovieDuration += play.Duration
+			stats.MovieHourDuration[started.Hour()] += play.Duration
+		case "episode":
+			stats.ShowDuration += play.Duration
+			stats.ShowHourDuration[started.Hour()] += play.Duration
+		case "track":
+			stats.MusicDuration += play.Duration
+		}
 		stats.WeekdayDuration[mondayFirst(started.Weekday())] += play.Duration
 		if started.Weekday() == time.Saturday || started.Weekday() == time.Sunday {
 			weekendDuration += play.Duration
@@ -125,6 +140,7 @@ func calculateActivityStats(plays []activityPlay, start, end time.Time, location
 	stats.LastPlay = activityPlayReply(counted[len(counted)-1], location)
 	stats.LongestSitting = longestSitting(counted, location)
 	stats.MostRewatched = mostRewatched(counted)
+	stats.TopBinge, stats.ComfortShow, stats.LongestPause = showHabits(counted, location)
 
 	stats.WeekendShare = float64(weekendDuration) / float64(stats.TotalDuration)
 
@@ -369,4 +385,67 @@ func activityMediaEnabled(customize models.WrapperrCustomize, mediaType string) 
 		return customize.GetUserMusicStats
 	}
 	return false
+}
+
+// showHabits looks at the episodes only: the most episodes of one show in a
+// calendar day (the earliest day wins a tie), the show watched on the most
+// different days, and the longest gap between two days of one show. Ties go
+// to the show that was played first, so the result does not depend on map
+// order. The plays must be in play order.
+func showHabits(plays []activityPlay, location *time.Location) (models.WrapperrActivityBinge, models.WrapperrActivityShow, models.WrapperrActivityPause) {
+	type showDays struct {
+		title    string
+		perDay   map[int]int
+		dayOrder []int
+	}
+	var order []*showDays
+	byShow := map[string]*showDays{}
+
+	for _, play := range plays {
+		if play.MediaType != "episode" || play.Show == "" {
+			continue
+		}
+		started := time.Unix(int64(play.Date), 0).In(location)
+		year, month, day := started.Date()
+		key := civilDayNumber(year, month, day)
+
+		show := byShow[play.Show]
+		if show == nil {
+			show = &showDays{title: play.Show, perDay: map[int]int{}}
+			byShow[play.Show] = show
+			order = append(order, show)
+		}
+		if show.perDay[key] == 0 {
+			show.dayOrder = append(show.dayOrder, key)
+		}
+		show.perDay[key]++
+	}
+
+	binge := models.WrapperrActivityBinge{}
+	comfort := models.WrapperrActivityShow{}
+	pause := models.WrapperrActivityPause{}
+	for _, show := range order {
+		if len(show.dayOrder) > comfort.Days {
+			comfort = models.WrapperrActivityShow{Title: show.title, Days: len(show.dayOrder)}
+		}
+		for index, day := range show.dayOrder {
+			if show.perDay[day] > binge.Episodes {
+				binge = models.WrapperrActivityBinge{Title: show.title, Date: civilDayString(day), Episodes: show.perDay[day]}
+			}
+			if index > 0 {
+				if gap := day - show.dayOrder[index-1]; gap > pause.Days {
+					pause = models.WrapperrActivityPause{Title: show.title, Days: gap, From: civilDayString(show.dayOrder[index-1]), To: civilDayString(day)}
+				}
+			}
+		}
+	}
+
+	// One episode a day is not a binge, and one day is not a comfort show.
+	if binge.Episodes < 2 {
+		binge = models.WrapperrActivityBinge{}
+	}
+	if comfort.Days < 2 {
+		comfort = models.WrapperrActivityShow{}
+	}
+	return binge, comfort, pause
 }

@@ -142,6 +142,10 @@ func seerrIndexPlays(days []models.WrapperrDay) map[string][]seerrPlay {
 	return index
 }
 
+// seerrGenreLookup gives the genres of a title the resolver has looked up. A
+// variable so tests can stand in for Seerr.
+var seerrGenreLookup = seerrTitleGenres
+
 func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, userID int, resolve seerrTitleResolver, location *time.Location, now time.Time) *models.SeerrStats {
 	stats := &models.SeerrStats{Available: true, BusiestHour: -1, BusiestWeekday: -1}
 	plays := seerrIndexPlays(days)
@@ -149,6 +153,7 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 	hours := [24]int{}
 	weekdays := [7]int{}
 	viewers := map[int]bool{}
+	genreCounts := map[string]int{}
 	fastest, slowest := int64(-1), int64(-1)
 
 	for _, request := range mine {
@@ -183,6 +188,10 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 		title, year, err := resolve(mediaType, request.Media.TmdbID)
 		if err != nil || title == "" {
 			continue
+		}
+
+		for _, genre := range seerrGenreLookup(mediaType, request.Media.TmdbID) {
+			genreCounts[genre]++
 		}
 
 		waitedDays := int(now.Sub(created).Hours() / 24)
@@ -244,6 +253,12 @@ func seerrComputeStats(mine []models.SeerrRequest, days []models.WrapperrDay, us
 		if delay > slowest {
 			slowest = delay
 			stats.SlowestWatch = models.SeerrTitleStat{Title: title, Value: int(delay / 3600)}
+		}
+	}
+
+	for genre, count := range genreCounts {
+		if count > stats.TopGenre.Value || (count == stats.TopGenre.Value && genre < stats.TopGenre.Title) {
+			stats.TopGenre = models.SeerrTitleStat{Title: genre, Value: count}
 		}
 	}
 

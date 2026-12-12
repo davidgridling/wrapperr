@@ -61,51 +61,17 @@ func TestFillActivityDefaults(t *testing.T) {
 	}{&defaults}); err != nil {
 		t.Fatal(err)
 	}
-	if defaults.GetUserActivityStatsTitle == "" || !defaults.GetUserActivityStats {
+	if defaults.GetUserActivityStatsHiddenGem == "" || !defaults.GetUserActivityStats {
 		t.Fatalf("configDefault.json must define the activity section, got %+v", defaults)
 	}
 
 	// Empty texts get the default, a text the admin wrote stays.
-	custom := models.WrapperrCustomizeActivity{GetUserActivityStatsTitle: "My own title"}
+	custom := models.WrapperrCustomizeActivity{GetUserActivityStatsHiddenGem: "My own text"}
 	FillActivityDefaults(&custom, &defaults)
-	if custom.GetUserActivityStatsTitle != "My own title" {
-		t.Errorf("title = %q, the admin's text must stay", custom.GetUserActivityStatsTitle)
+	if custom.GetUserActivityStatsHiddenGem != "My own text" {
+		t.Errorf("text = %q, the admin's text must stay", custom.GetUserActivityStatsHiddenGem)
 	}
-	if custom.GetUserActivityStatsStreakSubtitle != defaults.GetUserActivityStatsStreakSubtitle || custom.GetUserActivityStatsMonthsTitle == "" {
+	if custom.GetUserActivityStatsEgoPending != defaults.GetUserActivityStatsEgoPending || custom.GetUserActivityStatsClockMovie == "" {
 		t.Errorf("empty texts were not filled: %+v", custom)
-	}
-}
-
-func TestSeerrDefaultsFillEmptyTexts(t *testing.T) {
-	defaults, err := DefaultCustomize()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if defaults.SeerrStatsTitle == "" || defaults.SeerrStatsBingerSubtitle == "" {
-		t.Fatal("configDefault.json is missing Seerr texts")
-	}
-
-	custom := models.WrapperrCustomizeSeerr{SeerrStatsTitle: "Mine"}
-	FillSeerrDefaults(&custom, &defaults.WrapperrCustomizeSeerr)
-	if custom.SeerrStatsTitle != "Mine" {
-		t.Fatalf("custom text overwritten: %q", custom.SeerrStatsTitle)
-	}
-	if custom.SeerrStatsSubtitle != defaults.SeerrStatsSubtitle || custom.SeerrStatsHabitSubtitle == "" {
-		t.Fatalf("empty texts not filled: %+v", custom)
-	}
-}
-
-func TestSeerrTogglesDefaultToOnForOlderConfigs(t *testing.T) {
-	if cardTogglesSaved([]byte(`{"wrapperr_customize":{"seerr_stats_title":"x"}}`), "seerr_stats_show_overview") {
-		t.Fatal("a config without the switches counted as saved")
-	}
-	if !cardTogglesSaved([]byte(`{"wrapperr_customize":{"seerr_stats_show_overview":false}}`), "seerr_stats_show_overview") {
-		t.Fatal("a config with the switches counted as missing")
-	}
-
-	var texts models.WrapperrCustomizeSeerr
-	texts.EnableAllCards()
-	if !texts.SeerrStatsShowBinger || !texts.SeerrStatsShowOverview {
-		t.Fatal("EnableAllCards left a card off")
 	}
 }

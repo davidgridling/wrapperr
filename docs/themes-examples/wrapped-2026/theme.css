@@ -1,0 +1,299 @@
+/*
+ * Wrapped 2026: the Plex Wrapped 2026 design. Every card has its own flat
+ * colour, set in the per-card palettes below (--w26-*); the shared card
+ * structure (hero, feature, list, tiles) is in assets/css/cards.css and is
+ * only coloured here. The cards are keyed by body[data-card="<id>"].
+ *
+ * Fonts: Bricolage Grotesque, with JetBrains Mono for labels and numbers.
+ * Palette: ink #121016, cream #F4EFE6, amber #FFB22E, burgundy #6E1A2A,
+ * purple #2A1740, navy #0F1A3A, teal #0F5257, coral #FF6B4A, pink #FF8FD0,
+ * mint #9FE8B8.
+ */
+
+body.style-wrapped-2026 {
+    --w26-ink: #121016;
+    --w26-cream: #F4EFE6;
+    --w26-amber: #FFB22E;
+
+    --theme-font: 'Bricolage Grotesque', system-ui, sans-serif;
+    --theme-h1-weight: 800;
+    --theme-h1-shadow: none;
+    --theme-text-shadow: none;
+    --theme-emphasis: #FFB22E;
+
+    --theme-front-background: #121016;
+
+    --theme-card-bg: rgba(0, 0, 0, 0.3);
+    --theme-card-border: none;
+    --theme-card-radius: 16px;
+    --theme-card-shadow: none;
+    --theme-card-blur: none;
+    --theme-row-radius: 0;
+    --theme-row-hover: rgba(255, 255, 255, 0.06);
+
+    --theme-button-bg: #FFB22E;
+    --theme-button-color: #121016;
+    --theme-control-radius: 28px;
+    --theme-button-shadow: none;
+    --theme-button-hover-transform: none;
+
+    --theme-chart-frame: rgba(0, 0, 0, 0.3);
+    --theme-bar: rgba(244, 239, 230, 0.45);
+    --theme-bar-peak: #FFB22E;
+    --theme-bar-radius: 3px 3px 0 0;
+
+    --theme-share-bg: #121016;
+    --theme-share-stripes: #FFB22E, #6E1A2A, #2A1740, #0F1A3A, #0F5257, #FF6B4A, #FF8FD0, #9FE8B8;
+    --theme-share-accent: #FFB22E;
+    --theme-share-text: #F4EFE6;
+    --theme-share-muted: #C9BFB8;
+
+    font-family: var(--theme-font);
+}
+
+/* --- Per-card palettes ------------------------------------------------------------
+   bg and fg colour the card, muted is the second line of text, accent the labels
+   and ranks, tile the tile background. off is the unfilled progress bar, kicker the
+   card name on top, btn-* the Next button. */
+
+body.style-wrapped-2026[data-card="intro"] {
+    --w26-bg: #121016; --w26-fg: #F4EFE6; --w26-muted: #CFC8BC; --w26-accent: #FFB22E;
+    --w26-tile: #1E1B24; --w26-tile-fg: #F4EFE6; --w26-rule: #4A4650; --w26-off: #4A4650;
+    --w26-kicker: #FFB22E; --w26-count: #CFC8BC; --w26-btn-bg: #FFB22E; --w26-btn-fg: #121016;
+}
+
+body.style-wrapped-2026[data-card="time"] {
+    --w26-bg: #FFB22E; --w26-fg: #121016; --w26-muted: #121016; --w26-accent: #FFB22E;
+    --w26-tile: #121016; --w26-tile-fg: #F4EFE6; --w26-rule: #D48E14; --w26-off: #D48E14;
+    --w26-kicker: #121016; --w26-count: #121016; --w26-btn-bg: #121016; --w26-btn-fg: #FFB22E;
+}
+
+body.style-wrapped-2026[data-card="movies"] {
+    --w26-bg: #6E1A2A; --w26-fg: #F4EFE6; --w26-muted: #F1D6DB; --w26-accent: #FFB22E;
+    --w26-tile: #4F1220; --w26-tile-fg: #F4EFE6; --w26-rule: #93404F; --w26-off: #93404F;
+    --w26-kicker: #FFB22E; --w26-count: #F1D6DB; --w26-btn-bg: #FFB22E; --w26-btn-fg: #6E1A2A;
+}
+
+body.style-wrapped-2026[data-card="shows"] {
+    --w26-bg: #2A1740; --w26-fg: #F4EFE6; --w26-muted: #CFC3DF; --w26-accent: #FF8A6B;
+    --w26-tile: #1C0F2D; --w26-tile-fg: #F4EFE6; --w26-rule: #4E3A66; --w26-off: #4E3A66;
+    --w26-kicker: #FF8A6B; --w26-count: #CFC3DF; --w26-btn-bg: #FF8A6B; --w26-btn-fg: #2A1740;
+}
+
+/* Music is not in the design; it takes the blue of the design's accent options. */
+body.style-wrapped-2026[data-card="music"] {
+    --w26-bg: #5B78FF; --w26-fg: #121016; --w26-muted: #121016; --w26-accent: #9DB2FF;
+    --w26-tile: #121016; --w26-tile-fg: #F4EFE6; --w26-rule: #3F57C9; --w26-off: #3F57C9;
+    --w26-kicker: #121016; --w26-count: #121016; --w26-btn-bg: #121016; --w26-btn-fg: #9DB2FF;
+}
+
+body.style-wrapped-2026[data-card="clock"] {
+    --w26-bg: #0F1A3A; --w26-fg: #E8ECFF; --w26-muted: #A9B4D9; --w26-accent: #9DB2FF;
+    --w26-tile: #1C2A55; --w26-tile-fg: #E8ECFF; --w26-rule: #2E3B66; --w26-off: #2E3B66;
+    --w26-kicker: #9DB2FF; --w26-count: #A9B4D9; --w26-btn-bg: #9DB2FF; --w26-btn-fg: #0F1A3A;
+    --w26-cell-on: #9DB2FF;
+}
+
+body.style-wrapped-2026[data-card="habits"] {
+    --w26-bg: #0F5257; --w26-fg: #F4EFE6; --w26-muted: #BFE3DF; --w26-accent: #7FE0D0;
+    --w26-tile: #0A3B3F; --w26-tile-fg: #F4EFE6; --w26-rule: #2C6F73; --w26-off: #2C6F73;
+    --w26-kicker: #7FE0D0; --w26-count: #BFE3DF; --w26-btn-bg: #7FE0D0; --w26-btn-fg: #0F5257;
+}
+
+body.style-wrapped-2026[data-card="ego"] {
+    --w26-bg: #FF6B4A; --w26-fg: #121016; --w26-muted: #121016; --w26-accent: #FF8A6B;
+    --w26-tile: #121016; --w26-tile-fg: #F4EFE6; --w26-rule: #C9472B; --w26-off: #C9472B;
+    --w26-kicker: #121016; --w26-count: #121016; --w26-btn-bg: #121016; --w26-btn-fg: #FF6B4A;
+}
+
+body.style-wrapped-2026[data-card="requests"] {
+    --w26-bg: #FF8FD0; --w26-fg: #121016; --w26-muted: #121016; --w26-accent: #FF8FD0;
+    --w26-tile: #121016; --w26-tile-fg: #F4EFE6; --w26-rule: #D461A6; --w26-off: #D461A6;
+    --w26-kicker: #121016; --w26-count: #121016; --w26-btn-bg: #121016; --w26-btn-fg: #FF8FD0;
+}
+
+body.style-wrapped-2026[data-card="server"] {
+    --w26-bg: #9FE8B8; --w26-fg: #121016; --w26-muted: #121016; --w26-accent: #9FE8B8;
+    --w26-tile: #121016; --w26-tile-fg: #F4EFE6; --w26-rule: #5FAF7E; --w26-off: #5FAF7E;
+    --w26-kicker: #121016; --w26-count: #121016; --w26-btn-bg: #121016; --w26-btn-fg: #9FE8B8;
+}
+
+body.style-wrapped-2026[data-card="outro"] {
+    --w26-bg: #121016; --w26-fg: #F4EFE6; --w26-muted: #CFC8BC; --w26-accent: #FFB22E;
+    --w26-tile: #1E1B24; --w26-tile-fg: #F4EFE6; --w26-rule: #4A4650; --w26-off: #4A4650;
+    --w26-kicker: #FFB22E; --w26-count: #CFC8BC; --w26-btn-bg: #FFB22E; --w26-btn-fg: #121016;
+}
+
+/* The page behind the card (overscroll, the moment between cards). */
+body.style-wrapped-2026.story {
+    background: var(--w26-bg, #121016);
+    color: var(--w26-fg, #F4EFE6);
+}
+
+/* --- Cards take their palette ------------------------------------------------------ */
+
+body.style-wrapped-2026 .card {
+    background: var(--w26-bg);
+    font-family: var(--theme-font);
+    --card-fg: var(--w26-fg);
+    --card-muted: var(--w26-muted);
+    --card-accent: var(--w26-accent);
+    --card-tile: var(--w26-tile);
+    --card-tile-fg: var(--w26-tile-fg);
+    --card-rule: var(--w26-rule);
+    --card-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --card-cell: var(--w26-tile);
+    --card-cell-fg: var(--w26-muted);
+    --card-cell-on: var(--w26-cell-on, var(--w26-accent));
+    --card-cell-on-fg: var(--w26-bg);
+    --card-cell-peak: #FFB22E;
+    --card-cell-peak-fg: #121016;
+    --card-split-a: var(--w26-accent);
+    --card-split-b: #FFB22E;
+}
+
+body.style-wrapped-2026 .card-inner h1,
+body.style-wrapped-2026 .card-inner h2,
+body.style-wrapped-2026 .card-inner p,
+body.style-wrapped-2026 .card-inner span,
+body.style-wrapped-2026 .card-inner li {
+    font-family: var(--theme-font);
+}
+
+body.style-wrapped-2026 .card-label,
+body.style-wrapped-2026 .card-rank,
+body.style-wrapped-2026 .card-cell,
+body.style-wrapped-2026 .card-summary-brand {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* The tiles of the amber, coral, pink and mint cards use a light label colour
+   on ink, as in the design. */
+body.style-wrapped-2026 .card .card-tile .card-label {
+    color: var(--w26-accent);
+}
+
+/* The summary's tiles are coloured on their own, so their labels follow the tile. */
+body.style-wrapped-2026 .card .card-summary-tiles .card-tile .card-label {
+    color: inherit;
+    opacity: 0.75;
+}
+
+body.style-wrapped-2026 .card .card-summary-tiles .card-tile:nth-child(3) .card-label {
+    color: #7FE0D0;
+    opacity: 1;
+}
+
+/* The intro stripes: a filled pill with an outline in a lighter tone. */
+body.style-wrapped-2026 .card-intro {
+    --card-stripe-1: #FFB22E; --card-stripe-line-1: #FFB22E;
+    --card-stripe-2: #6E1A2A; --card-stripe-line-2: #FFB22E;
+    --card-stripe-3: #2A1740; --card-stripe-line-3: #FF8A6B;
+    --card-stripe-4: #0F1A3A; --card-stripe-line-4: #9DB2FF;
+    --card-stripe-5: #0F5257; --card-stripe-line-5: #7FE0D0;
+    --card-stripe-6: #FF6B4A; --card-stripe-line-6: #FF6B4A;
+    --card-stripe-7: #FF8FD0; --card-stripe-line-7: #FF8FD0;
+    --card-stripe-8: #9FE8B8; --card-stripe-line-8: #9FE8B8;
+}
+
+body.style-wrapped-2026 .card-intro .card-lead {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.75em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--w26-accent);
+}
+
+body.style-wrapped-2026 .card-intro .card-caption {
+    font-weight: 400;
+    font-size: 1.2em;
+    color: var(--w26-muted);
+}
+
+body.style-wrapped-2026 .card-poster {
+    border-radius: 12px;
+}
+
+/* --- Chrome: progress, kicker, counter, buttons ---------------------------------- */
+
+body.style-wrapped-2026 .story-seg::before {
+    background: var(--w26-off, rgba(244, 239, 230, 0.3));
+    height: 3px;
+    margin-top: -1.5px;
+}
+
+body.style-wrapped-2026 .story-seg.story-seg-done::before {
+    background: var(--w26-fg, #F4EFE6);
+}
+
+body.style-wrapped-2026 .story-meta {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--w26-count, #CFC8BC);
+    text-shadow: none;
+}
+
+body.style-wrapped-2026 #story_kicker {
+    font-weight: 700;
+    color: var(--w26-kicker, #FFB22E);
+}
+
+/* Content scrolls under the buttons: fade it into the card colour. */
+body.style-wrapped-2026 .story-nav {
+    background: linear-gradient(to bottom, transparent, var(--w26-bg, #121016) 70%);
+}
+
+body.style-wrapped-2026 .story-nav .btn {
+    border-radius: 28px;
+    min-height: 56px;
+    font-weight: 700;
+    font-size: 1.1em;
+    background: var(--w26-btn-bg, #FFB22E);
+    color: var(--w26-btn-fg, #121016);
+    --theme-button-color: var(--w26-btn-fg, #121016);
+}
+
+body.style-wrapped-2026 .story-nav .btn .btn-label {
+    color: inherit;
+}
+
+body.style-wrapped-2026 .story-nav #story_previous {
+    background: transparent;
+    color: var(--w26-fg, #F4EFE6);
+    --theme-button-color: var(--w26-fg, #F4EFE6);
+    box-shadow: inset 0 0 0 2px var(--w26-off, rgba(244, 239, 230, 0.4));
+}
+
+/* The arrows are black images: show them in the button's colour. */
+body.style-wrapped-2026 .story-nav .btn .btn_logo {
+    filter: none;
+}
+
+body.style-wrapped-2026[data-card="intro"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="movies"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="shows"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="clock"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="habits"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="outro"] .story-nav #story_previous .btn_logo,
+body.style-wrapped-2026[data-card="time"] .story-nav #story_next .btn_logo,
+body.style-wrapped-2026[data-card="music"] .story-nav #story_next .btn_logo,
+body.style-wrapped-2026[data-card="ego"] .story-nav #story_next .btn_logo,
+body.style-wrapped-2026[data-card="requests"] .story-nav #story_next .btn_logo,
+body.style-wrapped-2026[data-card="server"] .story-nav #story_next .btn_logo {
+    filter: invert(1);
+}
+
+/* Buttons inside a card (share, return, sort). */
+body.style-wrapped-2026 .card .btn {
+    background: var(--w26-btn-bg, #FFB22E);
+    color: var(--w26-btn-fg, #121016);
+    --theme-button-color: var(--w26-btn-fg, #121016);
+    border-radius: 28px;
+    min-height: 56px;
+    font-weight: 700;
+}
+
+body.style-wrapped-2026 .card .btn .btn-label {
+    color: inherit;
+}

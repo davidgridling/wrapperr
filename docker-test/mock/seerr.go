@@ -98,9 +98,9 @@ func (s *seerrServer) details(mediaType string, id int, scenario string) (map[st
 		title = xssify(title)
 	}
 	if mediaType == "tv" {
-		return map[string]any{"id": id, "name": title, "firstAirDate": date}, true
+		return map[string]any{"id": id, "name": title, "firstAirDate": date, "genres": []map[string]any{{"id": 1, "name": "Drama"}, {"id": id%5 + 2, "name": []string{"Comedy", "Crime", "Sci-Fi", "Thriller", "Documentary"}[id%5]}}}, true
 	}
-	return map[string]any{"id": id, "title": title, "releaseDate": date}, true
+	return map[string]any{"id": id, "title": title, "releaseDate": date, "genres": []map[string]any{{"id": 1, "name": "Drama"}}}, true
 }
 
 func (s *seerrServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {

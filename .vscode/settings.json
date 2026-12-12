@@ -3,5 +3,6 @@
         "Tautulli",
         "totp",
         "wrapperr"
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }

@@ -110,6 +110,12 @@ func main() {
 	}
 	log.Println("Flags parsed.")
 
+	// A theme that is no longer built in (Winter, Pulse, Cinephile) falls back to
+	// Colorful; say so, since the admin page then shows Colorful selected.
+	if config.WrappedStyle != "" && modules.FindTheme(config.WrappedStyle).ID != config.WrappedStyle {
+		log.Println("WARNING: the saved look '" + config.WrappedStyle + "' is not installed, so Colorful is used. Copy it to config/themes/ (examples are in docs/themes-examples/) or pick another look on the Customization page.")
+	}
+
 	// Initialize poster directories if posters are enabled
 	if config.WrapperrCustomize.EnablePosters {
 		log.Println("Initializing poster directories...")
@@ -271,6 +277,7 @@ func initRouter(config models.WrapperrConfig) *gin.Engine {
 	// Static endpoint for different directories
 	router.Static(root+"/assets", "./web/assets")
 	router.Static(root+"/js", "./web/js")
+	router.GET(root+"/themes/:id/*file", routes.ServeThemeFile)
 
 	// Static endpoint for homepage
 	router.GET(root+"/", func(c *gin.Context) {
@@ -377,7 +384,9 @@ func parseFlags(configFile models.WrapperrConfig) (models.WrapperrConfig, error)
 	var basicAuth = flag.String("basicauth", boolToFlagString(configFile.BasicAuth), "If admin routes require HTTP Basic auth.")
 	var useCache = flag.String("usecache", boolToFlagString(configFile.UseCache), "If Tautulli data is cached to disk.")
 	var useLogs = flag.String("uselogs", boolToFlagString(configFile.UseLogs), "If logs are written to file and stdout.")
-	var winterTheme = flag.String("wintertheme", boolToFlagString(configFile.WinterTheme), "If the winter theme is enabled.")
+	// Deprecated: the winter theme is no longer built in. The flag is still
+	// accepted so existing start-up commands keep working.
+	var winterTheme = flag.String("wintertheme", "", "Deprecated and ignored. Pick the look on the Customization page.")
 	var disableAdminPage = flag.String("disableadminpage", boolToFlagString(configFile.DisableAdminPage), "If the admin web pages are disabled.")
 	var trustedProxies = flag.String("trustedproxies", configFile.TrustedProxies, "Comma-separated IPs/CIDR ranges of reverse proxies whose X-Forwarded-For/-Proto headers are trusted.")
 
@@ -453,14 +462,7 @@ func parseFlags(configFile models.WrapperrConfig) (models.WrapperrConfig, error)
 			config.UseLogs = strings.EqualFold(*useLogs, "true")
 		}
 		if provided["wintertheme"] {
-			config.WinterTheme = strings.EqualFold(*winterTheme, "true")
-			// The winter theme is one of the looks now: the flag turns it on,
-			// or off again when it is the one in use.
-			if config.WinterTheme {
-				config.WrappedStyle = "winter"
-			} else if config.WrappedStyle == "winter" {
-				config.WrappedStyle = modules.DefaultThemeID
-			}
+			log.Println("WARNING: --wintertheme / WINTER_THEME is deprecated and has no effect (value '" + *winterTheme + "'). Pick the look on the Customization page; Winter is an example theme in docs/themes-examples/winter that goes in config/themes/.")
 		}
 		if provided["disableadminpage"] {
 			config.DisableAdminPage = strings.EqualFold(*disableAdminPage, "true")

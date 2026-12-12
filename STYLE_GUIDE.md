@@ -36,20 +36,20 @@ stylesheet. Don't add a third stylesheet or a CSS framework.
 
 The public pages can have more than one **theme**, picked by the admin under
 Customization ("Look of the wrapped pages" table, `wrapped_style`). A theme is a folder
-in `web/assets/themes/<id>/` with a `theme.json` and a stylesheet. The server
+with a `theme.json` and a stylesheet, either shipped in `web/assets/themes/<id>/`
+or added by the admin in `config/themes/<id>/` (served at `/themes/<id>/<file>`;
+a folder there with the id of a shipped theme replaces it). The server
 lists them (`modules/themes.go`), sends the chosen one in the version reply
 (`wrapped_theme`) and `applyWrappedTheme()` (`functions.js`) applies it.
 `web/assets/themes/README.md` explains how to make one.
 
 | Theme | What it is |
 |---|---|
-| `classic` (built in, default) | Everything in this guide: `wrapped.css` alone. |
-| `winter` | Classic plus falling snow and a snowy photo behind the front page (§5.14), and a night-blue share card. Replaces the old "Winter theme" checkbox. |
-| `colorful` | Gradient per section that blends into the next, frosted cards, round buttons, Outfit font. Sections are full-height slides with mandatory scroll-snap (one scroll jumps one section) and tight spacing; the stock illustrations are swapped for movie-night stickers (`themes/colorful/img/`, matched by file name with `content: url()`). |
-| `pulse` | Flat neon colour block per section, huge left-aligned Inter type, dark sticker cards with a hard shadow, giant rank numbers in lists, pill buttons. Layout is re-flowed with CSS only (full-height sections, card grid). |
-| `cinephile` | Movie night: curtain-colour gradients, gold double-line frames, Bebas Neue marquee headings, film strips down both sides (desktop) and small movie doodles (popcorn, tickets, 3D glasses) at the edges of each section, drawn with `::before`/`::after` so no markup changes. Same slide scrolling and sticker pictures as `colorful`, in a gold/crimson palette. |
+| `colorful` (shipped, **default**) | Gradient per card that blends into the next, frosted panels, round buttons, Outfit font; the stock illustrations are swapped for movie-night stickers (`themes/colorful/img/`, matched by file name with `content: url()`). The reference look of the card deck (4.1). An empty or unknown `wrapped_style` gives this theme. |
+| `classic` (built in) | Everything else in this guide: `wrapped.css` alone. |
+| `winter`, `pulse`, `cinephile` | Examples in `docs/themes-examples/`, not shipped. Copy one into `config/themes/` to use it. They were made for the scrolling page and are not yet adjusted to the card deck. Winter adds falling snow and a snowy photo (§5.14); Pulse is flat neon blocks with huge type; Cinephile is curtain gradients with gold frames and film strips. |
 
-- **Classic is the reference.** The rest of this guide describes it. Layout,
+- **Classic is the baseline.** The rest of this guide describes it, and a theme's variables fall back to it. Layout,
   markup, copy and behaviour are the same in every theme. A theme only changes
   colour, type and shape.
 - A theme sets `--theme-*` variables on `body.style-<id>`, which the shared
@@ -122,9 +122,9 @@ specific thing:
 
 ### 2.3 Wrapped section sequence
 
-The wrapped page's `body` background changes to match the section on screen
-(`update_background_color` in `get_stats.js`, `.color-*` classes, 1s
-transition). Each `.boks` section declares `data-color`. The order is fixed:
+The wrapped page's `body` background changes to match the card on screen
+(`storyGoTo` in `storyCards.js`, `.color-*` classes, 1s transition). Each
+`.boks` section (a card) declares `data-color`. The default order is fixed:
 
 | Section | `data-color` |
 |---|---|
@@ -241,9 +241,15 @@ framing words, and don't use italics, colour or capitals for emphasis.
 
 ### 4.1 Wrapped pages
 
+The wrapped page is a deck of cards, one full-screen card at a time
+(`web/js/storyCards.js`, `web/assets/css/story.css`). The viewer steps with
+the Next and Back buttons, the progress bar, the arrow keys or a swipe; the
+page itself does not scroll.
+
 ```
-┌──────────────────────── body (section colour) ────────────────────────┐
-│                         padding-top 25em                               │
+┌──────────────────────── body (card colour) ───────────────────────────┐
+│ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬ ▬▬▬▬   progress (one segment each) │
+│ MOVIES!                                                      02 / 08   │
 │                          h1  Movies!                                   │
 │                  h2  You watched 21 movies...                          │
 │                         h3  (quip)                                     │
@@ -255,14 +261,93 @@ framing words, and don't use italics, colour or capitals for emphasis.
 │  │ │ └─────────┘ │   │ │ illus.   │ │   │             │            │    │
 │  │ └─────────────┘   │ └──────────┘ │   └─────────────┘            │    │
 │  └────────────────────────────────────────────────────────────────┘    │
-│                        padding-bottom 25em                             │
+│                       [ ← Back ]   [ Next → ]                          │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-- A section is a full-width `.boks.section` with `data-color`, padded `25em`
-  top and bottom (intro and outro add `.section-bookend`: `15em`). The big gaps are on purpose: one section
-  at a time fills the screen while the background changes colour.
-- Heading block first (`h1`, `h2`, optional `p` quip), then a `.boks3` row of
+- **Cards.** Each card is an entry of `storyCards` (`storyCards.js`): an `id`,
+  an `enabled()` test and a `build()` that returns its slide as one
+  `.boks.section` with `data-color`. The admin chooses which cards show and
+  in what order under Customization → Cards (`wrapperr_customize.deck`, a list
+  of `{id, enabled}`; `files.NormalizeDeck` keeps it valid and `storyDeck()`
+  applies it). A new card needs its id in `files.DeckCardIDs`, a row label in
+  `deckCardLabels` (`customization.js`) and an entry in `storyCards`. A builder that finds nothing returns `""`
+  and the card is skipped. A new card is a new entry and builder, in the
+  position it should have in the deck.
+- **Card anatomy** (`web/js/designCards.js`, `web/assets/css/cards.css`). Every
+  card is built from the same parts, in this order: a *hero* (lead-in, one big
+  number or word, caption, quip), a *feature* (the title of the year with its
+  poster), a ranked *list*, labelled *blocks* (hour grid, month grid, weekday
+  split bar), a *spacer* that pushes the rest down, and a grid of *tiles* (a
+  small mono label over a value). A part with no data is left out. Builders
+  return one `.boks.section.card` with `data-card="<id>"` (themes key off it),
+  `data-color` (the colour slot) and `data-kicker` (the name in the top bar).
+  Text is page text (`wrapperr_card_*`, §6).
+- **Card colours.** `cards.css` colours a card with the `--card-*` variables
+  (`--card-fg`, `-muted`, `-accent`, `-tile`, `-rule`, ...) and falls back to
+  light text on the section colour. A theme gives every card its own colours
+  by setting them under `body[data-card="movies"]` (the `wrapped-2026` example
+  does, and also colours the progress bar, kicker and buttons).
+- **Where the cards differ from the Plex Wrapped 2026 design.** The design is
+  the target; these are the differences, and why.
+  - *Colours:* the shipped Colorful theme uses its six gradient slots; only the
+    `wrapped-2026` theme has one flat colour per card. The design has no Music card, so
+    Music takes the blue of the design's accent options (`#5B78FF`) there.
+  - *Navigation:* Back and Next sit in the bottom bar and the progress bar
+    jumps; the design has only a full-width Next that changes its label
+    ("Let's go", "See your card"). The label does not change per card.
+  - *Intro:* the headline is the editable intro title ("Hey there, ...") and
+    not the fixed "Plex Wrapped"; the stripes are the design's.
+  - *Counts:* "movies", "episodes", "shows" and "tracks" are distinct titles the user
+    played in the period (the design does not say which); the lists are cut at the top-list limit.
+  - *Time:* the flights joke keeps the design's wording (Vienna to Sydney, 20 h).
+    The "marathon" tile says how long the longest sitting was, with no title (the data
+    has none).
+  - *Movies:* the fourth tile is "Most paused" (the design's "Longest sit" is
+    not per movie). *TV:* "Finished" needs the Tautulli metadata cache and shows
+    nothing until it is filled.
+  - *Clock:* the percentage is of watching time, not of plays, and the weekend
+    warrior has no hour window. The "vampire" persona does not exist.
+  - *Habits:* the weekday caption gives the hours on those days (the design: plays).
+  - *Alter ego:* the persona name comes from the editable genre list
+    (`wrapperr_card_ego_names`, "Genre=Name|..."), else "The {genre} Gremlin".
+    "The abandoner" needs the Tautulli metadata cache and a show with at least 5
+    episodes; "Prediction for next year" is this year's top genre, hours and
+    weekday carried forward (no trend).
+  - *Requests:* "Average wait" is left out (the data has no request-to-available time).
+    "Slowest delivery" replaces it, "Crowd pleaser" counts plays, and "Top genre asked
+    for" reads the genres Seerr returns for each request.
+  - *Server:* "Busiest night" is "Busiest day here" (a weekday, not a night). "Library
+    growth" counts titles Tautulli lists as recently added during the period; it is
+    fetched in the background, so the tile appears on a later visit, and it counts
+    at most 4 000 movies and 4 000 shows per server.
+  - *Server card and the leaderboard setting:* rank, hidden gem, busiest day and library
+    growth are only worked out while "leaderboard" is on (Customization, server-wide
+    statistics). With it off the card shows the totals and top lists only.
+  - *Library growth* counts every library of every server, not only the ones in
+    `tautulli_libraries`.
+  - *Summary:* the preview and the saved PNG (`shareCard.js`) show the same data
+    (`shareCardData()`) in the design's summary layout.
+  - *Posters:* the Music feature has no poster (the server does not offer
+    artist pictures).
+  - *Binge* is not a card of its own any more: its tiles are on the TV card.
+- **Chrome** (`#story_chrome`): a segmented progress bar (each segment is a
+  button that jumps to its card), the card's `h1` as a small uppercase kicker,
+  a `NN / MM` counter, and Back / Next buttons at the bottom (`.btn`, so they
+  follow the theme). Their words are the page texts `wrapperr_story_previous`
+  and `wrapperr_story_next`. Back is disabled on the first card, Next on the
+  last. Arrow keys and a sideways swipe do the same; nothing steps on a plain
+  tap, so the sort buttons and links inside a card keep working.
+- **One screen.** A card fills the screen (`100%`, padded clear of the chrome).
+  A card taller than the screen scrolls inside itself; its content starts at
+  the top, and a short card is centred. Themes must not size a card for page
+  scrolling (no `min-height: 100vh`, no scroll snap): `story.css` overrides
+  those, but a theme should not set them.
+- **Accessibility.** A card is `role="group"` with
+  `aria-roledescription="slide"`. Moving by button, segment or key puts focus
+  on the new card so a screen reader starts reading there; the first card is
+  shown without taking focus. Inactive cards are `display: none`.
+- Inside a card: heading block first (`h1`, `h2`, optional `p` quip), then a `.boks3` row of
   `.boks2` columns (30em, max 100%, padding 2em) that wraps on narrow screens.
 - Each column holds one `.status` panel (`.status.fact-panel` for a single
   fact), optionally with its sort button above it. A column that stacks
@@ -548,9 +633,9 @@ shows in the box's form message.
 
 ### 5.14 Winter theme
 
-The `winter` theme (1.1; the `WINTER_THEME` flag selects it) adds two layers of falling snowflakes (❅ ❆ ❄) and the blurred
-`themes/winter/background.webp` photo behind the front page. It's the only
-decorative motion of the classic look, and it's off on the wrapped page.
+The `winter` example theme (`docs/themes-examples/winter`, 1.1) adds two layers of falling snowflakes (❅ ❆ ❄) and the blurred
+`background.webp` photo behind the front page. It's the only
+decorative motion of a theme, and it's off on the wrapped page.
 
 ### 5.15 Habit chart (wrapped)
 
@@ -566,11 +651,13 @@ come from the data. It has no legend: the sentence above it names the peak.
 The "Save share card" button on the last section draws a 1080x1350 PNG of the
 user's highlights on a canvas in the browser (`web/js/shareCard.js`), then opens
 the share sheet on touch devices that can share files, or downloads it. The card is
-a picture, so a theme styles it with `--theme-share-*` variables
-(`themes/README.md`) that the script reads from the page. Without them it is the
-classic card: the flat palette of §2 (charcoal ground, the section colours as a
-stripe, yellow marks, white text) in Roboto. Its wording is page text (`wrapperr_share_card_*`, §6). A
-line is left out when the page does not show that statistic.
+a picture of the same summary the last card shows (cream card, the stripe, two coloured
+top lists and coloured tiles). Its colours are fixed, like that card's; only the font follows
+the theme (`--theme-share-font`, else `--theme-font`). Its wording is page text (`wrapperr_share_card_*`, §6).
+The layout is the summary: the title and brand, the hours watched in one big number, the
+top five movies and shows side by side, and up to six tiles (watching style, alter ego,
+top day, top binge, requests, rank). A block is left out when the page does not show
+that statistic, and the blocks below move up.
 
 ---
 
@@ -623,7 +710,8 @@ line is left out when the page does not show that statistic.
 
 ## 8. Motion
 
-- Allowed: the section colour change (1s), the loading overlay fade (2s),
+- Allowed: the card colour change (1s) and the short fade-in of a card after
+  the viewer moves to it (0.35s), the loading overlay fade (2s),
   the background photo (2s), opening collapsible groups (1s), list rows
   expanding on hover (1s), decade-bar hover highlight, the winter snow.
 - New motion must respond to something the user did, show what changed,

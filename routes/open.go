@@ -38,6 +38,18 @@ var validPosterFilename = regexp.MustCompile(`^[0-9]+\.jpg$`)
 var validLinkUserID = regexp.MustCompile(`^[0-9]+$`)
 var validLinkUUID = regexp.MustCompile(`^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$`)
 
+// ServeThemeFile serves a file of a theme the admin added in config/themes/.
+// The shipped themes are plain static files under /assets; this route exists
+// because the config folder is not served as a whole.
+func ServeThemeFile(context *gin.Context) {
+	filePath, ok := modules.ResolveUserThemeFile(files.ThemesDir(), context.Param("id"), context.Param("file"))
+	if !ok {
+		context.Status(http.StatusNotFound)
+		return
+	}
+	context.File(filePath)
+}
+
 // API route which retrieves the Wrapperr version and some minor details (application name, Plex-Auth...).
 func ApiGetWrapperrVersion(context *gin.Context) {
 	configBool, err := files.GetConfigState()

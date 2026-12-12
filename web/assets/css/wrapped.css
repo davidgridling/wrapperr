@@ -19,7 +19,6 @@
     --charcoal-accent-blue: 65;
 } 
 
-
 html {
     height: 100%;
     width: 100%;
@@ -103,7 +102,6 @@ p{
     margin: 0;
 }
 
-
 a {
     color: inherit;
     text-decoration: underline;
@@ -112,7 +110,6 @@ a {
 img {
     max-width: 100%;
 }
-
 
 .content {
   width: 100%;
@@ -161,9 +158,6 @@ img {
     align-items: flex-start;
 }
 
-
-
-
 .stats_tekst {
   padding: 1em;
   height: 10em;
@@ -180,8 +174,6 @@ img {
     color: var(--black);
     font-size: 0.75em;
 }
-
-
 
 .status {
   display: inline-block;
@@ -211,14 +203,11 @@ img {
     padding: 0.5em;
 }
 
-
 .form {
   font-family: 'Roboto', sans-serif;
   font-size: 1em;
   margin: 0;
 }
-
-
 
 .item:hover {
   border-radius: 0.5em;
@@ -247,7 +236,6 @@ img {
   overflow: hidden;
 }
 
-
 /* Medal rows of a leaderboard of people (STYLE_GUIDE.md §5.9). Black text:
    white on these colours is unreadable. */
 .gold, .silver, .bronze {
@@ -268,14 +256,12 @@ img {
     background-color: #cd7f32;
 }
 
-
 .number {
   text-align: left;
   margin: 0.1em;
   display: inline-block;
   vertical-align: top;
 }
-
 
 .name {
   text-align: right;
@@ -285,7 +271,6 @@ img {
   vertical-align: top;
 }
 
-
 .movie_name {
   text-align: right;
   display: inline-block;
@@ -294,8 +279,6 @@ img {
   overflow: hidden;
   vertical-align: top;
 }
-
-
 
 .form-control {
     font-size: 1em;
@@ -427,8 +410,6 @@ hr {
   cursor: text;
 }
 
-
-
 /* Loading section */
 #loading {
   position: fixed;
@@ -533,10 +514,6 @@ hr {
 }
 
 /* Compact button: the sort toggle above a top list. */
-.btn-compact {
-    margin: 0.5em auto;
-    width: fit-content;
-}
 
 /* Icon-only button (§5.2): share-link actions. */
 .icon-btn {
@@ -630,10 +607,6 @@ hr {
     box-sizing: border-box;
 }
 
-.boks3-flush {
-    padding: 0;
-}
-
 /* --- Share link (§5.13) --------------------------------------------------- */
 
 .share-link-title {
@@ -685,14 +658,6 @@ hr {
     padding: 15em 0;
 }
 
-.bookend-text {
-    margin: auto 0;
-}
-
-.section-actions {
-    margin-top: 5em;
-}
-
 .boks2-flush {
     padding: 0;
 }
@@ -703,20 +668,14 @@ hr {
     min-width: 15em;
 }
 
+/* Stat tiles: a big value over a label, side by side (§5.10). */
+
 /* Illustrations (§5.10). */
 .illustration {
     display: block;
     margin: 0 auto;
     width: 15em;
     max-width: 100%;
-}
-
-.illustration-spaced {
-    margin: 1em auto;
-}
-
-.illustration-full {
-    width: 100%;
 }
 
 .illustration-bored {
@@ -733,11 +692,6 @@ hr {
 /* --- Decade chart (§2.1) ---------------------------------------------------
    Bar heights and colours are set per bar from the data. */
 
-.decade-chart {
-    margin: 2em auto;
-    max-width: 600px;
-}
-
 .decade-chart-title {
     text-align: center;
     margin-bottom: 0.5em;
@@ -753,100 +707,8 @@ hr {
     height: 120px;
 }
 
-.decade-chart-bars {
-    display: flex;
-    align-items: flex-end;
-    height: 100%;
-    gap: 1px;
-    position: relative;
-}
-
-.decade-chart-bar {
-    flex: 1;
-    border-radius: 2px 2px 0 0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
-}
-
-.decade-chart .tooltip {
-    display: none;
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.9);
-    color: var(--white);
-    padding: 6px 10px;
-    border-radius: 0.5em;
-    white-space: nowrap;
-    font-size: 0.8em;
-    margin-bottom: 5px;
-    z-index: 1000;
-    pointer-events: none;
-}
-
-.decade-chart .tooltip-visible {
-    display: block;
-}
-
-.tooltip-year {
-    font-weight: bold;
-}
-
-.tooltip-value {
-    font-size: 0.9em;
-    opacity: 0.9;
-}
-
-.tooltip-empty {
-    font-size: 0.9em;
-    opacity: 0.6;
-    font-style: italic;
-}
-
-.tooltip-pointer {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid rgba(0, 0, 0, 0.9);
-}
-
-.decade-chart-axis {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 8px;
-    font-size: 0.7em;
-    opacity: 0.6;
-}
-
-.decade-chart-legend {
-    margin-top: 0.8em;
-    font-size: 0.7em;
-    opacity: 0.7;
-    text-align: center;
-}
-
-.decade-chart-legend span {
-    color: rgba(255, 200, 50, 1);
-}
-
 /* --- Habit chart (§5.15) ---------------------------------------------------
    Reuses the decade chart's frame. Bar heights are set per bar from the data. */
-
-.habit-chart {
-    margin: 1em auto 0 auto;
-    max-width: 600px;
-}
-
-.habit-chart .decade-chart-bars {
-    gap: 2px;
-}
 
 .habit-bar {
     flex: 1;
@@ -857,22 +719,6 @@ hr {
 
 .habit-bar-peak {
     background: var(--lightblue);
-}
-
-.habit-chart-axis {
-    display: flex;
-    margin-top: 0.25em;
-    padding: 0 1em;
-    font-size: 0.7em;
-    opacity: 0.6;
-}
-
-.habit-chart-axis span {
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    min-width: 0;
-    white-space: nowrap;
 }
 
 /* --- Reduced motion (§8) -------------------------------------------------- */

@@ -357,8 +357,8 @@ function get_config() {
                 trusted_proxies = result.data.trusted_proxies || '';
                 application_name_str = result.data.application_name;
                 application_url_str = result.data.application_url;
-                // Configs from before themes have the winter switch instead.
-                wrapped_style = result.data.wrapped_style || (result.data.winter_theme ? 'winter' : 'classic');
+                // Nothing stored, or a theme that is gone, means the default theme.
+                wrapped_style = result.data.wrapped_style || 'colorful';
 
                 wrapped_start = new Date(0);
                 wrapped_start.setUTCSeconds(result.data.wrapped_start);
@@ -369,87 +369,24 @@ function get_config() {
                 wrapped_dynamic = result.data.wrapped_dynamic
                 wrapped_dynamic_days = result.data.wrapped_dynamic_days
 
-                stats_order_by_plays = result.data.wrapperr_customize.stats_order_by_plays;
-                stats_order_by_duration = result.data.wrapperr_customize.stats_order_by_duration;
 
                 wrapperr_front_page_title = result.data.wrapperr_customize.wrapperr_front_page_title;
                 wrapperr_front_page_subtitle = result.data.wrapperr_customize.wrapperr_front_page_subtitle;
                 wrapperr_front_page_search_title = result.data.wrapperr_customize.wrapperr_front_page_search_title;
                 stats_intro_title = result.data.wrapperr_customize.stats_intro_title;
                 stats_intro_subtitle = result.data.wrapperr_customize.stats_intro_subtitle;
-                stats_outro_title = result.data.wrapperr_customize.stats_outro_title;
-                stats_outro_subtitle = result.data.wrapperr_customize.stats_outro_subtitle;
                 stats_top_list_length = result.data.wrapperr_customize.stats_top_list_length;
                 enable_posters = result.data.wrapperr_customize.enable_posters || false;
                 poster_cache_max_age_days = result.data.wrapperr_customize.poster_cache_max_age_days || 30;
                 obfuscate_other_users = result.data.wrapperr_customize.obfuscate_other_users;
 
+                deck_cards = (result.data.wrapperr_customize.deck || []).map(function(card) { return {id: card.id, enabled: card.enabled}; });
                 get_user_movie_stats = result.data.wrapperr_customize.get_user_movie_stats;
-                get_user_movie_stats_title = result.data.wrapperr_customize.get_user_movie_stats_title;
-                get_user_movie_stats_subtitle = result.data.wrapperr_customize.get_user_movie_stats_subtitle;
-                get_user_movie_stats_subsubtitle = result.data.wrapperr_customize.get_user_movie_stats_subsubtitle;
-                get_user_movie_stats_subtitle_one = result.data.wrapperr_customize.get_user_movie_stats_subtitle_one;
-                get_user_movie_stats_subsubtitle_one = result.data.wrapperr_customize.get_user_movie_stats_subsubtitle_one;
-                get_user_movie_stats_subtitle_none = result.data.wrapperr_customize.get_user_movie_stats_subtitle_none;
-                get_user_movie_stats_subsubtitle_none = result.data.wrapperr_customize.get_user_movie_stats_subsubtitle_none;
-                get_user_movie_stats_top_movie = result.data.wrapperr_customize.get_user_movie_stats_top_movie;
-                get_user_movie_stats_top_movie_plural = result.data.wrapperr_customize.get_user_movie_stats_top_movie_plural;
-                get_user_movie_stats_movie_completion_title = result.data.wrapperr_customize.get_user_movie_stats_movie_completion_title;
-                get_user_movie_stats_movie_completion_title_plural = result.data.wrapperr_customize.get_user_movie_stats_movie_completion_title_plural;
-                get_user_movie_stats_movie_completion_subtitle = result.data.wrapperr_customize.get_user_movie_stats_movie_completion_subtitle;
-                get_user_movie_stats_pause_title = result.data.wrapperr_customize.get_user_movie_stats_pause_title;
-                get_user_movie_stats_pause_subtitle = result.data.wrapperr_customize.get_user_movie_stats_pause_subtitle;
-                get_user_movie_stats_pause_title_one = result.data.wrapperr_customize.get_user_movie_stats_pause_title_one;
-                get_user_movie_stats_pause_subtitle_one = result.data.wrapperr_customize.get_user_movie_stats_pause_subtitle_one;
-                get_user_movie_stats_pause_title_none = result.data.wrapperr_customize.get_user_movie_stats_pause_title_none;
-                get_user_movie_stats_pause_subtitle_none = result.data.wrapperr_customize.get_user_movie_stats_pause_subtitle_none;
-                get_user_movie_stats_oldest_title = result.data.wrapperr_customize.get_user_movie_stats_oldest_title;
-                get_user_movie_stats_oldest_subtitle = result.data.wrapperr_customize.get_user_movie_stats_oldest_subtitle;
-                get_user_movie_stats_oldest_subtitle_pre_1950 = result.data.wrapperr_customize.get_user_movie_stats_oldest_subtitle_pre_1950;
-                get_user_movie_stats_oldest_subtitle_pre_1975 = result.data.wrapperr_customize.get_user_movie_stats_oldest_subtitle_pre_1975;
-                get_user_movie_stats_oldest_subtitle_pre_2000 = result.data.wrapperr_customize.get_user_movie_stats_oldest_subtitle_pre_2000;
-                get_user_movie_stats_spent_title = result.data.wrapperr_customize.get_user_movie_stats_spent_title;
                 get_user_movie_stats_birth_decade = result.data.wrapperr_customize.get_user_movie_stats_birth_decade;
-                get_user_movie_stats_birth_decade_title = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_title;
-                get_user_movie_stats_birth_decade_subtitle = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_subtitle;
-                get_user_movie_stats_birth_decade_title_recent = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_title_recent;
-                get_user_movie_stats_birth_decade_subtitle_recent = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_subtitle_recent;
-                get_user_movie_stats_birth_decade_title_ancient = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_title_ancient;
-                get_user_movie_stats_birth_decade_subtitle_ancient = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_subtitle_ancient;
-                get_user_movie_stats_birth_decade_title_error = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_title_error;
-                get_user_movie_stats_birth_decade_subtitle_error = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_subtitle_error;
-                get_user_movie_stats_birth_decade_chart_title = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_chart_title;
-                get_user_movie_stats_birth_decade_chart_legend = result.data.wrapperr_customize.get_user_movie_stats_birth_decade_chart_legend;
 
                 get_user_show_stats = result.data.wrapperr_customize.get_user_show_stats;
                 get_user_show_stats_buddy = result.data.wrapperr_customize.get_user_show_stats_buddy;
-                get_user_show_stats_title = result.data.wrapperr_customize.get_user_show_stats_title;
-                get_user_show_stats_subtitle = result.data.wrapperr_customize.get_user_show_stats_subtitle;
-                get_user_show_stats_subsubtitle = result.data.wrapperr_customize.get_user_show_stats_subsubtitle;
-                get_user_show_stats_subtitle_one = result.data.wrapperr_customize.get_user_show_stats_subtitle_one;
-                get_user_show_stats_subsubtitle_one = result.data.wrapperr_customize.get_user_show_stats_subsubtitle_one;
-                get_user_show_stats_subtitle_none = result.data.wrapperr_customize.get_user_show_stats_subtitle_none;
-                get_user_show_stats_subsubtitle_none = result.data.wrapperr_customize.get_user_show_stats_subsubtitle_none;
-                get_user_show_stats_top_show = result.data.wrapperr_customize.get_user_show_stats_top_show;
-                get_user_show_stats_top_show_plural = result.data.wrapperr_customize.get_user_show_stats_top_show_plural;
-                get_user_show_stats_spent_title = result.data.wrapperr_customize.get_user_show_stats_spent_title;
-                get_user_show_stats_most_played_title = result.data.wrapperr_customize.get_user_show_stats_most_played_title;
-                get_user_show_stats_most_played_subtitle = result.data.wrapperr_customize.get_user_show_stats_most_played_subtitle;
-                get_user_show_stats_buddy_title = result.data.wrapperr_customize.get_user_show_stats_buddy_title;
-                get_user_show_stats_buddy_subtitle = result.data.wrapperr_customize.get_user_show_stats_buddy_subtitle;
-                get_user_show_stats_buddy_title_none = result.data.wrapperr_customize.get_user_show_stats_buddy_title_none;
-                get_user_show_stats_buddy_subtitle_none = result.data.wrapperr_customize.get_user_show_stats_buddy_subtitle_none;
                 get_user_show_stats_birth_decade = result.data.wrapperr_customize.get_user_show_stats_birth_decade;
-                get_user_show_stats_birth_decade_title = result.data.wrapperr_customize.get_user_show_stats_birth_decade_title;
-                get_user_show_stats_birth_decade_subtitle = result.data.wrapperr_customize.get_user_show_stats_birth_decade_subtitle;
-                get_user_show_stats_birth_decade_title_recent = result.data.wrapperr_customize.get_user_show_stats_birth_decade_title_recent;
-                get_user_show_stats_birth_decade_subtitle_recent = result.data.wrapperr_customize.get_user_show_stats_birth_decade_subtitle_recent;
-                get_user_show_stats_birth_decade_title_ancient = result.data.wrapperr_customize.get_user_show_stats_birth_decade_title_ancient;
-                get_user_show_stats_birth_decade_subtitle_ancient = result.data.wrapperr_customize.get_user_show_stats_birth_decade_subtitle_ancient;
-                get_user_show_stats_birth_decade_title_error = result.data.wrapperr_customize.get_user_show_stats_birth_decade_title_error;
-                get_user_show_stats_birth_decade_subtitle_error = result.data.wrapperr_customize.get_user_show_stats_birth_decade_subtitle_error;
-                get_user_show_stats_birth_decade_chart_title = result.data.wrapperr_customize.get_user_show_stats_birth_decade_chart_title;
-                get_user_show_stats_birth_decade_chart_legend = result.data.wrapperr_customize.get_user_show_stats_birth_decade_chart_legend;
 
                 activity_settings = {};
                 Object.keys(result.data.wrapperr_customize).forEach(function(key) {
@@ -459,46 +396,13 @@ function get_config() {
                 });
                 get_user_activity_stats = result.data.wrapperr_customize.get_user_activity_stats;
 
-                seerr_settings = {};
-                Object.keys(result.data.wrapperr_customize).forEach(function(key) {
-                    if(key.indexOf('seerr_stats_') === 0) {
-                        seerr_settings[key] = result.data.wrapperr_customize[key];
-                    }
-                });
-
                 get_user_music_stats = result.data.wrapperr_customize.get_user_music_stats;
-                get_user_music_stats_title = result.data.wrapperr_customize.get_user_music_stats_title;
-                get_user_music_stats_subtitle = result.data.wrapperr_customize.get_user_music_stats_subtitle;
-                get_user_music_stats_subsubtitle = result.data.wrapperr_customize.get_user_music_stats_subsubtitle;
-                get_user_music_stats_subtitle_one = result.data.wrapperr_customize.get_user_music_stats_subtitle_one;
-                get_user_music_stats_subsubtitle_one = result.data.wrapperr_customize.get_user_music_stats_subsubtitle_one;
-                get_user_music_stats_subtitle_none = result.data.wrapperr_customize.get_user_music_stats_subtitle_none;
-                get_user_music_stats_subsubtitle_none = result.data.wrapperr_customize.get_user_music_stats_subsubtitle_none;
-                get_user_music_stats_top_track = result.data.wrapperr_customize.get_user_music_stats_top_track;
-                get_user_music_stats_top_track_plural = result.data.wrapperr_customize.get_user_music_stats_top_track_plural;
-                get_user_music_stats_top_album_plural = result.data.wrapperr_customize.get_user_music_stats_top_album_plural;
-                get_user_music_stats_top_artist_plural = result.data.wrapperr_customize.get_user_music_stats_top_artist_plural;
-                get_user_music_stats_spent_title = result.data.wrapperr_customize.get_user_music_stats_spent_title;
-                get_user_music_stats_spent_subtitle = result.data.wrapperr_customize.get_user_music_stats_spent_subtitle;
-                get_user_music_stats_oldest_album_title = result.data.wrapperr_customize.get_user_music_stats_oldest_album_title;
-                get_user_music_stats_oldest_album_subtitle = result.data.wrapperr_customize.get_user_music_stats_oldest_album_subtitle;
 
-                get_year_stats_title = result.data.wrapperr_customize.get_year_stats_title;
-                get_year_stats_subtitle = result.data.wrapperr_customize.get_year_stats_subtitle;
-                get_year_stats_subsubtitle = result.data.wrapperr_customize.get_year_stats_subsubtitle;
                 get_year_stats_movies = result.data.wrapperr_customize.get_year_stats_movies;
-                get_year_stats_movies_title = result.data.wrapperr_customize.get_year_stats_movies_title;
-                get_year_stats_movies_duration_title = result.data.wrapperr_customize.get_year_stats_movies_duration_title;
                 get_year_stats_shows = result.data.wrapperr_customize.get_year_stats_shows;
-                get_year_stats_shows_title = result.data.wrapperr_customize.get_year_stats_shows_title;
-                get_year_stats_shows_duration_title = result.data.wrapperr_customize.get_year_stats_shows_duration_title;
                 get_year_stats_music = result.data.wrapperr_customize.get_year_stats_music;
-                get_year_stats_music_title = result.data.wrapperr_customize.get_year_stats_music_title;
-                get_year_stats_music_duration_title = result.data.wrapperr_customize.get_year_stats_music_duration_title;
                 get_year_stats_leaderboard = result.data.wrapperr_customize.get_year_stats_leaderboard;
                 get_year_stats_leaderboard_numbers = result.data.wrapperr_customize.get_year_stats_leaderboard_numbers;
-                get_year_stats_leaderboard_title = result.data.wrapperr_customize.get_year_stats_leaderboard_title;
-                get_year_stats_duration_sum_title = result.data.wrapperr_customize.get_year_stats_duration_sum_title;
                 
                 wrapperr_and = result.data.wrapperr_customize.wrapperr_and;
                 wrapperr_play = result.data.wrapperr_customize.wrapperr_play;
@@ -511,8 +415,6 @@ function get_config() {
                 wrapperr_minute_plural = result.data.wrapperr_customize.wrapperr_minute_plural;
                 wrapperr_second = result.data.wrapperr_customize.wrapperr_second;
                 wrapperr_second_plural = result.data.wrapperr_customize.wrapperr_second_plural;
-                wrapperr_sort_plays = result.data.wrapperr_customize.wrapperr_sort_plays;
-                wrapperr_sort_duration = result.data.wrapperr_customize.wrapperr_sort_duration;
                 page_text = {};
                 Object.keys(pageTextDefaults).forEach(function(key) {
                     page_text[key] = result.data.wrapperr_customize[key] || pageTextDefaults[key];

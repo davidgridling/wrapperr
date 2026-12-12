@@ -27,6 +27,11 @@ func SetConfigDir(dir string) error {
 	link_path = filepath.Join(absDir, "links")
 	log_path = filepath.Join(absDir, "wrapperr.log")
 	posters_base_path = filepath.Join(absDir, "posters")
+	themes_path = filepath.Join(absDir, "themes")
+	metadataPath = filepath.Join(absDir, "metadata.json")
+	metadataMutex.Lock()
+	metadataLoaded = false
+	metadataMutex.Unlock()
 	configCache = nil
 
 	return nil

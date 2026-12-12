@@ -175,6 +175,7 @@ type seerrFetch struct {
 type seerrTitle struct {
 	title  string
 	year   int
+	genres []string
 	failed bool
 	at     time.Time
 }
@@ -304,7 +305,7 @@ func seerrGetTitle(ctx context.Context, config models.SeerrConfig, mediaType str
 		}
 	}
 
-	title, year, err := seerrFetchTitle(ctx, config, mediaType, tmdbID)
+	title, year, genres, err := seerrFetchTitle(ctx, config, mediaType, tmdbID)
 
 	seerrCache.Lock()
 	if len(seerrCache.titles) >= seerrMaxTitles {
@@ -312,20 +313,20 @@ func seerrGetTitle(ctx context.Context, config models.SeerrConfig, mediaType str
 	}
 	// A lookup cut short by the caller's own deadline says nothing about Seerr.
 	if err == nil || ctx.Err() == nil {
-		seerrCache.titles[cacheKey] = seerrTitle{title: title, year: year, failed: err != nil, at: time.Now()}
+		seerrCache.titles[cacheKey] = seerrTitle{title: title, year: year, genres: genres, failed: err != nil, at: time.Now()}
 	}
 	seerrCache.Unlock()
 	return title, year, err
 }
 
-func seerrFetchTitle(ctx context.Context, config models.SeerrConfig, mediaType string, tmdbID int) (string, int, error) {
+func seerrFetchTitle(ctx context.Context, config models.SeerrConfig, mediaType string, tmdbID int) (string, int, []string, error) {
 	body, err := seerrGet(ctx, config, mediaType+"/"+strconv.Itoa(tmdbID), nil)
 	if err != nil {
-		return "", 0, err
+		return "", 0, nil, err
 	}
 	var details models.SeerrMediaDetails
 	if err := json.Unmarshal(body, &details); err != nil {
-		return "", 0, errors.New("failed to parse Seerr response")
+		return "", 0, nil, errors.New("failed to parse Seerr response")
 	}
 
 	title, date := details.Title, details.ReleaseDate
@@ -336,7 +337,20 @@ func seerrFetchTitle(ctx context.Context, config models.SeerrConfig, mediaType s
 	if len(date) >= 4 {
 		year, _ = strconv.Atoi(date[:4])
 	}
-	return title, year, nil
+	var genres []string
+	for _, genre := range details.Genres {
+		if genre.Name != "" {
+			genres = append(genres, genre.Name)
+		}
+	}
+	return title, year, genres, nil
+}
+
+// seerrTitleGenres returns the genres of a title seerrGetTitle has looked up.
+func seerrTitleGenres(mediaType string, tmdbID int) []string {
+	seerrCache.Lock()
+	defer seerrCache.Unlock()
+	return seerrCache.titles[mediaType+"/"+strconv.Itoa(tmdbID)].genres
 }
 
 // seerrPrefetchTitles looks up the titles of the requests in parallel, so the

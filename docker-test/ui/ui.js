@@ -167,6 +167,32 @@ async function capture(page, entry, opts) {
   const tileDir = path.join(OUT, `${entry.name}-tiles`);
   fs.rmSync(tileDir, { recursive: true, force: true });
   if (!full) return;
+
+  // The wrapped page is a deck of cards (web/js/storyCards.js): the page does
+  // not scroll, so every card gets its own tile, in order.
+  const cards = await page.evaluate(() => (document.body.classList.contains("story") ? storySlides.length : 0));
+  if (cards > 0) {
+    fs.mkdirSync(tileDir, { recursive: true });
+    entry.tiles = [];
+    for (let i = 0; i < cards; i++) {
+      const name = `${String(i + 1).padStart(2, "0")}.png`;
+      await page.evaluate((index) => storyGoTo(index, false), i);
+      await page.waitForTimeout(SCROLL_SETTLE_MS);
+      await page.screenshot({ path: path.join(tileDir, name) });
+      entry.tiles.push(`data/screenshots/${entry.name}-tiles/${name}`);
+    }
+    await page.evaluate(() => storyGoTo(0, false));
+
+    // The share card is drawn on a canvas; save what it would download.
+    const card = await page.evaluate(() => {
+      try { return drawShareCard(shareCardData(), shareCardStyle()).toDataURL("image/png"); } catch (e) { return null; }
+    });
+    if (card) {
+      fs.writeFileSync(path.join(OUT, `${entry.name}-share-card.png`), Buffer.from(card.split(",")[1], "base64"));
+      entry.shareCard = `data/screenshots/${entry.name}-share-card.png`;
+    }
+    return;
+  }
   const { width, height } = page.viewportSize();
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   if (total <= height * 1.5) return;

@@ -21,7 +21,6 @@ type WrapperrConfig struct {
 	WrapperrPort       int               `json:"wrapperr_port"`
 	PlexAuth           bool              `json:"plex_auth"`
 	BasicAuth          bool              `json:"basic_auth"`
-	WinterTheme        bool              `json:"winter_theme"`
 	WrappedStyle       string            `json:"wrapped_style"`
 	DisableAdminPage   bool              `json:"disable_admin_page"`
 	ComingSoon         bool              `json:"coming_soon"`

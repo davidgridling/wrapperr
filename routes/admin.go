@@ -137,9 +137,9 @@ func ApiSetConfig(context *gin.Context) {
 				log.Println("Cannot set new config. Failed to read the default config: " + err.Error())
 				return err
 			}
+			files.NormalizeDeck(&config.WrapperrCustomize)
 			config.WrapperrCustomize.FillEmptyPageText(defaults)
 			files.FillActivityDefaults(&config.WrapperrCustomize.WrapperrCustomizeActivity, &defaults.WrapperrCustomizeActivity)
-			files.FillSeerrDefaults(&config.WrapperrCustomize.WrapperrCustomizeSeerr, &defaults.WrapperrCustomizeSeerr)
 			if config_payload.WrappedStyle != "" {
 				config.WrappedStyle = modules.FindTheme(config_payload.WrappedStyle).ID
 			}
@@ -327,7 +327,7 @@ func ApiGetTimezones(context *gin.Context) {
 
 // ApiGetThemes lists the looks the admin can pick from.
 func ApiGetThemes(context *gin.Context) {
-	context.JSON(http.StatusOK, gin.H{"message": "Themes received.", "error": false, "data": modules.LoadThemes("web")})
+	context.JSON(http.StatusOK, gin.H{"message": "Themes received.", "error": false, "data": modules.LoadThemes("web", files.ThemesDir())})
 }
 
 func ApiWrapperCacheStatistics(context *gin.Context) {

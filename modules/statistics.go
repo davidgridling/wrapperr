@@ -110,7 +110,9 @@ func GetWrapperStatistics(user_name string, user_friendlyname string, user_id in
 	}
 
 	// Seerr is optional and failures inside it only leave the section out.
-	wrapperrReply.Seerr = SeerrGetStats(config, user_id, user_email, wrapperr_data, location)
+	if config.WrapperrCustomize.DeckEnabled("requests") {
+		wrapperrReply.Seerr = SeerrGetStats(config, user_id, user_email, wrapperr_data, location)
+	}
 
 	return wrapperrReply, cachingComplete, err
 }
@@ -622,6 +624,9 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 					Title:     activityTitle(wrapperr_data[i].Data[j]),
 					MediaType: wrapperr_data[i].Data[j].MediaType,
 					RatingKey: wrapperr_data[i].Data[j].RatingKey,
+					Show:      wrapperr_data[i].Data[j].GrandparentTitle,
+					ShowKey:   wrapperr_data[i].Data[j].GrandparentRatingKey,
+					ServerKey: wrapperr_data[i].Data[j].TautulliServerHash,
 				})
 			}
 
@@ -779,7 +784,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a movie watched by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsMovies && wrapperr_data[i].Data[j].MediaType == "movie" {
+			if config.WrapperrCustomize.YearStatsMovies() && wrapperr_data[i].Data[j].MediaType == "movie" {
 
 				// Skip entry if year is invalid (0 or some value where no movies could have been made) or duration is less than 5 min
 				if wrapperr_data[i].Data[j].Year < 1750 || wrapperr_data[i].Data[j].Duration < 300 {
@@ -835,7 +840,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a show watched by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsShows && wrapperr_data[i].Data[j].MediaType == "episode" {
+			if config.WrapperrCustomize.YearStatsShows() && wrapperr_data[i].Data[j].MediaType == "episode" {
 
 				show_found := false
 				user_found := false
@@ -892,7 +897,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			}
 
 			// If the entry is a track listened to by any user and the stat setting is configured
-			if config.WrapperrCustomize.GetYearStatsMusic && wrapperr_data[i].Data[j].MediaType == "track" {
+			if config.WrapperrCustomize.YearStatsMusic() && wrapperr_data[i].Data[j].MediaType == "track" {
 
 				artist_found := false
 				user_found := false
@@ -1075,6 +1080,9 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		}
 		wrapperr_reply.User.UserShows.Data.ShowDuration = episode_duration_sum
 		wrapperr_reply.User.UserShows.Data.ShowPlays = len(wrapperr_user_show)
+		for _, entry := range wrapperr_user_episode {
+			wrapperr_reply.User.UserShows.Data.EpisodeCount += entry.Plays
+		}
 
 		// Find show buddy...
 
@@ -1214,7 +1222,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal movie details
-	if config.WrapperrCustomize.GetYearStatsMovies && len(wrapperr_year_movie) > 0 {
+	if config.WrapperrCustomize.YearStatsMovies() && len(wrapperr_year_movie) > 0 {
 
 		// Sort year movie array by duration
 		sortutil.DescByField(wrapperr_year_movie, "Duration")
@@ -1258,7 +1266,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal show details
-	if config.WrapperrCustomize.GetYearStatsShows && len(wrapperr_year_show) > 0 {
+	if config.WrapperrCustomize.YearStatsShows() && len(wrapperr_year_show) > 0 {
 
 		// Sort year show array by duration
 		sortutil.DescByField(wrapperr_year_show, "Duration")
@@ -1302,7 +1310,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	}
 
 	// Format reply for universal artist details
-	if config.WrapperrCustomize.GetYearStatsMusic && len(wrapperr_year_artist) > 0 {
+	if config.WrapperrCustomize.YearStatsMusic() && len(wrapperr_year_artist) > 0 {
 
 		// Sort year artist array by duration
 		sortutil.DescByField(wrapperr_year_artist, "Duration")
@@ -1358,7 +1366,7 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 	nameGenerator := namegenerator.NewNameGenerator(seed)
 
 	// Format reply for universal user details
-	if (config.WrapperrCustomize.GetYearStatsMusic || config.WrapperrCustomize.GetYearStatsMovies || config.WrapperrCustomize.GetYearStatsShows) && config.WrapperrCustomize.GetYearStatsLeaderboard && len(wrapperr_year_user) > 0 {
+	if (config.WrapperrCustomize.YearStatsMusic() || config.WrapperrCustomize.YearStatsMovies() || config.WrapperrCustomize.YearStatsShows()) && config.WrapperrCustomize.GetYearStatsLeaderboard && len(wrapperr_year_user) > 0 {
 
 		// Create new array with duration sum, then sort year users array by duration
 		var wrapperr_year_user_summed []models.WrapperrYearUserEntry
@@ -1425,6 +1433,21 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 			wrapperr_year_user_summed = append(wrapperr_year_user_summed, wrapperr_year_user[d])
 		}
 		sortutil.DescByField(wrapperr_year_user, "Duration")
+		for position, entry := range wrapperr_year_user {
+			if entry.UserID == user_id && user_id != 0 {
+				wrapperr_reply.YearStats.YearUsers.Data.UserRank = position + 1
+				break
+			}
+		}
+		wrapperr_reply.YearStats.YearUsers.Data.UserCount = len(wrapperr_year_user)
+		wrapperr_reply.YearStats.YearUsers.Data.HiddenGem = findHiddenGem(wrapperr_data, user_id, start_loop_date.Unix(), end_loop_date.Unix())
+		wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekday, wrapperr_reply.YearStats.YearUsers.Data.BusiestWeekdayDuration = busiestWeekday(wrapperr_data, start_loop_date.Unix(), end_loop_date.Unix(), location)
+		// The libraries are only asked about for a card that shows them.
+		if config.WrapperrCustomize.DeckEnabled("server") {
+			if growth, known := LibraryGrowthCached(config.TautulliConfig, start_loop_date.Unix(), end_loop_date.Unix()); known {
+				wrapperr_reply.YearStats.YearUsers.Data.LibraryGrowth = &growth
+			}
+		}
 		count := 0
 		for _, entry := range wrapperr_year_user {
 			if count >= top_list_limit && top_list_limit != 0 {
@@ -1555,6 +1578,23 @@ func WrapperrLoopData(user_id int, config models.WrapperrConfig, wrapperr_data [
 		}
 
 		activity := calculateActivityStats(activityPlays, start_loop_date.In(location), activityEnd, location)
+		if activity.TotalPlays > 0 && config.WrapperrCustomize.DeckEnabled("ego") {
+			var wants []metadataWant
+			activity.Genres, activity.GenresComplete, activity.FinishedShows, wants = alterEgoStats(activityPlays, func(serverKey string, ratingKey int) (files.TitleMetadata, bool) {
+				return files.GetTitleMetadata(files.MetadataKey(serverKey, ratingKey))
+			})
+			var known []metadataWant
+			for _, want := range wants {
+				for _, server := range config.TautulliConfig {
+					if files.GetTautulliServerHash(server) == want.serverKey {
+						want.config = server
+						known = append(known, want)
+						break
+					}
+				}
+			}
+			EnqueueMetadata(known)
+		}
 		if activity.TotalPlays > 0 {
 			wrapperr_reply.User.UserActivity.Data = activity
 			wrapperr_reply.User.UserActivity.Message = "Activity processed."
